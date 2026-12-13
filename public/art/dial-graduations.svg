@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000">
+  <defs>
+    <path id="tick" d="M0 -499V-490" stroke="white" stroke-width="2.4" opacity=".84"/>
+    <g id="sector">
+      <path d="M0 -499V-475" stroke="white" stroke-width="3.8"/>
+      <use href="#tick" transform="rotate(3)"/>
+      <use href="#tick" transform="rotate(6)"/>
+      <use href="#tick" transform="rotate(9)"/>
+      <use href="#tick" transform="rotate(12)"/>
+    </g>
+    <g id="quarter">
+      <use href="#sector"/>
+      <use href="#sector" transform="rotate(15)"/>
+      <use href="#sector" transform="rotate(30)"/>
+      <use href="#sector" transform="rotate(45)"/>
+      <use href="#sector" transform="rotate(60)"/>
+      <use href="#sector" transform="rotate(75)"/>
+    </g>
+  </defs>
+  <use href="#quarter"/>
+  <use href="#quarter" transform="rotate(90)"/>
+  <use href="#quarter" transform="rotate(180)"/>
+  <use href="#quarter" transform="rotate(270)"/>
+</svg>

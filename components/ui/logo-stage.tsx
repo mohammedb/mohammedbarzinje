@@ -1,14 +1,16 @@
 import Image from "next/image";
+import worldCup from "@/public/art/world-cup.webp";
+import riddle from "@/public/art/riddle.webp";
 
 // Original renders made with the real marks. Neither image depicts an award or merchandise.
 const marks = {
     "world-cup": {
-        src: "/art/world-cup.webp",
+        src: worldCup,
         alt: "Illustration of the Esports World Cup wordmark on a gold dial engraved with Gamers8, Riyadh and 2023-2024",
     },
     riddle: {
-        src: "/art/riddle.webp",
-        alt: "Illustration of the Riddle Esports crest on woven black fabric",
+        src: riddle,
+        alt: "Illustration of the Riddle Esports crest embroidered in lime thread on black fabric",
     },
 };
 

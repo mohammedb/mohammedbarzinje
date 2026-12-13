@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// The outer index stays still while the graduation rotates behind it.
+// The index follows the selected role while the two rings turn with the cover.
 export function Dial({ className }: { className?: string }) {
     return (
         <span className={cn("dial", className)} aria-hidden="true">

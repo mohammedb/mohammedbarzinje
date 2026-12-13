@@ -61,30 +61,30 @@ export default async function OpengraphImage() {
           height={640}
           style={{ position: "absolute", top: 0, left: 552 }}
         />
-        <div style={{ position: "absolute", display: "flex", top: 41, left: 54, alignItems: "center", gap: 16 }}>
-          <BrandMark size={48} color={accent} />
-          <span style={{ fontSize: 35, fontWeight: 600, letterSpacing: "-.05em" }}>{profile.name}</span>
+        <div style={{ position: "absolute", display: "flex", top: 37, left: 53, alignItems: "center", gap: 15 }}>
+          <BrandMark size={54} color={accent} />
+          <span style={{ fontSize: 39, fontWeight: 600, letterSpacing: "-.05em" }}>{profile.name}</span>
         </div>
-        <div style={{ position: "absolute", display: "flex", top: 120, left: 47, fontSize: 142, fontWeight: 600, letterSpacing: "-.075em", lineHeight: 1 }}>
+        <div style={{ position: "absolute", display: "flex", top: 109, left: 45, fontSize: 150, fontWeight: 600, letterSpacing: "-.069em", lineHeight: 1 }}>
           Built to
         </div>
         <div
           style={{
-            position: "absolute", display: "flex", top: 211, left: 159, lineHeight: 1.2, color: accent,
-            fontFamily: fonts && "Instrument", fontStyle: "italic", letterSpacing: "-.035em", fontSize: fonts ? 184 : 146,
+            position: "absolute", display: "flex", top: 215, left: 159, lineHeight: 1.2, color: accent,
+            fontFamily: fonts && "Instrument", fontStyle: "italic", letterSpacing: "-.035em", fontSize: fonts ? 190 : 146,
           }}
         >
           ship.
         </div>
-        <div style={{ display: "flex", position: "absolute", left: 55, top: 460, width: 486, fontSize: 27, letterSpacing: "-.026em", lineHeight: 1.26, color: "#d4d5ce" }}>
+        <div style={{ display: "flex", position: "absolute", left: 55, top: 460, width: 504, fontSize: 28, letterSpacing: "-.026em", lineHeight: 1.26, color: "#d4d5ce" }}>
           {subline}
         </div>
-        <div style={{ display: "flex", position: "absolute", left: 55, bottom: 39, fontSize: 20, letterSpacing: "-.018em", alignItems: "center", gap: 12 }}>
+        <div style={{ display: "flex", position: "absolute", left: 55, bottom: 39, fontSize: 22, letterSpacing: "-.018em", alignItems: "center", gap: 12 }}>
           <div style={{ backgroundColor: accent, width: 11, height: 11, borderRadius: "50%" }} />
           <span>Available now</span>
           <span style={{ color: "#a7aaa0" }}>/ {profile.location}</span>
         </div>
-        <span style={{ position: "absolute", bottom: 39, right: 47, fontSize: 20, color: "#d4d5ce" }}>{domain}</span>
+        <span style={{ position: "absolute", bottom: 39, right: 47, fontSize: 22, color: "#d4d5ce" }}>{domain}</span>
       </div>
     ),
     { ...size, fonts }

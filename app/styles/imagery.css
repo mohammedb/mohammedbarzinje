@@ -1,3 +1,34 @@
+/* Keep the white in the Heroic shield as negative space on the local paper.
+   A solid silhouette loses the H entirely. The EWC file carries extra padding. */
+.clients img[alt="Heroic"] {
+  filter: grayscale(1) contrast(1.9);
+  mix-blend-mode: multiply;
+}
+.clients img[alt="Esports World Cup"] { scale: 1.21; }
+
+/* Square terminals echo the index marks. Scale the diagonals optically
+   without changing the space reserved for the arrows or their hover travel. */
+.lucide:is([class*="lucide-arrow-"], .lucide-plus, .lucide-x) {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.lucide-arrow-up-right, .lucide-arrow-down-right { scale: 1.13; }
+
+/* The ellipses draw with pathLength="1", so let their strokes scale with
+   their paths. Keep only the foreshortened graduations at a fixed weight. */
+.capability-drawing { stroke-width: 1.5; }
+.capability-drawing path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: clamp(.8px, .116vw, 1.4px);
+}
+@media (max-width: 64rem) {
+  .capability-drawing { stroke-width: 1.75; }
+  .capability-drawing .ring-layer ellipse:nth-child(2) { display: none; }
+}
+@media (max-width: 30rem) {
+  .capability-drawing { stroke-width: 2.2; }
+}
+
 .leader {
   display: block;
   position: relative;
@@ -23,6 +54,8 @@
   color: var(--accent);
   isolation: isolate;
   pointer-events: none;
+  /* Let the last ticks fall away before the shoulder crop. */
+  mask-image: linear-gradient(#000 64%, transparent 68.8%);
 }
 
 .dial-rotor, .dial-face, .dial-rim, .dial::after, .dial-face::before {
@@ -33,26 +66,56 @@
   inset: 0;
 }
 
+/* Six beveled flutes and five ticks per 15-degree division. The masks
+   antialias the narrow ends of the blades even on a small, moving dial. */
 .dial-face {
-  inset: 4.5%;
-  rotate: calc(var(--role-index) * 12deg);
-  background: conic-gradient(from 125deg,
-    #202319, #59632f 26%, #ddff73 36%, #c7f742 43%, #738b30 50%,
-    #1a1b15 62%, #d8ff68 72%, #e2ff89 76%, #99b334 82%, #3d4a28 91%, #202319
+  inset: 4.7%;
+  rotate: calc(var(--role-index) * 15deg);
+  background: conic-gradient(from 129deg,
+    #1c2015, #4f5d23 18%, #92b122 34%, var(--accent) 39%, #e4ff9b 42%,
+    #b7e245 46%, #64772d 51%, #2a321d 59%, #36491b 62%, #c5eb47 70%,
+    #eaff9b 75%, var(--accent) 78%, #657e26 84%, #233111 94%, #1c2015
   );
-  mask: repeating-conic-gradient(#000 0deg 1.35deg, transparent 1.46deg 2deg);
+  mask: url("/art/dial-flutes.svg") center / contain no-repeat;
 }
-
 .dial-face::before {
-  background: radial-gradient(circle closest-side, var(--canvas) 32%, rgb(16 17 16 / 41%) 61%, transparent 90%);
+  background: radial-gradient(closest-side,
+    var(--canvas) 32%, #101110a8 54%, transparent 85%,
+    #1011108c 85.6%, #f3ffad6e 86%, transparent 86.8%,
+    transparent 96.5%, #0a0d0f55 97.6%, #ecff945f 98.55%
+  );
 }
 .dial-rim {
-  background: repeating-conic-gradient(currentColor 0 .23deg, transparent .3deg 3deg);
-  mask: radial-gradient(circle closest-side, transparent 98.2%, black 98.3%);
+  rotate: 7.5deg;
+  background: currentColor;
+  mask: url("/art/dial-graduations.svg") center / contain no-repeat;
 }
+.dial-rotor::before {
+  content: "";
+  position: absolute;
+  inset: 3.5%;
+  border-radius: inherit;
+  background: conic-gradient(from -25deg,
+    #131508, #9cba449c 12%, #e4ff8dcc 19%, #252712 34%,
+    #111409 58%, #cdff56bb 76%, #3d4d19 91%, #131508
+  );
+  mask-image: radial-gradient(closest-side,
+    transparent 97%, black 97.45% 98.15%, transparent 98.32% 99.3%, black 99.77%
+  );
+}
+/* Keep the three positions on the uncropped side of the portrait.
+   The center of the dial is 12.5 times the height of the index. */
 .dial::after {
-  background: repeating-conic-gradient(currentColor 0 .34deg, transparent .46deg 15deg);
-  mask: radial-gradient(circle closest-side, transparent 95.8%, black 96%);
+  inset: 0 0 auto;
+  margin-inline: auto;
+  width: 1.8%;
+  height: 4%;
+  border-radius: 0;
+  background: radial-gradient(circle at 50% 24%, var(--carbon) 10%, transparent 12%), currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+  transform-origin: 50% 1250%;
+  rotate: calc(-67.5deg + var(--role-index) * 15deg);
+  transition: rotate var(--role-motion);
 }
 
 /* Each subject gets its own plate. The frame belongs to the section that places it. */
@@ -71,191 +134,201 @@
 .art img { user-select: none; pointer-events: none; }
 .embossed img, .produce-scene > img { object-fit: cover; }
 .art-world-cup { background: #201711; }
-.art-riddle { background: #151819; }
+.art-riddle { background: #151819; container-type: size; }
+/* The crest spans 45% of the render's width from top to tip. Cap it at
+   79% of the plate height so both ends survive the zoom on wide cards. */
+.art-riddle .embossed {
+  --detail: scale(1.09) rotate(1.7deg);
+  --reflection: url("/art/stitch-light.webp");
+  --crop: 56%;
+  inset: 0 max(-12.5cqw, 50cqw - 87cqh);
+}
+.embossed img { object-position: center var(--crop, 50%); }
+/* Leave the lower fold for the three results in the Product Lead spread. */
+.art-riddle:has(+ .scoreboard) .embossed {
+  --detail: scale(1.048) rotate(1.1deg);
+  --crop: max(-28cqw, 100%);
+  transform-origin: 50% 68%;
+  inset: 0 clamp(-5cqw, 50cqw - 75cqh, 0px);
+}
+.art-world-cup .embossed {
+  --detail: scale(1.09) rotate(-2.7deg);
+  --reflection: url("/art/dial-reflection.webp");
+}
 .embossed, .produce-scene { transition: transform .95s var(--fluid); }
+/* A second lighting pass on each model shares the exact crop with the base
+   render, including the individual threads and the edges of the gold type. */
 .embossed::after {
   content: "";
   position: absolute;
   inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(110deg, transparent 27%, #fff2 43%, #fff3 47%, transparent 61%);
-  mix-blend-mode: overlay;
-  transition: transform 1s var(--settle);
+  background-position: center var(--crop, 50%);
+  background-size: cover;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity .8s var(--settle);
 }
 .art-books {
-  background:
-    linear-gradient(64deg, #94673a33, transparent 33%),
-    linear-gradient(152deg, #cfaa7f 0%, #e7c7a0 23%, #f7ddbf 60%, #e2b981);
+  container-type: inline-size;
+  background: #e7c7a0 url("/art/window-light.webp") center / cover no-repeat;
 }
 .book-scene {
   width: 100%;
-  aspect-ratio: 1.44;
-  margin: auto;
+  aspect-ratio: 1.45;
   bottom: auto;
   top: 50%;
   transform: translateY(-50%);
 }
-.book-scene::after {
-  content: "";
-  position: absolute;
-  inset: -20%;
-  pointer-events: none;
-  background: linear-gradient(132deg, #5c3a1744, transparent 23% 58%, #fff5da2b 68%, transparent 69%);
-  filter: blur(16px);
-}
 .source-print, .hardback {
   position: absolute;
   transition: transform .8s var(--fluid);
-  transform-origin: 50% 70%;
 }
 .source-print {
-  top: 25%;
-  left: 10%;
-  width: 28%;
-  padding: 1.3% 1.3% 3.5%;
-  background: #fffdf3;
-  box-shadow: 0 2px 3px #46260535, 3px 10px 18px #4d291955;
-  transform: rotate(-12deg);
-}
-.hardback {
-  width: 54%;
-  right: 10%;
-  top: 10%;
-  border-radius: 1.4% 2% 2% 1.4%;
-  transform: perspective(1400px) rotateX(10deg) rotateY(-10deg) rotateZ(9deg);
-  transform-style: preserve-3d;
-  background: #9d481d;
+  --detail: translate(-6%, -4%) rotate(-5deg);
+  top: 20%;
+  left: 8.7%;
+  width: 31%;
+  padding: 1.3% 1.3% 3.4%;
+  background: #fffdf4;
   box-shadow:
-    1px 3px 0 #d4b891, 2px 5px 0 #e3d4b9, 3px 9px 0 #efe6d9, 3px 11px 0 #7b481e,
-    4px 14px 5px #45220860, 9px 25px 25px #65391966, 20px 28px 66px #683e1f47;
+    0 .15cqw .25cqw #42270f52, .38cqw .67cqw 1cqw #472b1738,
+    .88cqw 1.75cqw 2.1cqw #6132134d;
+  transform: rotate(-11deg);
+  transform-origin: 50% 66%;
 }
-.hardback img { width: 100%; border-radius: inherit; }
-.hardback::after {
+.source-print::after {
   position: absolute;
   content: "";
   inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #1e0e0299, #fff7 1%, #63300922 2.2%, #7c520633 3.2%, #fff4 4.4%, transparent 5.1%);
-  box-shadow: inset -1px 2px 1px #fff8;
+  background: linear-gradient(117deg, #71513329, transparent 22% 62%, #fff3 79%, #6e4a2317);
+  box-shadow: inset .14cqw .14cqw .14cqw #fff9;
+}
+.hardback {
+  --detail: translate(3%, -1%) rotate(-2deg);
+  width: 56.5%;
+  right: 7%;
+  top: 8.4%;
+  transform: rotate(4deg);
+}
+.hardback img {
+  width: 100%;
+  filter: drop-shadow(.1cqw .53cqw .36cqw #361c0878)
+    drop-shadow(.95cqw 1.35cqw 1.3cqw #502a1263);
 }
 .art-dashboard {
   container-type: size;
-  background: linear-gradient(155deg, #98afea, #d2e1ff 72%, #859cda);
+  background:
+    linear-gradient(125deg, #36509344, transparent 37% 68%, #445d982d),
+    linear-gradient(157deg, #92afe5, #e0edff 69%, #8daee9);
 }
 .dashboard-scene {
-  --results-left: max(25cqw, 5.5rem);
-  --screen-tilt: rotateX(6deg) rotateY(-8deg) rotateZ(-4deg);
-  perspective: 175cqw;
+  --results-left: max(22cqw, 5.5rem);
+  --results-shift: 39cqh;
 }
 .dashboard-scene img {
   position: absolute;
-  border-radius: 3% / 6%;
-  box-shadow: 0 4px 1px #7282b2, 0 5px 11px #213d8e55, 0 24px 42px #3555ac42;
-  transition: transform .9s var(--fluid);
+  transition: transform .9s var(--fluid), clip-path .9s var(--fluid);
 }
 .match-screen {
-  --detail: translateY(-4%);
-  width: 86%;
-  top: 7%;
+  --detail: translateY(-1%);
+  width: 78%;
+  top: 5.5%;
   left: 7%;
-  transform: var(--screen-tilt);
+  border-radius: 2.6% / 6%;
+  transform: rotate(-2.25deg);
+  box-shadow: 0 .48cqw .18cqw #859cc1, .25cqw 1.3cqw 2cqw #213d8e40;
 }
+.team-frame {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 .55cqw .1cqw #7e90b3) drop-shadow(.2cqw 1.2cqw 1.75cqw #10286657);
+}
+/* One result occupies x100-1856, y268-626 in the 1956 × 1108 demo. Frame it
+   at half the plate height, then pull back to show the complete panel. */
 .team-screen {
-  /* Frame one complete result at any gallery ratio, then pull back to reveal both. */
-  --detail: translate(calc(94cqw - var(--results-left) - 79cqh), -3cqh) scale(.51);
+  --detail: translate(calc(94cqw - var(--results-left) - 65.8cqh), var(--results-shift)) scale(.3);
   max-width: none;
-  width: 155cqh;
-  top: 52%;
-  left: var(--results-left);
+  width: 264cqh;
+  top: 9cqh;
+  left: calc(var(--results-left) - 13.4cqh);
   transform-origin: left top;
-  transform: var(--screen-tilt);
+  transform: rotate(-2.25deg);
+  clip-path: inset(24% 5% 43.4% 5% round 2.15cqh);
 }
-.dashboard-scene .label { position: absolute; left: 4%; bottom: 7%; color: #24325a; font-size: .675rem; }
-@container (width < 18rem) {
+.dashboard-scene .label {
+  position: absolute;
+  left: 5%;
+  bottom: 8%;
+  color: #1c3152;
+  font-size: .675rem;
+}
+/* The wider pair needs room for the last row of the schedule above both results. */
+@container (aspect-ratio > 1.4) {
+  .dashboard-scene { --results-left: 29cqw; --results-shift: 41cqh; }
+  .match-screen { width: 67%; top: 5%; left: 5%; }
+}
+@container (width < 20rem) {
+  .dashboard-scene { --results-left: max(22cqw, 3.75rem); }
   .dashboard-scene .label { max-width: 6ch; }
 }
-.art-produce { background-color: #ef9172; }
-.produce-sticker {
-  position: absolute;
-  width: 32%;
-  overflow: hidden;
-  aspect-ratio: 2.1;
-  top: 40%;
-  left: 22%;
-  border-radius: 50%;
-  background: #f9f7f4;
-  border: 1px solid #e3d6bb;
-  box-shadow: 0 2px 4px #6a220080;
-  transform: rotate(-23deg);
-  display: grid;
-  place-items: center;
-  transition: transform .8s var(--fluid);
+.art-produce { background-color: #efac8c; }
+.produce-scene {
+  --detail: scale(1.105) rotate(3deg);
+  transform-origin: 40% 55%;
 }
-.produce-sticker::before {
-  position: absolute;
-  content: "";
-  border: 1px solid #364539;
-  border-radius: 50%;
-  inset: 4% 2%;
-}
-.produce-sticker img { width: 89%; mix-blend-mode: multiply; }
-.art-broadcast { background: #1c1e23; }
-.broadcast-controls, .broadcast-caster {
-  position: absolute;
-  width: 100%;
-  object-fit: cover;
-}
+.art-broadcast { background: #101217; container-type: size; }
 .broadcast-controls {
-  height: 190%;
-  object-position: left top;
+  --detail: none;
+  position: absolute;
+  width: 246%;
+  max-width: none;
   transform-origin: 15% 18%;
   transform: scale(1.12);
   transition: transform .88s var(--fluid);
 }
 .broadcast-program {
   position: absolute;
-  inset: 0;
-  background: #080916;
+  inset: -1px;
+  background: #070715;
   clip-path: inset(0);
   transition: clip-path .72s var(--fluid);
 }
+/* Center the headset at x960 on the original 1280 × 720 broadcast.
+   Keep the top of the arch just below the frame on every card ratio. */
 .broadcast-caster {
-  height: 134%;
-  bottom: 0;
-  object-position: right bottom;
-  mask-image: linear-gradient(transparent 26%, black 31%);
+  position: absolute;
+  width: 100%;
+  height: max(136cqh, 112cqw);
+  top: 7%;
+  transform: translateY(-29.3%);
+  object-fit: cover;
+  object-position: right top;
+  mask-image: linear-gradient(transparent 27.9%, black 29.6%);
 }
 .broadcast-score {
   position: absolute;
   bottom: 7%;
-  left: 23%;
-  width: 54%;
-  aspect-ratio: 380 / 84;
-  overflow: hidden;
-  box-shadow: 0 2px var(--accent), 0 6px 16px #0006;
-}
-/* Frame the original 380 x 84 score graphic at (870, 111) on the 1280 x 720 result screen. */
-.broadcast-score img {
-  position: absolute;
-  left: calc(-100% * 870 / 380);
-  top: calc(-100% * 111 / 84);
-  max-width: none;
-  width: calc(100% * 1280 / 380);
+  left: 22%;
+  width: 56%;
+  box-shadow: 0 2px var(--accent), 0 .68cqw 2.4cqw #0008;
 }
 
+/* Keyboard users can inspect every detail even on a touch screen. */
 @media (hover: hover) {
-  .art-target:is(:hover, :has(:focus-visible)) .embossed { transform: scale(1.08) rotate(2deg); }
-  .art-target:is(:hover, :has(:focus-visible)) .art-world-cup .embossed { transform: scale(1.095) rotate(-3deg); }
-  .art-target:is(:hover, :has(:focus-visible)) .embossed::after { transform: translateX(100%); }
-  .art-target:is(:hover, :has(:focus-visible)) .hardback { transform: perspective(1400px) rotateX(0deg) rotateY(-4deg) rotateZ(2deg) translateX(3%); }
-  .art-target:is(:hover, :has(:focus-visible)) .source-print { transform: rotate(-5deg) translate(-5%, -6%); }
-  .art-target:is(:hover, :has(:focus-visible)) .produce-scene { transform: scale(1.075); }
-  .art-target:is(:hover, :has(:focus-visible)) .produce-sticker { transform: rotate(-13deg) scale(1.13); }
-  .art-target:hover .dashboard-scene img { transform: var(--detail); }
-  .art-target:hover .broadcast-controls { transform: none; }
+  .embossed::after { background-image: var(--reflection); }
+  .art-target:hover :is(.embossed, .hardback, .source-print, .produce-scene, .dashboard-scene img, .broadcast-controls) {
+    transform: var(--detail);
+  }
+  .art-target:hover .embossed::after { opacity: .62; }
+  .art-target:hover .team-screen { clip-path: inset(0 round 3% / 6%); }
   .art-target:hover .broadcast-program { clip-path: inset(0 100% 0 0); }
 }
-/* A tablet with a keyboard can focus a link even when the pointer cannot hover. */
-.art-target:has(:focus-visible) .dashboard-scene img { transform: var(--detail); }
-.art-target:has(:focus-visible) .broadcast-controls { transform: none; }
+.art-target:has(:focus-visible) :is(.embossed, .hardback, .source-print, .produce-scene, .dashboard-scene img, .broadcast-controls) {
+  transform: var(--detail);
+}
+.art-target:has(:focus-visible) .embossed::after {
+  background-image: var(--reflection);
+  opacity: .62;
+}
+.art-target:has(:focus-visible) .team-screen { clip-path: inset(0 round 3% / 6%); }
 .art-target:has(:focus-visible) .broadcast-program { clip-path: inset(0 100% 0 0); }

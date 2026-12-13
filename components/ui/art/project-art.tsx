@@ -1,6 +1,9 @@
 import Image from "next/image";
 import { LogoStage } from "@/components/ui/logo-stage";
 import type { ProductArt } from "@/lib/profile";
+import hardcover from "@/public/art/papriko-hardcover.webp";
+import team from "@/public/art/team.webp";
+import tomatoes from "@/public/art/tomatoes.webp";
 
 interface ArtProps {
     art: ProductArt;
@@ -8,9 +11,11 @@ interface ArtProps {
 }
 
 export function ProjectArt({ art, feature = false }: ArtProps) {
-    const sizes = feature
-        ? "(min-width: 1500px) 830px, (min-width: 900px) 54vw, 100vw"
-        : "(min-width: 1500px) 680px, (min-width: 720px) 46vw, 100vw";
+    // Include the close-up crop in the requested width. Use one source size per
+    // mark so a switch between the gallery and the spread reuses the same file.
+    const sizes = feature || art === "world-cup" || art === "riddle"
+        ? "(min-width: 1550px) 900px, (min-width: 1152px) 58vw, (min-width: 896px) 54vw, 111vw"
+        : "(min-width: 1550px) 760px, (min-width: 752px) 50vw, 107vw";
 
     return (
         <div className={`art art-${art}`}>
@@ -19,32 +24,52 @@ export function ProjectArt({ art, feature = false }: ArtProps) {
                 {art === "books" && (
                     <div className="book-scene">
                         <div className="source-print">
-                            <Image src="/art/portrait-sample.webp" alt="Ditt Eventyr sample photo" width={360} height={450} unoptimized />
+                            <Image
+                                src="/art/portrait-sample.webp"
+                                alt="Ditt Eventyr sample photo of a child in a striped shirt"
+                                width={360}
+                                height={450}
+                                unoptimized
+                            />
                         </div>
                         <div className="hardback">
                             <Image
-                                src="/art/papriko.webp"
+                                src={hardcover}
                                 alt="The same child illustrated on the cover of Paprikos magiske farger"
-                                width={940}
-                                height={940}
-                                sizes="(min-width: 900px) 29vw, 57vw"
+                                sizes="(min-width: 1550px) 465px, (min-width: 896px) 31vw, 53vw"
                             />
                         </div>
                     </div>
                 )}
                 {art === "dashboard" && (
                     <div className="dashboard-scene">
-                        <Image className="match-screen" src="/art/matches.webp" alt="Enkelt.ai demo schedule showing a match countdown and a scrim" width={1450} height={588} unoptimized />
-                        <Image className="team-screen" src="/art/team.webp" alt="Sample team results in the esports dashboard" width={890} height={518} unoptimized />
+                        <Image
+                            className="match-screen"
+                            src="/art/matches.webp"
+                            alt="Enkelt.ai demo schedule showing a match countdown and a scrim"
+                            width={1450}
+                            height={588}
+                            unoptimized
+                        />
+                        <div className="team-frame">
+                            <Image
+                                className="team-screen"
+                                src={team}
+                                alt="Sample team results in the Enkelt.ai dashboard"
+                                unoptimized
+                            />
+                        </div>
                         <span className="label">Demo data</span>
                     </div>
                 )}
                 {art === "produce" && (
                     <div className="produce-scene">
-                        <Image src="/art/tomatoes.webp" alt="Still life illustration of imperfect tomatoes for the ReddMaten concept" fill sizes={sizes} />
-                        <div className="produce-sticker">
-                            <Image src="/art/reddmaten-wordmark.webp" alt="ReddMaten" width={270} height={89} unoptimized />
-                        </div>
+                        <Image
+                            src={tomatoes}
+                            alt="Illustration of a ReddMaten label on an imperfect tomato for the marketplace concept"
+                            fill
+                            sizes={sizes}
+                        />
                     </div>
                 )}
                 {art === "broadcast" && (
@@ -58,10 +83,22 @@ export function ProjectArt({ art, feature = false }: ArtProps) {
                             sizes="(min-width: 1500px) 1150px, (min-width: 752px) 74vw, 210vw"
                         />
                         <div className="broadcast-program">
-                            <Image className="broadcast-caster" src="/art/studio-caster.webp" alt="GGWP Studio virtual commentator wearing a headset" width={1280} height={720} unoptimized />
-                            <div className="broadcast-score">
-                                <Image src="/art/studio-result.webp" alt="GGWP demo score showing FJG and NLE tied 1-1" width={1280} height={720} unoptimized />
-                            </div>
+                            <Image
+                                className="broadcast-caster"
+                                src="/art/studio-caster.webp"
+                                alt="GGWP Studio virtual commentator wearing a headset"
+                                width={1280}
+                                height={720}
+                                unoptimized
+                            />
+                            <Image
+                                className="broadcast-score"
+                                src="/art/studio-tie.webp"
+                                alt="GGWP demo score showing FJG and NLE tied 1-1"
+                                width={380}
+                                height={84}
+                                unoptimized
+                            />
                         </div>
                     </div>
                 )}
