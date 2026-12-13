@@ -1,10 +1,11 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ProjectArt } from "@/components/ui/art/project-art";
 import { Footer } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
 import { Reveal } from "@/components/ui/reveal";
+import { CaseResults } from "@/components/ui/sections/case-results";
 import { caseStudies, type CaseStudy } from "@/lib/case-studies";
 
 interface CaseStudyContentProps {
@@ -14,13 +15,14 @@ interface CaseStudyContentProps {
 
 export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentProps) {
   const others = caseStudies.filter((cs) => cs.slug !== currentSlug);
-  const { title, art, category, tagline, timeline, role, externalLink, technologies } = caseStudy;
+  const { title, art, category, tagline, timeline, role, externalLink, technologies, results } = caseStudy;
+  const stage = results.find(({ metric }) => metric === "Stage")?.value;
   return (
     <>
       <Navbar />
       <main id="main">
         <article>
-          <header id="top" className="case-container wrap">
+          <header id="top" className="case-container case-masthead wrap">
             <div className="case-links">
               <Link href="/case-studies" className="text-link">
                 <ArrowLeft aria-hidden="true" /> All cases
@@ -33,51 +35,65 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
             </div>
             <div className="case-cover columns rise">
               <div className="case-title">
-                <p className="folio"><span>Case study</span>{category}</p>
+                <p className="folio"><span>Case study</span>{[category, stage].filter(Boolean).join(" / ")}</p>
                 <h1>{title}</h1>
                 <p className="intro">{tagline}</p>
+                <dl className="case-meta">
+                  <div><dt className="label">Role</dt><dd>{role}</dd></div>
+                  <div><dt className="label">Timeline</dt><dd>{timeline}</dd></div>
+                  <div>
+                    <dt className="label">Stack</dt>
+                    <dd>
+                      <a href="#technologies" className="text-link">
+                        {technologies.length} tools <ArrowDownRight aria-hidden="true" />
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
               </div>
               <ProjectArt art={art} feature />
             </div>
-            <dl className="case-meta">
-              <Meta label="Timeline" value={timeline} />
-              <Meta label="Role" value={role} />
-              <Meta label="Category" value={category} />
-              <Meta label="Stack" value={`${technologies.length} tools`} />
-            </dl>
+            <CaseResults results={results} />
           </header>
           <div className="paper case-story">
             <div className="wrap">
-              <div className="columns case-text">
-                <div className="case-chapters">
-                  <Chapter index="01" title="The challenge"><p>{caseStudy.challenge}</p></Chapter>
-                  <Chapter index="02" title="The solution"><p>{caseStudy.solution}</p></Chapter>
-                </div>
+              <Reveal>
+                <section className="case-challenge columns">
+                  <ChapterHeading index="01" title="The challenge" />
+                  <p className="intro">{caseStudy.challenge}</p>
+                </section>
+              </Reveal>
+              <div className="columns case-evidence">
                 {caseStudy.logo && (
                   <figure className="case-screen">
-                    <Image
-                      src={caseStudy.logo}
-                      alt={`${title} website`}
-                      width={1600}
-                      height={1000}
-                      sizes="(min-width: 900px) 46vw, 94vw"
-                    />
-                    <figcaption className="note">{title} website</figcaption>
+                    <a href={caseStudy.logo} target="_blank" rel="noopener noreferrer" aria-label={`View full size screenshot of the ${title} website`}>
+                      <Image
+                        src={caseStudy.logo}
+                        alt={`${title} website`}
+                        width={1600}
+                        height={1000}
+                        sizes="(min-width: 1500px) 830px, (min-width: 960px) 53vw, 94vw"
+                      />
+                    </a>
+                    <figcaption className="note">
+                      {title} website
+                      <span>View full size <ArrowUpRight aria-hidden="true" /></span>
+                    </figcaption>
                   </figure>
                 )}
+                <Reveal className="case-solution">
+                  <section>
+                    <ChapterHeading index="02" title="The solution" />
+                    <p>{caseStudy.solution}</p>
+                  </section>
+                </Reveal>
               </div>
-              <Chapter index="03" title="Results">
-                <dl className="case-stats">
-                  {caseStudy.results.map(({ metric, value }) => (
-                    <div key={metric}><dt>{metric}</dt><dd>{value}</dd></div>
-                  ))}
-                </dl>
-              </Chapter>
-              <Chapter index="04" title="Technologies">
-                <ul className="case-tech">
+              <section className="case-tools columns" id="technologies">
+                <ChapterHeading index="03" title="Technologies" />
+                <ul>
                   {technologies.map((tech) => <li key={tech}>{tech}</li>)}
                 </ul>
-              </Chapter>
+              </section>
             </div>
           </div>
         </article>
@@ -104,17 +120,11 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
   );
 }
 
-function Meta({ label, value }: { label: string; value: string }) {
-  return <div><dt className="label">{label}</dt><dd>{value}</dd></div>;
-}
-
-function Chapter({ index, title, children }: { index: string; title: string; children: React.ReactNode }) {
+function ChapterHeading({ index, title }: { index: string; title: string }) {
   return (
-    <Reveal>
-      <section className="case-chapter">
-        <h2 className="subhead"><span className="label">{index}</span>{title}</h2>
-        {children}
-      </section>
-    </Reveal>
+    <h2 className="subhead">
+      <span className="label" aria-hidden="true">{index}</span>
+      {title}
+    </h2>
   );
 }

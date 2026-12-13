@@ -34,22 +34,26 @@ export function Specs() {
                 </div>
             </div>
             <section id="specs" aria-labelledby="specs-title" className="specs wrap">
-                <Reveal className="spec-head">
+                <Reveal className="spec-head columns">
                     <div>
                         <p className="folio"><span aria-hidden="true">04</span>Capabilities</p>
                         <h2 id="specs-title" className="chapter-title">Tech specs.</h2>
                     </div>
-                    <p>The details hiring teams ask about, on one sheet.</p>
+                    <p className="intro">The details hiring teams ask about, on one sheet.</p>
                 </Reveal>
                 <Reveal>
                     <dl className="skills">
                         {skills.map((group, i) => (
-                            <div key={group.label}>
+                            <div key={group.key} className={`skill-${group.key}`}>
                                 <dt>
                                     <Capability index={i} />
                                     <span className="subhead">{group.label}</span>
                                 </dt>
-                                <dd>{group.items.join(" · ")}</dd>
+                                <dd>
+                                    <ul>
+                                        {group.items.map((item) => <li key={item}>{item}</li>)}
+                                    </ul>
+                                </dd>
                             </div>
                         ))}
                     </dl>
@@ -57,6 +61,7 @@ export function Specs() {
                 <div className="full-specs">
                     <button
                         type="button"
+                        id="spec-toggle"
                         aria-expanded={open}
                         aria-controls="full-specs"
                         onClick={() => setOpen((value) => !value)}
@@ -68,7 +73,7 @@ export function Specs() {
                         </span>
                         <Plus aria-hidden="true" />
                     </button>
-                    <div className="panel" id="full-specs" inert={!open}>
+                    <div className="panel" id="full-specs" role="region" aria-labelledby="spec-toggle" inert={!open}>
                         <div>
                             <dl>
                                 {details.map((group) => (

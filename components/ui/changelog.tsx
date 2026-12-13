@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CareerDial } from "@/components/ui/sections/career-dial";
@@ -9,11 +9,50 @@ import { configurations, currentReleases, pastReleases, type Release } from "@/l
 
 const releases = [...currentReleases, ...pastReleases];
 
+function releaseId(index: number) {
+    return `release-${releases[index].featuredFor ?? index + 1}`;
+}
+
 export function Changelog() {
     const list = useRef<HTMLOListElement>(null);
     const [reading, setReading] = useState({ index: 0, tracking: false });
     const [preview, setPreview] = useState<number | null>(null);
     const selected = preview ?? reading.index;
+
+    // The controls, selected date and arc always use the same row, even when
+    // two current roles have the same date. Native scrolling respects the header.
+    function goTo(index: number) {
+        if (!releases[index]) return;
+        // A preview can point to a neighbor of an already aligned row.
+        // In that case the browser has no distance to scroll.
+        setPreview(null);
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById(releaseId(index))?.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
+    }
+
+    useEffect(() => {
+        const timeline = list.current;
+        if (!timeline) return;
+        const rows = Array.from(timeline.children);
+        const hover = window.matchMedia("(any-hover: hover)");
+        // WebKit can fire pointermove when the page moves under a still mouse,
+        // and reports zero movement even on the first real hover. Track the
+        // viewport position before the pointer enters the list as well.
+        let x = -1;
+        let y = -1;
+        const point = (event: PointerEvent) => {
+            if (event.pointerType !== "mouse" || !hover.matches) return;
+            if (event.clientX === x && event.clientY === y) return;
+            x = event.clientX;
+            y = event.clientY;
+            const target = event.target;
+            if (!(target instanceof Node) || !timeline.contains(target)) return;
+            const index = rows.findIndex((row) => row.contains(target));
+            if (index >= 0) setPreview(index);
+        };
+        window.addEventListener("pointermove", point, { passive: true });
+        return () => window.removeEventListener("pointermove", point);
+    }, []);
 
     useEffect(() => {
         const rows = Array.from(list.current?.children ?? []);
@@ -30,8 +69,6 @@ export function Changelog() {
                 const index = bounds.findLastIndex((row) => row.top <= line);
                 const tracking = index >= 0 && bounds[index].bottom >= line;
                 setReading({ index: Math.max(0, index), tracking });
-                // A keyboard link can keep focus long after it has scrolled away.
-                setPreview((i) => i !== null && bounds[i].bottom > 0 && bounds[i].top < height ? i : null);
             }, { rootMargin: `-${line}px 0px ${line + 1 - height}px 0px` });
             rows.forEach((row) => observer.observe(row));
         };
@@ -42,6 +79,30 @@ export function Changelog() {
             window.removeEventListener("resize", watch);
         };
     }, []);
+
+    useEffect(() => {
+        if (preview === null) return;
+        // Tabbing can scroll a link into view over several frames. Follow it
+        // until it leaves, even if it started entirely outside the viewport.
+        const focused = document.activeElement;
+        if (
+            focused?.matches(":focus-visible") &&
+            list.current?.children[preview]?.contains(focused) &&
+            "IntersectionObserver" in window
+        ) {
+            let seen = false;
+            const observer = new IntersectionObserver(([entry]) => {
+                if (entry.isIntersecting) seen = true;
+                else if (seen) setPreview(null);
+            });
+            observer.observe(focused);
+            return () => observer.disconnect();
+        }
+        // Scrolling under a stationary pointer returns to the reading line.
+        const reset = () => setPreview(null);
+        window.addEventListener("scroll", reset, { once: true, passive: true });
+        return () => window.removeEventListener("scroll", reset);
+    }, [preview]);
 
     return (
         <section
@@ -57,19 +118,52 @@ export function Changelog() {
                         <h2 id="experience-title" className="chapter-title">Every release since 2015.</h2>
                         <p className="note">Roles, launches and founder seats, newest first.</p>
                     </div>
-                    <CareerDial entry={releases[selected]} current={selected < currentReleases.length} />
+                    <div className="career-control">
+                        <CareerDial
+                            entry={releases[selected]}
+                            current={selected < currentReleases.length}
+                            position={selected + 1}
+                            count={releases.length}
+                        />
+                        <div className="career-steps" role="group" aria-label="Browse experience">
+                            <button
+                                type="button"
+                                aria-label="Previous role"
+                                aria-describedby={selected > 0 ? `role-name-${selected - 1}` : undefined}
+                                aria-disabled={selected === 0}
+                                onClick={() => goTo(selected - 1)}
+                            >
+                                <ArrowUp aria-hidden="true" />
+                            </button>
+                            <button
+                                type="button"
+                                aria-label="Next role"
+                                aria-describedby={selected < releases.length - 1 ? `role-name-${selected + 1}` : undefined}
+                                aria-disabled={selected === releases.length - 1}
+                                onClick={() => goTo(selected + 1)}
+                            >
+                                <ArrowDown aria-hidden="true" />
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <ol className="history" ref={list}>
                     {releases.map((release, i) => (
                         <li
                             key={release.org}
+                            aria-current={i === selected ? "step" : undefined}
                             data-reading={i === selected}
                             data-role={release.featuredFor}
-                            onPointerEnter={(event) => { if (event.pointerType === "mouse") setPreview(i); }}
-                            onPointerLeave={() => setPreview(null)}
+                            onPointerLeave={(event) => {
+                                if (event.pointerType === "mouse" && preview === i && !event.currentTarget.matches(":focus-within")) {
+                                    setPreview(null);
+                                }
+                            }}
+                            onPointerUp={(event) => { if (event.pointerType === "touch") setPreview(i); }}
                             onFocus={(event) => { if (event.target.matches(":focus-visible")) setPreview(i); }}
                             onBlur={() => setPreview(null)}
                         >
+                            <span className="release-target" id={releaseId(i)} aria-hidden="true" />
                             <Reveal className="entry">
                                 <div className="entry-date">
                                     <p className="date">{i < currentReleases.length ? "Now" : release.period}</p>
@@ -84,7 +178,7 @@ export function Changelog() {
                                     )}
                                 </div>
                                 <div>
-                                    <h3 className="subhead"><Organization entry={release} /></h3>
+                                    <h3 className="subhead" id={`role-name-${i}`}><Organization entry={release} /></h3>
                                     <p className="entry-role">
                                         {release.role}
                                         {i < currentReleases.length && release.period && <span>{release.period}</span>}

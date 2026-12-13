@@ -3,12 +3,47 @@
 import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { Reveal } from "@/components/ui/reveal";
-import { faqs } from "@/lib/profile";
+import { faqs, profile } from "@/lib/profile";
+
+// Link the two contact details without replacing the answer used in FAQPage.
+function Answer({ text }: { text: string }) {
+    return text.split(/(\S+@\S+|LinkedIn)/).map((part, i) => {
+        if (part === profile.email) return <a key={i} href={`mailto:${part}`}>{part}</a>;
+        if (part === "LinkedIn") return <a key={i} href={profile.linkedin} target="_blank" rel="noopener noreferrer">{part}</a>;
+        return part;
+    });
+}
+
+// Each answer opens in place. Closing a previous answer above the viewport
+// would pull the question the reader just chose behind the fixed header.
+function Question({ question, answer, initialOpen }: (typeof faqs)[number] & { initialOpen: boolean }) {
+    const [open, setOpen] = useState(initialOpen);
+    const baseId = useId();
+    const panelId = `${baseId}-panel`;
+    const buttonId = `${baseId}-button`;
+    return (
+        <li>
+            <h3>
+                <button
+                    type="button"
+                    id={buttonId}
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={() => setOpen((value) => !value)}
+                    className="disclosure"
+                >
+                    <span>{question}</span>
+                    <Plus aria-hidden="true" />
+                </button>
+            </h3>
+            <div id={panelId} role="region" aria-labelledby={buttonId} className="panel" inert={!open}>
+                <div><p><Answer text={answer} /></p></div>
+            </div>
+        </li>
+    );
+}
 
 export function Faq() {
-    const [openIndex, setOpenIndex] = useState<number | null>(0);
-    const baseId = useId();
-
     return (
         <section id="faq" aria-labelledby="faq-title" className="questions wrap columns">
             <Reveal className="question-intro">
@@ -18,31 +53,9 @@ export function Faq() {
             </Reveal>
             <Reveal className="answers">
                 <ul>
-                    {faqs.map((faq, index) => {
-                        const open = openIndex === index;
-                        const panelId = `${baseId}-panel-${index}`;
-                        const buttonId = `${baseId}-button-${index}`;
-                        return (
-                            <li key={faq.question}>
-                                <h3>
-                                    <button
-                                        type="button"
-                                        id={buttonId}
-                                        aria-expanded={open}
-                                        aria-controls={panelId}
-                                        onClick={() => setOpenIndex(open ? null : index)}
-                                        className="disclosure"
-                                    >
-                                        <span>{faq.question}</span>
-                                        <Plus aria-hidden="true" />
-                                    </button>
-                                </h3>
-                                <div id={panelId} role="region" aria-labelledby={buttonId} className="panel" inert={!open}>
-                                    <div><p>{faq.answer}</p></div>
-                                </div>
-                            </li>
-                        );
-                    })}
+                    {faqs.map((faq, index) => (
+                        <Question key={faq.question} {...faq} initialOpen={index === 0} />
+                    ))}
                 </ul>
             </Reveal>
         </section>

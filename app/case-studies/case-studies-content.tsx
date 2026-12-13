@@ -14,9 +14,9 @@ export function CaseStudiesContent() {
           <ProfileLink section="work" className="text-link">
             <ArrowLeft aria-hidden="true" /> Back to work
           </ProfileLink>
-          <div className="rise case-index-title">
+          <div className="rise case-index-title columns">
             <h1 id="case-studies-title">Selected <em>deep dives.</em></h1>
-            <p>
+            <p className="intro">
               A closer look at the challenges, decisions, and outcomes behind a few of the projects I&apos;ve owned
               end-to-end.
             </p>

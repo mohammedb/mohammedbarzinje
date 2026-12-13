@@ -18,7 +18,14 @@ for (let month = 0; month <= yearCount * 12; month++) {
     ticks[mark] += `M${point(mark === "year" ? 127 : 140)}L${point(200)}`;
 }
 
-export function CareerDial({ entry, current }: { entry: Release; current: boolean }) {
+interface CareerDialProps {
+    entry: Release;
+    current: boolean;
+    position: number;
+    count: number;
+}
+
+export function CareerDial({ entry, current, position, count }: CareerDialProps) {
     const years = entry.period?.match(/\d+/g) ?? [];
     const start = Number(years[0] ?? last);
     const end = years[1] ? Number(`20${years[1]}`) : start;
@@ -29,16 +36,22 @@ export function CareerDial({ entry, current }: { entry: Release; current: boolea
 
     return (
         <div className="career-dial" style={angles} aria-hidden="true">
-            <svg className="years-track" viewBox="0 0 400 400" stroke="currentColor" fill="none">
-                <path d={ticks.year} className="years-major" />
-                <path d={ticks.division} />
-                <path d={ticks.fine} className="years-fine" />
-            </svg>
-            <div className="years-range" />
-            <div className="years-hand" />
+            <div className="years-face">
+                <svg className="years-track" viewBox="0 0 400 400" stroke="currentColor" fill="none">
+                    <path d={ticks.year} className="years-major" />
+                    <path d={ticks.division} />
+                    <path d={ticks.fine} className="years-fine" />
+                </svg>
+                <div className="years-range" />
+                <div className="years-hand" />
+            </div>
             <div className="years-caption">
+                <span className="years-position label">
+                    {String(position).padStart(2, "0")}
+                    <span> / {String(count).padStart(2, "0")}</span>
+                </span>
                 <b>{current ? "Now" : entry.period}</b>
-                <span>{entry.org}</span>
+                <span className="years-org">{entry.org}</span>
             </div>
             <span className="years-start label">{first}</span>
             <span className="years-end label">Now</span>

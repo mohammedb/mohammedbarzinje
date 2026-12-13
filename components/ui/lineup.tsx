@@ -8,20 +8,24 @@ import { alsoBuilt, highlights, products, type Product } from "@/lib/profile";
 export function Lineup() {
     return (
         <section id="work" aria-labelledby="work-title" className="lineup wrap">
-            <Reveal className="lineup-top">
+            <Reveal className="lineup-top columns">
                 <div>
                     <p className="folio"><span aria-hidden="true">02</span>Work</p>
                     <h2 id="work-title" className="chapter-title">The lineup.</h2>
                 </div>
-                <div className="stack lineup-intro">
+                <div className="stack intro lineup-intro">
                     {CONFIGS.map((id) => (
                         <p key={id} data-variant={id} className="variant">{highlights[id].lineup}</p>
                     ))}
                 </div>
             </Reveal>
-            <div className="columns gallery">
-                {products.map((product) => <ProductCard key={product.name} product={product} />)}
-            </div>
+            <ul className="columns gallery">
+                {products.map((product) => (
+                    <li key={product.name} className={`gallery-item project-${product.art}`}>
+                        <ProductCard product={product} />
+                    </li>
+                ))}
+            </ul>
             <div className="lineup-index">
                 <p>
                     Also built{" "}
@@ -40,30 +44,34 @@ export function Lineup() {
 
 function ProductCard({ product }: { product: Product }) {
     return (
-        <Reveal className={`gallery-item project-${product.art}`}>
+        <Reveal>
             <article className="art-target product">
                 <ProjectArt art={product.art} />
-                <div className="product-heading">
-                    <h3 className="subhead">
-                        <a href={product.href} target="_blank" rel="noopener noreferrer" className="stretched">
-                            <span>{product.name}</span><ArrowUpRight size={22} aria-hidden="true" />
-                        </a>
-                    </h3>
-                    {product.status && (
-                        <span className="label" data-live={product.status.live}>{product.status.label}</span>
+                <div className="product-caption">
+                    <div className="product-heading">
+                        <h3 className="subhead">
+                            <a href={product.href} target="_blank" rel="noopener noreferrer" className="stretched">
+                                <span>{product.name}</span><ArrowUpRight aria-hidden="true" />
+                            </a>
+                        </h3>
+                        {product.status && (
+                            <span className="label" data-live={product.status.live}>{product.status.label}</span>
+                        )}
+                    </div>
+                    <p className="note product-role">
+                        {product.role}
+                        {product.period && <span>{product.period}</span>}
+                    </p>
+                    <p className="product-description">
+                        {product.description}
+                        {product.detail && <span> {product.detail}</span>}
+                    </p>
+                    {product.caseStudy && (
+                        <Link href={product.caseStudy} aria-label={`Read the ${product.name} case study`} className="text-link secondary-link">
+                            Case study <ArrowRight aria-hidden="true" />
+                        </Link>
                     )}
                 </div>
-                <p className="note product-role">
-                    {product.role}
-                    {product.period && <span>{product.period}</span>}
-                </p>
-                <p className="product-description">{product.description}</p>
-                {product.detail && <p className="product-detail note">{product.detail}</p>}
-                {product.caseStudy && (
-                    <Link href={product.caseStudy} aria-label={`Read the ${product.name} case study`} className="text-link secondary-link">
-                        Case study <ArrowRight aria-hidden="true" />
-                    </Link>
-                )}
             </article>
         </Reveal>
     );
