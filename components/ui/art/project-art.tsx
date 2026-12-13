@@ -49,8 +49,20 @@ export function ProjectArt({ art, feature = false }: ArtProps) {
                 )}
                 {art === "broadcast" && (
                     <div className="broadcast-scene">
-                        <Image src="/art/control-room.webp" alt="GGWP Studio control room with live scoring and scene selection" width={2400} height={1500} sizes={sizes} />
-                        <Image src="/art/studio-on-air.webp" alt="The broadcast view for two casters inside GGWP Studio" width={1280} height={720} sizes={sizes} />
+                        <Image
+                            className="broadcast-controls"
+                            src="/art/control-room.webp"
+                            alt="GGWP Studio scene controls with the studio on air"
+                            width={2400}
+                            height={1500}
+                            sizes="(min-width: 1500px) 1150px, (min-width: 752px) 74vw, 210vw"
+                        />
+                        <div className="broadcast-program">
+                            <Image className="broadcast-caster" src="/art/studio-caster.webp" alt="GGWP Studio virtual commentator wearing a headset" width={1280} height={720} unoptimized />
+                            <div className="broadcast-score">
+                                <Image src="/art/studio-result.webp" alt="GGWP demo score showing FJG and NLE tied 1-1" width={1280} height={720} unoptimized />
+                            </div>
+                        </div>
                     </div>
                 )}
             </div>

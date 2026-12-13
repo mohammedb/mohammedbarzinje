@@ -18,8 +18,18 @@ export function ConfigSwitch({ labelledBy, size = "md", className }: ConfigSwitc
     const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
     const select = (id: ConfigId, focus = false) => {
-        if (id !== active) setConfig(id);
-        if (focus) buttons.current[CONFIGS.indexOf(id)]?.focus();
+        const button = buttons.current[CONFIGS.indexOf(id)];
+        if (id !== active) {
+            // The gallery above the closing switch can change height. Keep this
+            // control under the pointer in browsers without scroll anchoring.
+            const top = button?.getBoundingClientRect().top;
+            setConfig(id);
+            if (button && top !== undefined) {
+                const delta = button.getBoundingClientRect().top - top;
+                if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
+            }
+        }
+        if (focus) button?.focus();
     };
 
     const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {

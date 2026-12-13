@@ -32,7 +32,7 @@
 }
 .feature-text { margin-top: 1.1rem; color: var(--ink-soft); max-width: 47ch; }
 .feature-links { display: flex; align-items: center; gap: 1.35rem; flex-wrap: wrap; margin-top: 1.35rem; }
-.feature-links .text-link { color: var(--accent); }
+.feature-links .text-link { color: var(--accent); max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .scoreboard {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -76,7 +76,7 @@
     --plate-ratio: 1.55;
   }
 }
-.product-heading { margin-block: 1.3rem .42rem; gap: .6rem; }
+.product-heading { margin-block: 1.3rem .42rem; gap: .35rem .6rem; flex-wrap: wrap; }
 .product-heading .label { flex-shrink: 0; color: var(--ink-soft); font-size: .69rem; }
 .product-heading [data-live]::before {
   content: "";
@@ -123,12 +123,13 @@
     left: 1.14rem;
     rotate: 90deg;
   }
+  .feature-plate:has(.scoreboard) + .feature-body .leader { width: 2.35rem; top: -1.7rem; }
   .feature-credit, .feature-body .note { padding-left: 2.25rem; }
   .feature-spread { grid-template-rows: auto 1fr; align-items: start; }
-  .feature-body h3 { font-size: clamp(2.1rem, 5.65vw, 3.2rem); max-width: 23ch; margin-top: 1.2rem; }
+  .feature-body h3 { font-size: clamp(min(2.1rem, 13vw), 5.65vw, 3.2rem); max-width: 23ch; margin-top: 1.2rem; }
   .feature-text { max-width: 58ch; margin-top: .875rem; }
   .feature-links { margin-top: .9rem; }
-  .scoreboard dd { font-size: clamp(1.35rem, 5vw, 2.3rem); }
+  .scoreboard dd { font-size: clamp(min(1.35rem, 7.25vw), 5vw, 2.3rem); }
   .product-heading { margin-block: 1rem .35rem; }
   .product-heading .label { font-size: .635rem; }
   .product-heading h3 { font-size: 1.39rem; }
@@ -158,6 +159,11 @@
 }
 
 .changelog { padding-top: var(--chapter-space); }
+/* Snap to either end on a jump past the list. Only sweep while reading. */
+.changelog[data-tracking="true"] {
+  --dial-time: .5s;
+  --mark-time: .36s;
+}
 .chronology {
   grid-column: span 5;
   position: sticky;
@@ -178,7 +184,7 @@
   background: var(--ink);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform .6s var(--fluid);
+  transition: transform var(--dial-time, 0s) var(--fluid);
 }
 .history [data-reading="true"]::before { transform: scaleX(1); }
 .entry {
@@ -187,17 +193,46 @@
   gap: var(--gutter);
   padding-block: clamp(1.55rem, 2.5vw, 2.6rem);
 }
-.entry-date { padding-top: .3rem; }
-.entry-date .date { font-weight: 550; }
+.entry-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: .28rem;
+}
+.entry-date .date {
+  position: relative;
+  isolation: isolate;
+  font-size: .875rem;
+  font-weight: 600;
+}
+/* Only the date on the dial gets the highlighter. No change to the text edge or row height. */
+.entry-date .date::before {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  inset: -.24em -.5em;
+  transform-origin: left;
+  background: var(--accent);
+  transform: scaleX(0);
+}
+.history [data-reading="true"] .date::before {
+  transform: scaleX(1);
+  transition: transform var(--mark-time, 0s) var(--out);
+}
 .focus-flag {
   display: none;
-  background: var(--accent);
-  color: var(--carbon);
+  color: var(--muted);
+  min-height: 2.75rem;
   align-items: center;
-  font-weight: 600;
-  margin-top: .75rem;
-  padding: .2rem .4rem;
-  letter-spacing: .01em;
+  gap: .32rem;
+  margin-top: .25rem;
+  letter-spacing: .022em;
+}
+.focus-flag svg { width: 1.16em; height: 1.16em; transition: transform .32s var(--out); }
+.focus-flag:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+.focus-flag:is(:hover, :focus-visible) svg { transform: translateY(-.18em); }
+@media (forced-colors: active) {
+  .history [data-reading="true"] .date { outline: 2px solid Highlight; outline-offset: 3px; }
 }
 :root:not([data-config]) [data-role="pm"] .focus-flag,
 :root[data-config="pm"] [data-role="pm"] .focus-flag,
@@ -224,28 +259,25 @@
   margin-top: clamp(1.85rem, 4vw, 4.5rem);
   position: relative;
   isolation: isolate;
-  transition: --period-span .72s var(--fluid);
+  transition: --period-span var(--dial-time, 0s) var(--fluid);
 }
 .years-track, .years-range, .years-hand {
   position: absolute;
   inset: 0;
   border-radius: 50%;
 }
-.years-track {
-  background: repeating-conic-gradient(var(--ink) 0 .56deg, transparent .9deg 2.29deg, var(--ink) 2.5deg);
-  mask: radial-gradient(circle closest-side, transparent 70%, #000 70.5%), conic-gradient(from 210deg, #000 300deg, transparent 300deg);
-  mask-composite: intersect;
-}
+.years-track { width: 100%; stroke-width: 2.05; }
+.years-major { stroke-width: 3.65; }
 .years-range {
   background: conic-gradient(var(--accent) var(--period-span), transparent calc(var(--period-span) + .2deg));
   rotate: var(--period-start);
-  transition: rotate .72s var(--fluid);
+  transition: rotate var(--dial-time, 0s) var(--fluid);
   mask: radial-gradient(circle closest-side, transparent 66%, #000 66.3%);
   z-index: -1;
 }
 .years-hand {
   rotate: var(--period-start);
-  transition: rotate .72s var(--fluid);
+  transition: rotate var(--dial-time, 0s) var(--fluid);
 }
 .years-hand::before {
   content: "";
@@ -253,7 +285,7 @@
   width: 1.8%;
   height: 23%;
   background: var(--ink);
-  left: 49%;
+  left: 49.1%;
   top: -1%;
 }
 .years-caption {
@@ -279,8 +311,8 @@
   .chronology { grid-column: span 4; }
   .history { grid-column: span 8; }
   .entry { grid-template-columns: 1fr; gap: .6rem; }
-  .entry-date { display: flex; gap: .8rem; align-items: center; padding: 0; }
-  .focus-flag { margin-top: 0; }
+  .entry-date { flex-direction: row; justify-content: space-between; align-items: center; padding: 0; }
+  .focus-flag { margin-block: -.875rem; }
   .career-dial { width: 96%; }
   .chronology .chapter-title { font-size: clamp(2.75rem, 5.1vw, 3rem); }
   .years-caption span { font-size: .76rem; }
@@ -288,8 +320,9 @@
 @media (max-width: 46.99rem) {
   .chronology, .history { grid-column: 1 / -1; }
   .chronology { position: relative; top: 0; margin-bottom: 1.9rem; }
+  .chronology .folio span::after { width: min(2.15rem, 11vw); }
   .career-dial {
-    width: clamp(4.5rem, 22vw, 7.25rem);
+    width: min(25%, clamp(4.5rem, 22vw, 7.25rem));
     position: absolute;
     top: 0;
     right: 0;
@@ -297,8 +330,10 @@
   }
   .chronology .chapter-title { max-width: min(76%, 10ch); font-size: clamp(2.5rem, 10.95vw, 3.4rem); }
   .career-dial .years-caption span, .years-start, .years-end { display: none; }
-  .career-dial .years-caption b { font-size: clamp(.717rem, 3.3vw, 1.1rem); letter-spacing: -.04em; }
-  .years-track { background: repeating-conic-gradient(var(--ink) 0 1.56deg, transparent 1.87deg 5deg); }
+  .career-dial .years-caption b { font-size: clamp(min(.717rem, 3.6vw), 3.3vw, 1.1rem); letter-spacing: -.04em; }
+  .years-track { stroke-width: 4.25; }
+  .years-major { stroke-width: 6; }
+  .years-fine { display: none; }
   .entry-role span { display: block; margin-top: .3rem; font-size: .9rem; }
   .entry-role span::before { display: none; }
 }
@@ -393,7 +428,7 @@
   .full-specs .note { display: block; margin: .35rem 0 0; }
   .answers { grid-column: span 8; }
   .question-intro { grid-column: span 4; }
-  .question-intro .chapter-title { font-size: clamp(2.6rem, 5.3vw, 3.15rem); }
+  .question-intro .chapter-title { font-size: clamp(min(2.6rem, 6.3vw), 5.3vw, 3.15rem); }
 }
 @media (max-width: 46.99rem) {
   .clients { padding-block: 2.25rem 3.15rem; }
@@ -408,7 +443,7 @@
   .spec-detail { grid-template-columns: 1fr; gap: .63rem; }
   .spec-detail dt { color: var(--accent); padding: 0; }
   .question-intro, .answers { position: static; grid-column: 1/-1; }
-  .question-intro .chapter-title { max-width: 13ch; font-size: var(--chapter-size); margin-block: 1rem; }
+  .question-intro .chapter-title { max-width: 13ch; font-size: min(16vw, var(--chapter-size)); margin-block: 1rem; }
   .question-intro .note { max-width: 40ch; margin-bottom: 2rem; }
   .answers .panel p { padding-right: 1rem; }
 }

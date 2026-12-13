@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 type Toast = { id: number; message: string; ok: boolean };
@@ -22,17 +22,20 @@ function subscribe(listener: () => void) {
     };
 }
 
+function dismiss() {
+    clearTimeout(timer);
+    current = null;
+    emit();
+}
+
 export function toast(message: string, ok = true) {
     current = { id: Date.now(), message, ok };
     emit();
     clearTimeout(timer);
-    timer = setTimeout(() => {
-        current = null;
-        emit();
-    }, 2400);
+    timer = setTimeout(dismiss, 2400);
 }
 
-export async function copyText(text: string, message: string) {
+export async function copyText(text: string, message: string, onBlocked?: () => void) {
     try {
         await navigator.clipboard.writeText(text);
     } catch {
@@ -55,7 +58,8 @@ export async function copyText(text: string, message: string) {
             if (prior instanceof HTMLElement) prior.focus({ preventScroll: true });
         }
         if (!copied) {
-            toast("Couldn't copy. Select the text instead.", false);
+            if (onBlocked) onBlocked();
+            else toast("Couldn't copy. Select the text instead.", false);
             return false;
         }
     }
@@ -70,6 +74,15 @@ export function Toaster() {
         () => current,
         () => null
     );
+
+    // A native modal sits above all document stacking contexts. Its feedback
+    // belongs to this opening only, even when the next preview opens immediately.
+    const modal = item && document.querySelector("dialog[open]");
+    useEffect(() => {
+        if (!modal) return;
+        modal.addEventListener("close", dismiss);
+        return () => modal.removeEventListener("close", dismiss);
+    }, [modal]);
 
     const notice = (
         <div role="status" aria-live="polite" className="notice">
@@ -89,7 +102,5 @@ export function Toaster() {
             </AnimatePresence>
         </div>
     );
-    // A native modal sits above all document stacking contexts.
-    const modal = item && document.querySelector("dialog[open]");
-    return modal ? createPortal(notice, modal) : notice;
+    return modal ? createPortal(notice, modal.querySelector("[data-notice-slot]") ?? modal) : notice;
 }

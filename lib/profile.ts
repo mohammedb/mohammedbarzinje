@@ -32,8 +32,10 @@ export interface Configuration {
     lookingFor: string;
     /** The expertise this configuration puts first */
     highlightsIntro: string;
-    /** Paragraph used in the copy-ready summary for hiring managers */
+    /** The introduction appears on the page and leads the copied hiring brief. */
     summary: string;
+    /** Supporting experience included with the introduction in the full brief. */
+    background: string;
 }
 
 export const configurations: Record<ConfigId, Configuration> = {
@@ -44,7 +46,9 @@ export const configurations: Record<ConfigId, Configuration> = {
         lookingFor: "Senior Product Manager roles",
         highlightsIntro: "Roadmaps, requirements and delivery at festival scale.",
         summary:
-            "10+ years building products, teams and brands. Senior Product Manager at ESL FACEIT Group on the Gamers8 ecosystem that became the Esports World Cup: product requirements, workflows and roadmap, on site in Riyadh. Founder of Enkelt.ai, a live B2B SaaS built end to end with Claude Code, and technical co-founder of Ditt Eventyr (AI-personalized children's books).",
+            "Mohammed helped shape the roadmap for Gamers8, now the Esports World Cup. Within four weeks of joining ESL FACEIT Group, he was managing events in Riyadh.",
+        background:
+            "His work as Senior Product Manager there included product requirements and workflows. He has spent 10+ years building products, teams and brands.\n\nHe founded Enkelt.ai, a live B2B SaaS product he built end to end with Claude Code. He is also technical co-founder of Ditt Eventyr, which makes AI-personalized children's books.",
     },
     lead: {
         label: "Product Lead",
@@ -53,7 +57,9 @@ export const configurations: Record<ConfigId, Configuration> = {
         lookingFor: "Product Lead and Head of Product roles",
         highlightsIntro: "Organizations and products built from zero.",
         summary:
-            "Founder and operator. Built Riddle Esports from zero and ran it for ten years, leading up to 30 players and staff: five national titles, a 27-1 run and EU Masters qualification. Founder and Product Manager of Enkelt.ai, a live B2B SaaS, technical co-founder of Ditt Eventyr and founder of ReddMaten, a marketplace concept. Previously Senior Product Manager at ESL FACEIT Group on Gamers8 and the Esports World Cup.",
+            "Mohammed founded and ran Riddle Esports for ten years, leading up to 30 players and staff. The team won five national titles and qualified for EU Masters.",
+        background:
+            "Riddle went 27-1 across three seasons. As Senior Product Manager at ESL FACEIT Group, Mohammed worked on Gamers8 and the Esports World Cup.\n\nHe is founder and Product Manager of Enkelt.ai, a live B2B SaaS product, and technical co-founder of Ditt Eventyr. He also founded ReddMaten, a marketplace concept.",
     },
     ai: {
         label: "AI product",
@@ -62,7 +68,9 @@ export const configurations: Record<ConfigId, Configuration> = {
         lookingFor: "AI product and automation roles",
         highlightsIntro: "AI pipelines and automation running in production.",
         summary:
-            "Builds AI products end to end. Technical co-founder of Ditt Eventyr, where an AI illustration pipeline puts a child's face into a hardcover book printed in Norway. Built Enkelt.ai, a live B2B SaaS for esports teams, and GGWP Studio with Claude Code. At ThePitch AS, put AI agents into daily operations and built internal tools such as a contract builder. Previously Senior Product Manager at ESL FACEIT Group.",
+            "At Ditt Eventyr, one photo makes a child the hero of a hardcover book. As technical co-founder, Mohammed built the AI illustration pipeline.",
+        background:
+            "The illustrations carry the child's face through a personalized story printed in Norway. With Claude Code, Mohammed also built GGWP Studio and Enkelt.ai, a live B2B SaaS product for esports teams.\n\nAt ThePitch AS, he put AI agents into daily operations and built internal tools including a contract builder. He was previously Senior Product Manager at ESL FACEIT Group.",
     },
 };
 
@@ -72,13 +80,17 @@ export function hiringSummary(id: ConfigId): string {
     const portfolio = id === DEFAULT_CONFIG ? SITE_URL : `${SITE_URL}/?for=${id}`;
 
     return [
-        `${profile.name}: ${config.role}, ${profile.location}`,
+        profile.name,
+        `${config.role}, ${profile.location}`,
         "",
         config.summary,
+        "",
+        config.background,
         "",
         `Looking for: ${config.lookingFor}`,
         "Availability: short notice",
         "Languages: Norwegian, Kurdish, English, German, Arabic",
+        "",
         `Email: ${profile.email}`,
         `LinkedIn: ${profile.linkedinShort}`,
         `Portfolio: ${portfolio}`,

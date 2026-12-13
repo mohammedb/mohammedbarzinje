@@ -2,14 +2,15 @@
 
 import { ArrowDown, ArrowUpRight, Copy } from "lucide-react";
 import { ConfigSwitch } from "@/components/ui/config-switch";
+import { SummaryActions } from "@/components/ui/footer/summary-actions";
 import { Reveal } from "@/components/ui/reveal";
 import { copyText } from "@/components/ui/toast";
 import { CONFIGS } from "@/lib/config";
-import { useConfig } from "@/lib/hooks/use-config";
-import { configurations, hiringSummary, profile } from "@/lib/profile";
+import { configurations, profile } from "@/lib/profile";
+
+const [mailbox, domain] = profile.email.split("@");
 
 export function Contact() {
-    const active = useConfig();
     return (
         <section id="contact" aria-labelledby="contact-title" className="highlighter contact">
             <div className="wrap">
@@ -43,7 +44,7 @@ export function Contact() {
                             aria-label={`Copy email, ${profile.email}`}
                             title="Copy email"
                         >
-                            <span>{profile.email}</span> <Copy aria-hidden="true" />
+                            <span>{mailbox}@<wbr />{domain}</span> <Copy aria-hidden="true" />
                         </button>
                     </div>
                     <div className="summary">
@@ -57,16 +58,7 @@ export function Contact() {
                                 </div>
                             ))}
                         </div>
-                        <div className="summary-control">
-                            <button
-                                type="button"
-                                onClick={() => copyText(hiringSummary(active), "Summary copied")}
-                                className="btn btn-ghost btn-sm"
-                            >
-                                Copy summary <Copy aria-hidden="true" />
-                            </button>
-                            <p className="note">Paste it into an email or ATS note.</p>
-                        </div>
+                        <SummaryActions />
                     </div>
                 </div>
             </div>

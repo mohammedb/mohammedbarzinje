@@ -66,6 +66,7 @@
     color: var(--ink-soft);
   }
   .folio span {
+    white-space: nowrap;
     font-weight: 600;
     color: var(--accent);
   }

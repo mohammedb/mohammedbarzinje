@@ -4,7 +4,19 @@ import { PROFILE_UPDATED, type Release } from "@/lib/profile";
 // Read the years in the same ranges printed beside the entries. "Now" has no inferred start date.
 const first = 2015;
 const last = Number(PROFILE_UPDATED.slice(0, 4));
-const step = 300 / (last - first + 1);
+const yearCount = last - first + 1;
+const step = 300 / yearCount;
+
+// Constant-width engraved strokes. Make a single path per weight, so the small
+// dial can drop alternate divisions without changing the scale or the pointer.
+const ticks = { year: "", division: "", fine: "" };
+for (let month = 0; month <= yearCount * 12; month++) {
+    const angle = (month * step / 12 - 150) * Math.PI / 180;
+    const point = (radius: number) =>
+        `${(200 + radius * Math.sin(angle)).toFixed(1)} ${(200 - radius * Math.cos(angle)).toFixed(1)}`;
+    const mark = month % 12 === 0 ? "year" : month % 2 === 0 ? "division" : "fine";
+    ticks[mark] += `M${point(mark === "year" ? 127 : 140)}L${point(200)}`;
+}
 
 export function CareerDial({ entry, current }: { entry: Release; current: boolean }) {
     const years = entry.period?.match(/\d+/g) ?? [];
@@ -17,7 +29,11 @@ export function CareerDial({ entry, current }: { entry: Release; current: boolea
 
     return (
         <div className="career-dial" style={angles} aria-hidden="true">
-            <div className="years-track" />
+            <svg className="years-track" viewBox="0 0 400 400" stroke="currentColor" fill="none">
+                <path d={ticks.year} className="years-major" />
+                <path d={ticks.division} />
+                <path d={ticks.fine} className="years-fine" />
+            </svg>
             <div className="years-range" />
             <div className="years-hand" />
             <div className="years-caption">

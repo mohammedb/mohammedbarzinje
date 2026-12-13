@@ -34,12 +34,17 @@
 
 :root {
   --header: 4rem;
-  --edge: clamp(1.125rem, 4.65vw, 5.5rem);
+  --edge: clamp(18px, 4.65vw, 5.5rem);
   --measure: 88rem;
   --gutter: clamp(1rem, 1.7vw, 1.875rem);
   --chapter-space: clamp(3.5rem, 6.9vw, 7rem);
   --corner: 0.375rem;
+  --role-index: 0;
 }
+
+/* Match CONFIGS order before hydration, from the portrait to the last dial. */
+:root[data-config="lead"] { --role-index: 1; }
+:root[data-config="ai"] { --role-index: 2; }
 
 @media (min-width: 64rem) {
   :root { --header: 4.75rem; }

@@ -53,8 +53,9 @@
 }
 .cover-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(1.45rem, 2.5vw, 2.8rem);
+  gap: .5rem clamp(1.45rem, 2.5vw, 2.8rem);
   position: relative;
   z-index: 2;
 }
@@ -162,10 +163,11 @@
   .cover-data dl { gap: 5vw; }
 }
 @media (max-width: 44.99rem) {
+  .cover .wrap { container-type: inline-size; }
   .cover-stage { display: flex; flex-direction: column; padding-top: 1.32rem; }
   .cover-title {
     margin-top: .98rem;
-    font-size: clamp(3rem, (100vw - 2 * var(--edge)) * .204, 8.4rem);
+    font-size: min(20.4cqw, 8.4rem);
     white-space: nowrap;
     line-height: 1;
     display: flex;
@@ -186,6 +188,18 @@
   .cover-data dt { font-size: clamp(.75rem, 2.2vw, .87rem); }
   .cover-data dd { font-size: clamp(.92rem, 4.35vw, 1.42rem); white-space: nowrap; }
   .cover-data .text-link { display: none; }
+
+  /* With larger text, move the annotation off the face and read the figures as rows. */
+  @container (width < 17.5rem) {
+    .portrait { height: auto; }
+    .portrait-print { position: relative; }
+    .portrait-note { position: relative; width: 100%; bottom: auto; margin-bottom: 1.15rem; }
+    .portrait-note .leader { width: 13%; }
+    .cover-data dl { grid-template-columns: 1fr; }
+    .cover-data dl > div { flex-direction: row-reverse; align-items: baseline; gap: .65rem; justify-content: space-between; }
+    .cover-data dt { text-align: right; }
+    .cover-data dd { white-space: normal; }
+  }
 }
 
 /* Keep the pitch and actions beside the photograph in a shallow viewport. */
@@ -218,7 +232,7 @@
     white-space: nowrap;
     line-height: 1;
     gap: .21em;
-    font-size: clamp(3rem, 8.85vw, 6rem);
+    font-size: min(8.85vw, 6rem);
     margin-top: .75rem;
   }
   .cover-title em { margin: 0; padding: 0; font-size: 1.13em; }

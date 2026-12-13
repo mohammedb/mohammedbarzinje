@@ -6,8 +6,8 @@
 
 1. **The person.** His name, an unmistakable portrait, his role, the scale of the work and a direct route to his CV or inbox share the first frame. The short headline is the promise. His own work is the proof.
 2. **The choice.** Senior PM opens in Riyadh with ESL FACEIT Group. Product Lead brings Riddle Esports and its 27-1 record forward. AI product demonstrates how one photo becomes an illustrated hardcover. The selector belongs against the feature it changes. Make the choice optional. Every link works as a complete profile on first paint.
-3. **The record.** One project gets the large spread. The remaining five form an edited gallery, with every product, status and case study still in reach. Follow that with a career timeline and the detailed capabilities that a hiring team actually looks for.
-4. **The handoff.** The active role comes back as an easy-to-read introduction at the end. Copy the full plain-text summary, including contact details and the tailored link. The recruiter should never need to transcribe anything.
+3. **The record.** One project gets the large spread. The remaining five form an edited gallery, with every product, status and case study still in reach. In the career timeline, lime belongs to the date on the dial. A quiet “Highlights” link takes the reader back to the project for their chosen role. Follow with the capabilities that a hiring team looks for.
+4. **The handoff.** Close with one short example of the work behind each role. Let a recruiter preview or copy the full plain-text note, including contact details and the tailored link. The recruiter should never need to transcribe anything.
 
 ## Art direction
 
@@ -33,12 +33,15 @@ Use the supplied capture workflow for each device. Check the complete page, intr
 | Element | Use | Avoid |
 | --- | --- | --- |
 | Cover | Put the real face beside a two-line headline at 720px and up. In phone portrait mode the phrase fits one line above the actions and portrait. In phone landscape mode keep the short line beside the face. | A portrait below a stack of selectors, labels and repeated career totals |
-| Role | Use one selector at the featured work and repeat it by the summary and in the phone menu. Match the role to the portrait caption, project, career entry and copied paragraph. | A change of label with identical evidence beneath it |
+| Role | Use one selector at the featured work and repeat it by the summary and in the phone menu. Match the role to the portrait caption, project, career link and hiring note. The portrait light and the black hand in contact turn with the selection, even on a direct visit. | A change of label with identical evidence beneath it |
+| Projects | Start with a single clear subject. Frame the GGWP presenter above the score, and the Enkelt.ai result beside its demo label. Show the operator controls and full results on hover or keyboard focus. | A miniature interface as the only view of a product |
+| Changelog | Highlight one date at a time. The date, organization and arc share one selection when scrolling, pointing or using the keyboard. Use the same scale for reading in either direction. | A permanent lime badge beside a different date from the dial |
+| Hiring note | Set about 25 words in proportional type with 1.58 line spacing on lime. Keep the evidence and contact details in the paper preview. Use one plain-text source for both the preview and clipboard. If copying is blocked, open the preview and select the note. | A dense paragraph on lime, or a preview that omits what the recruiter will paste |
 | Rhythm | At 1440px use a 7/5 spread, a pair, then a trio. At 834px let the feature fill the width above its description. Below 752px the gallery is a single column. | Shrinking a desktop layout uniformly until it fits a phone |
 | Measure | Keep 4.65vw page edges within the 18px minimum, an 88rem maximum content width, and 16-30px gutters. Scale chapter spacing from 56px to 112px. | A separate container width and padding scale for each chapter |
 | Type | Start display tracking near -0.069em, chapter titles near -0.059em and reading text at -0.014em. Use the italic in the promise and its closing echo. | Display tracking on body text, or a paragraph in mono |
 | Color | Set warm white #f6f6ef on carbon #101110. Switch to dark ink on paper #eeeee7 in the career section and on lime #ccfa50 in contact. | Lime body copy on pale paper, or faint gray labels that carry meaning |
 | Action | Use a 44px minimum target for primary controls. Put quick CV access in the header while the main action is out of view. Keep the first-visit cookie choice in flow. | A floating bar over the writing, or critical actions available only on hover |
-| Movement | Give links about 220ms, the role selector 550ms and the project artwork about 900ms. Show the studio controls becoming a broadcast and the photograph emerging from the book. | All sections drifting up in lockstep, or motion that withholds facts |
+| Movement | Give links about 220ms, the role selector and closing hand 550ms and the project artwork about 900ms. Show the studio controls becoming a broadcast and the photograph emerging from the book. | All sections drifting up in lockstep, or motion that withholds facts |
 
 The exact image sources, treatments and replacement guidance are in [ARTWORK.md](ARTWORK.md). The ordinary profile and tailored links must remain equally complete when viewed directly.

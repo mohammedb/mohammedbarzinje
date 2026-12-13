@@ -35,6 +35,7 @@
 
 .dial-face {
   inset: 4.5%;
+  rotate: calc(var(--role-index) * 12deg);
   background: conic-gradient(from 125deg,
     #202319, #59632f 26%, #ddff73 36%, #c7f742 43%, #738b30 50%,
     #1a1b15 62%, #d8ff68 72%, #e2ff89 76%, #99b334 82%, #3d4a28 91%, #202319
@@ -138,9 +139,14 @@
   box-shadow: inset -1px 2px 1px #fff8;
 }
 .art-dashboard {
+  container-type: size;
   background: linear-gradient(155deg, #98afea, #d2e1ff 72%, #859cda);
 }
-.dashboard-scene { perspective: 1000px; }
+.dashboard-scene {
+  --results-left: max(25cqw, 5.5rem);
+  --screen-tilt: rotateX(6deg) rotateY(-8deg) rotateZ(-4deg);
+  perspective: 175cqw;
+}
 .dashboard-scene img {
   position: absolute;
   border-radius: 3% / 6%;
@@ -148,18 +154,26 @@
   transition: transform .9s var(--fluid);
 }
 .match-screen {
-  width: 85%;
-  top: 10%;
-  left: 7.5%;
-  transform: rotateX(9deg) rotateY(-10deg) rotateZ(-4deg);
+  --detail: translateY(-4%);
+  width: 86%;
+  top: 7%;
+  left: 7%;
+  transform: var(--screen-tilt);
 }
 .team-screen {
-  width: 52%;
-  right: 7.5%;
-  bottom: 8%;
-  transform: translateZ(32px) rotateX(8deg) rotateY(-12deg) rotateZ(-4deg);
+  /* Frame one complete result at any gallery ratio, then pull back to reveal both. */
+  --detail: translate(calc(94cqw - var(--results-left) - 79cqh), -3cqh) scale(.51);
+  max-width: none;
+  width: 155cqh;
+  top: 52%;
+  left: var(--results-left);
+  transform-origin: left top;
+  transform: var(--screen-tilt);
 }
-.dashboard-scene .label { position: absolute; left: 5%; bottom: 7%; color: #24325a; font-size: .675rem; }
+.dashboard-scene .label { position: absolute; left: 4%; bottom: 7%; color: #24325a; font-size: .675rem; }
+@container (width < 18rem) {
+  .dashboard-scene .label { max-width: 6ch; }
+}
 .art-produce { background-color: #ef9172; }
 .produce-sticker {
   position: absolute;
@@ -186,15 +200,48 @@
 }
 .produce-sticker img { width: 89%; mix-blend-mode: multiply; }
 .art-broadcast { background: #1c1e23; }
-.broadcast-scene img {
+.broadcast-controls, .broadcast-caster {
   position: absolute;
   width: 100%;
-  height: 100%;
   object-fit: cover;
-  transition: transform .85s var(--fluid), clip-path .85s var(--fluid);
 }
-.broadcast-scene img:first-child { object-position: right top; transform: scale(1.15); }
-.broadcast-scene img:last-child { clip-path: inset(0); object-position: 39% center; }
+.broadcast-controls {
+  height: 190%;
+  object-position: left top;
+  transform-origin: 15% 18%;
+  transform: scale(1.12);
+  transition: transform .88s var(--fluid);
+}
+.broadcast-program {
+  position: absolute;
+  inset: 0;
+  background: #080916;
+  clip-path: inset(0);
+  transition: clip-path .72s var(--fluid);
+}
+.broadcast-caster {
+  height: 134%;
+  bottom: 0;
+  object-position: right bottom;
+  mask-image: linear-gradient(transparent 26%, black 31%);
+}
+.broadcast-score {
+  position: absolute;
+  bottom: 7%;
+  left: 23%;
+  width: 54%;
+  aspect-ratio: 380 / 84;
+  overflow: hidden;
+  box-shadow: 0 2px var(--accent), 0 6px 16px #0006;
+}
+/* Frame the original 380 x 84 score graphic at (870, 111) on the 1280 x 720 result screen. */
+.broadcast-score img {
+  position: absolute;
+  left: calc(-100% * 870 / 380);
+  top: calc(-100% * 111 / 84);
+  max-width: none;
+  width: calc(100% * 1280 / 380);
+}
 
 @media (hover: hover) {
   .art-target:is(:hover, :has(:focus-visible)) .embossed { transform: scale(1.08) rotate(2deg); }
@@ -202,10 +249,13 @@
   .art-target:is(:hover, :has(:focus-visible)) .embossed::after { transform: translateX(100%); }
   .art-target:is(:hover, :has(:focus-visible)) .hardback { transform: perspective(1400px) rotateX(0deg) rotateY(-4deg) rotateZ(2deg) translateX(3%); }
   .art-target:is(:hover, :has(:focus-visible)) .source-print { transform: rotate(-5deg) translate(-5%, -6%); }
-  .art-target:is(:hover, :has(:focus-visible)) .match-screen { transform: translateY(-8%) rotate(0); }
-  .art-target:is(:hover, :has(:focus-visible)) .team-screen { transform: translateY(4%); }
   .art-target:is(:hover, :has(:focus-visible)) .produce-scene { transform: scale(1.075); }
   .art-target:is(:hover, :has(:focus-visible)) .produce-sticker { transform: rotate(-13deg) scale(1.13); }
-  .art-target:is(:hover, :has(:focus-visible)) .broadcast-scene img:first-child { transform: none; }
-  .art-target:is(:hover, :has(:focus-visible)) .broadcast-scene img:last-child { clip-path: inset(0 100% 0 0); }
+  .art-target:hover .dashboard-scene img { transform: var(--detail); }
+  .art-target:hover .broadcast-controls { transform: none; }
+  .art-target:hover .broadcast-program { clip-path: inset(0 100% 0 0); }
 }
+/* A tablet with a keyboard can focus a link even when the pointer cannot hover. */
+.art-target:has(:focus-visible) .dashboard-scene img { transform: var(--detail); }
+.art-target:has(:focus-visible) .broadcast-controls { transform: none; }
+.art-target:has(:focus-visible) .broadcast-program { clip-path: inset(0 100% 0 0); }
