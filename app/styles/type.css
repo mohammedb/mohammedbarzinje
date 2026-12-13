@@ -56,14 +56,16 @@
   --body-size: clamp(1rem, .95rem + .2vw, 1.125rem);
   --note-size: clamp(.9375rem, .90625rem + .125vw, 1rem);
   --label-size: clamp(.75rem, .71875rem + .125vw, .8125rem);
+  --caption-size: calc(var(--label-size) + .0625rem);
   --display-track: -.063em;
   --chapter-track: -.051em;
-  --title-track: -.037em;
+  --title-track: -.034em;
   --intro-track: -.023em;
   --body-track: -.014em;
   --note-track: -.008em;
   --label-track: .065em;
-  --body-measure: 30em;
+  --status-track: .03em;
+  --body-measure: 29em;
 }
 
 @layer base {
@@ -89,20 +91,47 @@
 
 @layer components {
   /* Geist's 0 is much wider than its average lowercase letter. In running
-     text, 30em gives about 60-65 characters. Keep shorter column limits. */
-  :where(.feature-text, .product-description, .entry-summary, .answers .panel p, .case-chapter > p) {
+     text, 29em gives about 60-65 characters. Keep shorter column limits. */
+  :where(.feature-text, .product-description, .entry-summary, .answers .panel p, .case-challenge > p, .case-solution p) {
     inline-size: min(100%, var(--body-measure));
   }
-  :where(.focus-caption, .lineup-intro, .spec-head, .case-title, .case-card) > p,
-  .product-description {
+  :where(.focus-caption, .lineup-intro, .spec-head, .case-index-title, .case-title, .case-card) > p,
+  .feature-text, .product-description, .entry-summary,
+  .skills li, .answers .disclosure > span {
     text-wrap: balance;
+  }
+  .cover-intro > p { max-inline-size: 21.35em; }
+  /* WebKit's pretty wrapping separates “World Cup” at this measure. */
+  @container cover (width > 22rem) {
+    .cover-intro > :where([data-variant="pm"]) { text-wrap: wrap; }
+  }
+  /* Both Geist and the fallback can set three lines above 22rem.
+     Ease the tracking back once the full event name fits comfortably. */
+  @container cover (22rem < width < 24rem) {
+    .cover-intro > p { letter-spacing: -.03em; }
+  }
+  @media (min-height: 31rem) {
+    @container cover (45rem <= width < 64rem) {
+      .cover-intro > p { max-inline-size: 15.8em; text-wrap: balance; }
+    }
+  }
+  /* Keep the location sentence together when the measure allows it. */
+  @media (min-width: 31rem) {
+    :where([data-variant="pm"]) .feature-text {
+      inline-size: min(100%, 26.25em);
+      text-wrap: pretty;
+    }
+  }
+
+  /* Two long nouns share the Product Lead headline. Give each a line
+     in the five-column spread without changing the other roles. */
+  @media (min-width: 72rem) {
+    .feature-spread[data-variant="lead"] { --feature-size: min(3.05vw, 2.85rem); }
   }
 
   /* Align the initial caps with the folios and copy. On multiline titles
      the first line can have a wider left bearing than the lines below. */
-  .cover-built { text-indent: -.026em; }
-  :where(#contact-title) { text-indent: -.035em; }
-  :where(#contact-title) em { margin-inline-start: .034em; }
+  .cover-built { text-indent: -.004em; }
   .chapter-title {
     font-size: var(--chapter-size);
     font-weight: 560;
@@ -110,7 +139,10 @@
     line-height: 1.02;
     margin-inline-start: -.04em;
   }
-  :where(#work-title, #specs-title).chapter-title { margin-inline-start: -.016em; }
+  :where(#work-title, #specs-title).chapter-title {
+    margin-inline-start: -.016em;
+    letter-spacing: -.047em;
+  }
   :where(#experience-title).chapter-title { text-indent: -.038em; }
 
   .subhead {
@@ -129,7 +161,12 @@
     text-transform: uppercase;
   }
 
-  .date { font-size: calc(var(--label-size) + .0625rem); letter-spacing: .015em; }
+  .date { font-size: var(--caption-size); letter-spacing: .015em; }
+  :where(.product-heading, .feature-org) .label {
+    font-size: clamp(var(--label-size), .5rem + 1.25vw, var(--caption-size));
+    font-weight: 590;
+    letter-spacing: var(--status-track);
+  }
   .folio {
     --folio-gap: clamp(.5rem, 1vw, .75rem);
     display: inline-flex;
@@ -167,10 +204,12 @@
     text-wrap: balance;
   }
 
-  /* Reserve the fallback width of the five language codes. The captions
-     can still wrap when a reader increases their letter spacing. */
-  @container (width >= 21rem) {
-    .cover-data dl > :last-child dt { min-inline-size: 9em; }
+  /* The comma already occupies a full cell. Keep the codes within 9em
+     in both mono faces, even when the caption is aligned to the right. */
+  .cover-data dl > :last-child dt {
+    font-family: var(--mono);
+    letter-spacing: -.018em;
+    word-spacing: -.38em;
   }
 
   /* At large text settings a phone can have room for fewer than 16rem. */
@@ -182,6 +221,41 @@
   @media (max-width: 16rem) {
     .subhead > .label { display: block; margin-block-end: .4em; }
   }
+}
+
+@media (20rem <= width < 38rem) {
+  .feature-spread[data-variant="lead"] h3 { font-size: 9vw; }
+}
+@media (min-width: 38rem) and (max-width: 55.99rem) and (max-height: 30.99rem) {
+  .feature-spread[data-variant="lead"] h3 { font-size: 4.25vw; }
+}
+
+/* Use the natural numeral advances so SVG textLength fits the same in
+   Blink and WebKit. Align the ink with the tally at 0 and 276 of 280. */
+.record-figures .record-type text {
+  font-weight: 630;
+  font-kerning: none;
+  letter-spacing: normal;
+  transform: translateX(-1.4px) scaleX(1.036);
+}
+.match-record .record-type { margin-block-end: 6%; }
+.match-record .label:last-child { margin-inline-end: 2.4%; }
+
+/* At display tracking the default ex and xt kerns close the space at
+   the top of the x. Keep the italic's own spacing through the reveal. */
+#contact-title {
+  font-size: min(9.48vw, 9.1875rem);
+  font-kerning: none;
+  text-indent: -.035em;
+}
+#contact-title :is(em, span) { text-indent: 0; }
+#contact-title em { font-kerning: normal; }
+
+@media (max-width: 46.99rem) {
+  #contact-title { font-size: min(16.45vw, (100vw - 2 * var(--edge)) * .181); }
+}
+@media (min-width: 34rem) and (max-width: 63.99rem) and (max-height: 31rem) and (orientation: landscape) {
+  #contact-title { font-size: min(9.48vw, 20svh); }
 }
 
 .service-page :is(.h-display-lg, .h-display) { line-height: 1.03; letter-spacing: -.055em; }
