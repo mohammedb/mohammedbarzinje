@@ -33,16 +33,21 @@ export function Hero() {
                             </a>
                         </div>
                     </div>
-                    <Portrait />
+                    <div className="cover-art">
+                        <Portrait />
+                    </div>
                 </div>
                 <div className="cover-data">
                     <dl>
-                        {heroCallouts.map(({ value, label }) => (
-                            <div key={value}>
-                                <dt>{label}</dt>
-                                <dd>{value}</dd>
-                            </div>
-                        ))}
+                        {heroCallouts.map(({ value, label }) => {
+                            const [number, ...unit] = value.split(" ");
+                            return (
+                                <div key={value}>
+                                    <dt>{label}</dt>
+                                    <dd><span>{number}</span> {unit.join(" ")}</dd>
+                                </div>
+                            );
+                        })}
                     </dl>
                     <a className="text-link" href="#highlights">
                         Explore work <ArrowDown aria-hidden="true" />

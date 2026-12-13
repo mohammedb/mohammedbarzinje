@@ -2,12 +2,14 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
+  container: cover / inline-size;
   padding-top: var(--header);
 }
 .cover-stage { position: relative; }
 .cover-copy { display: contents; }
 .availability {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .6rem;
   color: var(--ink);
@@ -31,17 +33,18 @@
   font-size: var(--display-size);
   letter-spacing: var(--display-track);
   font-weight: 555;
-  line-height: .88;
-  margin-left: -.055em;
+  line-height: .91;
+  margin-left: -.08em;
 }
-.cover-built { display: block; }
+/* Reserve the first two words at their Geist width during a font swap. */
+.cover-built { display: block; min-width: 2.9em; }
 .cover-title em {
   display: block;
   width: fit-content;
   font-size: 1.25em;
   line-height: .76;
   padding-right: .12em;
-  margin-left: .66em;
+  margin-left: .84em;
   letter-spacing: -.033em;
   color: var(--accent);
 }
@@ -51,6 +54,7 @@
   max-width: min(22.2em, 36vw);
   color: var(--ink-soft);
 }
+.cover-intro [data-variant="ai"] { text-wrap: balance; }
 .cover-actions {
   display: flex;
   flex-wrap: wrap;
@@ -59,189 +63,397 @@
   position: relative;
   z-index: 2;
 }
-.portrait { position: relative; align-self: stretch; }
-.portrait-print { position: absolute; width: 100%; bottom: 0; aspect-ratio: 1; }
+.cover-art { position: relative; align-self: stretch; }
+/* One square coordinate space for the photo, light, lapel pin and caption. */
+.portrait {
+  container: print / inline-size;
+  position: absolute;
+  bottom: 0;
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+.portrait-print { position: absolute; inset: 0; overflow-y: clip; }
 .portrait-dial {
   position: absolute;
-  width: 99%;
-  top: 6%;
+  width: 100%;
+  top: 3.5%;
   left: 0;
   clip-path: inset(0 0 31%);
+  color: color-mix(in srgb, var(--accent) 64%, var(--canvas));
+}
+.portrait-dial::after { color: var(--accent); }
+.portrait-dial::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  rotate: calc(45deg + var(--role-index) * 12deg);
+  background: linear-gradient(var(--accent) 0 0) center top / .92% 4.25% no-repeat;
+}
+/* A bright bevel on each rib catches the same light as the frames. */
+.portrait-dial .dial-face {
+  inset: 4.9%;
+  background:
+    repeating-conic-gradient(#e9ff954d 0 .34deg, transparent .76deg, #0006 1.94deg 2.5deg),
+    conic-gradient(from 138deg,
+      #141412 25%, #aed940 35%, #e6ff98 41%, var(--accent) 44%, #708327 51%,
+      #121510 59%, #9ab837 67%, #e6ffa1 72%, #c5ed3e 76%, #66802d 84%, #141412 91%);
+  mask: repeating-conic-gradient(black 0deg 1.85deg, transparent 2.03deg 2.36deg, black 2.5deg);
+}
+.portrait-dial .dial-face::before {
+  background: radial-gradient(circle closest-side, var(--canvas) 42%, #10111097 59%, #10111030 79%, transparent 94%);
 }
 .portrait-crop {
   position: absolute;
-  inset: 0;
-  translate: 0 -2%;
-  mask-image: url("/art/profile-mask.svg");
+  inset: -3.8% -4.5% auto;
+  aspect-ratio: 1;
+  mask-image: var(--portrait-mask);
   mask-size: 100% 100%;
-  filter: grayscale(1) contrast(1.15);
 }
-.portrait-crop img { width: 100%; height: auto; }
+.portrait-crop img { width: 100%; height: auto; filter: grayscale(1) contrast(1.115) brightness(1.015); }
+.portrait-reflection {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  color: var(--accent);
+  opacity: .49;
+  pointer-events: none;
+}
 .portrait-print::after {
   content: "";
   position: absolute;
-  inset: 45% 0 0;
-  background: linear-gradient(0deg, var(--canvas) 0%, rgb(16 17 16 / 65%) 16%, transparent 66%);
+  /* Bleed past the print edge to cover the final pixel at fractional widths. */
+  inset: 45% -10% -2px;
+  background: linear-gradient(0deg, var(--canvas) 3px, rgb(16 17 16 / 65%) 14%, transparent 62%);
   pointer-events: none;
 }
 .portrait-note {
+  --note-x: clamp(45%, 100% - 12rem, 61%);
+  --note-y: 82.5%;
+  --lead-gap: 1.1rem;
   position: absolute;
-  bottom: 7.8%;
-  right: 2.5%;
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  width: min(84%, 21rem);
-  z-index: 1;
+  inset: 0;
+  pointer-events: none;
 }
-.portrait-note .stack { flex: 1; }
+.lapel {
+  position: absolute;
+  inset: 74% calc(100% - var(--note-x) + var(--lead-gap)) calc(100% - var(--note-y)) 27.4%;
+  color: var(--accent);
+}
+.lapel svg { width: 100%; height: 100%; overflow: visible; clip-path: inset(-2px 0); opacity: .83; }
+.lapel::before, .lapel::after {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+}
+.lapel::before {
+  z-index: 1;
+  width: .55rem;
+  height: .55rem;
+  background: currentColor;
+  box-shadow: 0 0 0 4px var(--canvas);
+}
+.lapel::after {
+  z-index: 2;
+  width: 1.12rem;
+  height: 1.12rem;
+  border: 1px solid;
+  opacity: .84;
+}
+.portrait-note .stack {
+  position: absolute;
+  left: var(--note-x);
+  top: calc(var(--note-y) - .52rem);
+  width: min(97% - var(--note-x), 15rem);
+  pointer-events: auto;
+  text-shadow: 0 1px 8px var(--canvas);
+}
 .portrait-note .variant { display: block; }
-.portrait-note .label { display: block; color: var(--accent); margin-bottom: .35rem; }
+.portrait-note .label {
+  position: relative;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: .58em;
+  color: var(--accent);
+  margin-bottom: .35rem;
+  font-size: clamp(.6875rem, 1.72cqw, .8125rem);
+  font-weight: 540;
+}
+.portrait-note .label::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -.1em;
+  border-bottom: 1px solid;
+  transform-origin: right;
+  transform: scaleX(0);
+  transition: transform .4s var(--fluid);
+}
+.portrait-note .label svg { width: 1.4em; height: 1.4em; stroke-width: 1.8; }
 .portrait-note .variant > span:last-child {
   display: block;
-  max-width: 16em;
-  font-size: clamp(1.03rem, 1.42vw, 1.375rem);
+  max-width: 10.6em;
+  font-size: clamp(1.03rem, 3.02cqw, 1.5rem);
   line-height: 1.22;
-  font-weight: 500;
+  font-weight: 520;
   letter-spacing: -.03em;
   text-wrap: balance;
 }
-.portrait-note .leader { width: 32%; margin-top: .46rem; }
+.portrait-note:focus-within .label::after { transform: scaleX(1); transform-origin: left; }
+.portrait-note:focus-within .label svg { transform: translate(12%, 12%); }
+.portrait-note:focus-within .lapel::after { scale: 1.35; }
+@media (hover: hover) {
+  .portrait-note:hover .label::after { transform: scaleX(1); transform-origin: left; }
+  .portrait-note:hover .label svg { transform: translate(12%, 12%); }
+  .portrait-note:hover .lapel::after { scale: 1.35; }
+}
 .cover-data, .cover-data dl { display: flex; align-items: center; }
 .cover-data {
   position: relative;
   justify-content: space-between;
   gap: 1rem;
   border-block: 1px solid var(--line);
-  padding-block: clamp(1.45rem, 2vw, 2.25rem);
+  padding-block: clamp(1.3rem, 1.55vw, 1.875rem);
 }
-.cover-data dl { align-items: flex-start; gap: clamp(1.5rem, 8.33vw, 8rem); }
+.cover-data dl {
+  align-items: flex-start;
+  gap: clamp(1.5rem, 8.33vw, 8rem);
+  font-variant-numeric: tabular-nums;
+}
 .cover-data dl > div { display: flex; flex-direction: column-reverse; }
 .cover-data dt {
   color: var(--muted);
   margin-top: .3rem;
   font-size: var(--note-size);
   line-height: 1.28;
+  text-wrap: balance;
 }
 .cover-data dd {
-  font-size: clamp(1.4rem, 2.25vw, 2.5rem);
+  font-size: clamp(1.25rem, 1.85vw, 2.15rem);
   font-weight: 520;
   line-height: 1.12;
-  letter-spacing: -.045em;
+  letter-spacing: -.035em;
 }
+.cover-data dd span { font-size: 1.33em; letter-spacing: -.05em; font-weight: 545; margin-right: .06em; }
 .cover-data .text-link { gap: .85rem; }
-@media (min-width: 45rem) {
+@container cover (width >= 45rem) {
   .cover-stage {
     display: grid;
     grid-template-columns: 48% 52%;
-    min-height: clamp(38rem, 48vw, 46.5rem);
+    min-height: clamp(37rem, 48vw, 46.5rem);
   }
   .cover-copy {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    padding-block: clamp(2.6rem, 3vw, 3rem) clamp(3rem, 4.1vw, 4.5rem);
+    padding-block: clamp(2rem, 7vw - 3.6rem, 3rem) clamp(2.35rem, 13vw - 8rem, 4.5rem);
   }
   .cover-title { margin-top: clamp(1.6rem, 2.38vw, 2.5rem); }
-  .cover-intro { margin-top: .58rem; padding-top: calc(var(--display-size) * .29); }
+  .cover-intro { margin-top: .58rem; padding-top: calc(var(--display-size) * .265); }
   .cover-actions { margin-top: clamp(1.625rem, 2.4vw, 2.3rem); }
-  .portrait-print {
-    width: clamp(34rem, 50vw, 48rem);
+  .portrait {
+    width: clamp(34rem, 55vw - 4.5rem, 48rem);
     max-width: 134%;
     left: 48%;
-    translate: -50% 0;
   }
 }
-@media (min-width: 45rem) and (max-width: 63.99rem) {
-  .cover-stage { min-height: 35rem; }
-  .cover-title em { margin-left: .48em; }
+@container cover (45rem <= width < 64rem) {
+  .cover-stage { min-height: min(72.5vw, 40rem); }
+  .cover-title { font-size: 12.7vw; }
   .cover-intro { max-width: min(37vw, 18em); font-size: clamp(1.055rem, 2.2vw, 1.15rem); }
-  .portrait-print { width: min(64vw, 35rem); left: 60%; max-width: none; bottom: 4%; }
-  .portrait-note { width: 82%; right: 0; bottom: 11%; }
-  .portrait-note .leader { width: 22%; }
+  .portrait { width: min(66vw, 38rem); left: 60.5%; max-width: none; bottom: 3.7%; }
+  /* Put the index on the exposed side of the dial in this tighter crop. */
+  .portrait-dial::before { rotate: calc(-69deg + var(--role-index) * 12deg); }
+  .portrait-note { --note-x: 45.5%; --lead-gap: .8rem; }
+  .portrait-note .stack { width: 35%; }
+  .portrait-note .variant > span:last-child { font-size: 1.085rem; }
   .cover-data dl { gap: 5vw; }
 }
-@media (max-width: 44.99rem) {
-  .cover .wrap { container-type: inline-size; }
+@container cover (45rem <= width < 48rem) {
+  .cover-actions { column-gap: 1.1rem; }
+  .cover-actions .btn { padding-inline: 1rem; gap: .9rem; }
+  .portrait { width: 65vw; }
+}
+@container cover (width < 45rem) {
+  .cover .wrap { container: cover-body / inline-size; }
   .cover-stage { display: flex; flex-direction: column; padding-top: 1.32rem; }
   .cover-title {
     margin-top: .98rem;
-    font-size: min(20.4cqw, 8.4rem);
+    font-size: min(20.5cqw, 8.4rem);
+    letter-spacing: -.065em;
     white-space: nowrap;
     line-height: 1;
     display: flex;
     align-items: baseline;
-    gap: .21em;
+    gap: .26em;
   }
   .cover-title em { font-size: 1.14em; padding: 0; margin: 0; }
-  .cover-intro { max-width: 24em; margin-top: 1.4rem; font-size: clamp(1.02rem, 3.8vw, 1.3rem); }
+  .cover-intro { margin-top: max(1.4rem, 4.3cqw); max-width: 22.2em; font-size: clamp(1rem, 4.2vw, 1.3rem); }
   .cover-actions { margin-top: 1.35rem; }
   .cover-actions .btn { min-height: 3rem; padding-inline: 1.15rem; }
-  .portrait { height: min(94vw, 29rem); margin-top: 1.85rem; }
-  .portrait-print { width: min(101vw, 31rem); left: 50%; translate: -50% 0; }
-  .portrait-note { bottom: 6.5%; right: 0; width: min(87%, 20rem); }
-  .portrait-note .stack { text-shadow: 0 1px 10px #0a0a0a; }
-  .portrait-note .leader { width: 23%; }
+  .cover-art {
+    --print-size: min(101vw, 31rem);
+    height: calc(var(--print-size) * .93);
+    margin-top: 1.85rem;
+  }
+  .portrait { width: var(--print-size); left: 50%; }
+  .portrait-note { --note-x: 46%; --note-y: 81%; --lead-gap: .78rem; }
+  .portrait-note .stack { width: 48%; }
+  .lapel::before { width: .45rem; height: .45rem; box-shadow: 0 0 0 3px var(--canvas); }
+  .lapel::after { width: .92rem; height: .92rem; }
   .cover-data { padding-block: 1.15rem; }
-  .cover-data dl { width: 100%; display: grid; grid-template-columns: 1fr 1.29fr 1.08fr; gap: .6rem; }
-  .cover-data dt { font-size: clamp(.75rem, 2.2vw, .87rem); }
+  .cover-data dl {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 2fr 3fr clamp(8.25em, 28%, 8rem);
+    gap: .5rem 0;
+    font-size: clamp(.75rem, 2.2vw, .87rem);
+  }
+  .cover-data dt { font-size: inherit; }
+  .cover-data dl > div:last-child dt { white-space: nowrap; }
   .cover-data dd { font-size: clamp(.92rem, 4.35vw, 1.42rem); white-space: nowrap; }
+  .cover-data dd span { font-size: 1.1em; }
   .cover-data .text-link { display: none; }
 
-  /* With larger text, move the annotation off the face and read the figures as rows. */
-  @container (width < 17.5rem) {
-    .portrait { height: auto; }
-    .portrait-print { position: relative; }
-    .portrait-note { position: relative; width: 100%; bottom: auto; margin-bottom: 1.15rem; }
-    .portrait-note .leader { width: 13%; }
+  @media (max-height: 44rem) and (orientation: portrait) {
+    .cover-stage { padding-top: .75rem; }
+    .cover-title { margin-top: .68rem; }
+    .cover-intro { margin-top: 1.2rem; }
+    .cover-actions { margin-top: 1rem; }
+    .cover-art {
+      --print-size: min(101vw, max(19.75rem, 52svh));
+      margin-top: 1.62rem;
+    }
+  }
+
+  @container cover-body (width < 20rem) {
+    .cover-actions { column-gap: .9rem; }
+    .portrait-note { --note-y: 79.5%; --note-x: 44%; }
+    .portrait-note .stack { width: 50%; }
     .cover-data dl { grid-template-columns: 1fr; }
     .cover-data dl > div { flex-direction: row-reverse; align-items: baseline; gap: .65rem; justify-content: space-between; }
+    .cover-data dl > div:last-child dt { white-space: normal; }
     .cover-data dt { text-align: right; }
     .cover-data dd { white-space: normal; }
+  }
+
+  /* Give the copy its own space with larger type or on exceptionally narrow devices. */
+  @container cover-body (width < 17.5rem) {
+    .availability { gap: .2rem .5rem; }
+    .location { flex-basis: 100%; padding-left: 1.05rem; }
+    .location::before { content: none; }
+    .cover-actions { column-gap: .7rem; }
+    .cover-actions a { font-size: .91rem; }
+    .cover-actions .btn { padding-inline: .75rem; gap: .55rem; }
+    .cover-art { height: auto; }
+    .portrait { width: 100%; position: relative; aspect-ratio: auto; }
+    .portrait-print { position: relative; width: 112%; margin-left: -6%; aspect-ratio: 1; }
+    .portrait-note { position: relative; margin-bottom: 1.15rem; }
+    .portrait-note .stack { position: relative; inset: auto; width: 100%; }
+    .lapel { display: none; }
   }
 }
 
 /* Keep the pitch and actions beside the photograph in a shallow viewport. */
-@media (min-width: 64rem) and (max-height: 49rem) and (min-aspect-ratio: 8/5) {
-  .cover { --display-size: clamp(7.75rem, min(12.1vw, 21.4svh), 10.5rem); }
-  .cover-stage { min-height: max(32rem, 100svh - var(--header)); }
-  .cover-copy { padding-block: 1.8rem 2.1rem; }
-  .cover-title { margin-top: 1.55rem; }
-  .cover-intro { font-size: clamp(1.1rem, 1.5vw, 1.37rem); }
-  .cover-actions { margin-top: 1.4rem; }
-  .portrait-print { width: min(54vw, 91svh, 45rem); }
+@container cover (width >= 64rem) {
+  @media (max-height: 49rem) and (min-aspect-ratio: 8/5) {
+    .cover-stage {
+      --display-size: clamp(5.5rem, min(12.1vw, 24svh - 1.25rem), 10.5rem);
+      min-height: max(26rem, 100svh - var(--header));
+    }
+    .cover-copy { padding-block: clamp(.85rem, 7svh - 1.3rem, 1.9rem); }
+    .cover-title { margin-top: clamp(.9rem, 5svh - .6rem, 1.55rem); }
+    .cover-intro { font-size: clamp(1rem, min(1.5vw, 3svh), 1.37rem); }
+    .cover-actions { margin-top: clamp(.9rem, 4svh - .3rem, 1.4rem); }
+    .portrait { width: clamp(26rem, min(54vw, 91svh, 100svh - var(--header) + .5rem), 45rem); }
+  }
 }
-@media (min-width: 38rem) and (max-width: 74.99rem) and (max-height: 31rem) and (orientation: landscape) {
-  .cover-stage {
-    display: grid;
-    grid-template-columns: 50% 50%;
-    padding: 0;
-    min-height: clamp(19.7rem, 39vw, 23.4rem);
+@container cover (35rem <= width < 75rem) {
+  @media (max-height: 36rem) and (orientation: landscape) {
+    .cover-stage {
+      --landscape-print: clamp(16rem, min(44vw, 100svh - var(--header)), 29rem);
+      display: grid;
+      grid-template-columns: 50% 50%;
+      padding: 0;
+      min-height: var(--landscape-print);
+    }
+    .cover-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(.62rem, calc(16svh - 2.65rem), 1.5rem) 0;
+    }
+    .cover-title {
+      display: flex;
+      align-items: baseline;
+      white-space: nowrap;
+      line-height: 1;
+      gap: .21em;
+      font-size: min(8.85vw, 6rem);
+      margin-top: .75rem;
+    }
+    .cover-title em { margin: 0; padding: 0; font-size: 1.13em; }
+    .cover-intro { padding: 0; margin-top: 1.1rem; max-width: min(42vw, 25em); font-size: clamp(1rem, 1.84vw, 1.08rem); }
+    .cover-actions { gap: 1.25rem; margin-top: 1.15rem; }
+    .cover-actions .btn { min-height: 2.85rem; padding: .7rem .82rem; gap: .65rem; }
+    .cover-art { height: auto; margin: 0; }
+    .portrait { width: var(--landscape-print); left: 52%; bottom: 0; }
+    .portrait-note {
+      --note-x: clamp(38%, 100% - 10rem, 45%);
+      --note-y: clamp(76%, 100% - 3.85rem, 79%);
+      --lead-gap: .65rem;
+    }
+    .portrait-note .stack { width: calc(99% - var(--note-x)); }
+    .portrait-note .variant > span:last-child { font-size: 1rem; }
+
+    @media (max-height: 22.5rem), (max-width: 39rem) {
+      .cover-copy { padding-block: .65rem; }
+      .cover-title { margin-top: .45rem; font-size: min(8.85vw, 16.5svh); }
+      .cover-intro { margin-top: .95rem; max-width: 44vw; }
+      .cover-actions { column-gap: .85rem; margin-top: .75rem; }
+    }
+    @container print (width < 19rem) {
+      /* The label grazes the light collar on a landscape phone. */
+      .portrait-print::after {
+        background: linear-gradient(0deg, var(--canvas) 3px, rgb(16 17 16 / 54%) 50%, transparent 68%);
+      }
+      .lapel { top: 73%; }
+    }
   }
-  .cover-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 1.5rem 0;
+}
+
+/* Keep the promise, figures and both actions legible on the first frame.
+   The moving light, index and line to the selected work carry the entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  .cover { view-timeline-inset: 0; }
+  .cover-copy .cover-built, .cover-copy .cover-title em,
+  .cover-copy .cover-intro, .cover-copy .cover-actions, .cover .cover-data dl > div { animation: none; }
+  .portrait-dial::before {
+    transition: rotate 1.05s var(--fluid);
+    animation: set-index 1.55s var(--settle) .16s backwards;
   }
-  .cover-title {
-    display: flex;
-    align-items: baseline;
-    white-space: nowrap;
-    line-height: 1;
-    gap: .21em;
-    font-size: min(8.85vw, 6rem);
-    margin-top: .75rem;
-  }
-  .cover-title em { margin: 0; padding: 0; font-size: 1.13em; }
-  .cover-intro { padding: 0; margin-top: 1.1rem; max-width: min(42vw, 25em); font-size: clamp(.98rem, 1.84vw, 1.08rem); }
-  .cover-actions { gap: 1.25rem; margin-top: 1.15rem; }
-  .cover-actions .btn { min-height: 2.85rem; padding: .7rem .95rem; gap: .7rem; }
-  .portrait { height: auto; margin: 0; }
-  .portrait-print { width: clamp(19.7rem, 40vw, 23.5rem); left: 52%; translate: -50% 0; bottom: 0; }
-  .portrait-note { width: min(95%, 18rem); right: 0; bottom: 6%; }
-  .portrait-note .variant > span:last-child { font-size: 1rem; }
-  .portrait-note .leader { width: 22%; }
+  .portrait-reflection { animation: catch-light 1.55s ease-in-out .1s backwards; }
+  .portrait-reflection ellipse { animation: skim-rim 1.48s ease-in-out .12s backwards; }
+  .portrait-reflection ellipse:last-child { --rim-rise: 8px; }
+  .lapel::before, .lapel::after { animation: set-pin .52s var(--out) .74s backwards; }
+  .lapel::after { transition: scale .48s var(--out); }
+  .lapel svg { animation: draw-leader .72s var(--settle) .88s backwards; }
+  .portrait-note .stack:focus-visible { animation: none; }
+  .portrait-note .label svg { transition: transform .42s var(--out); }
+}
+@keyframes set-index { from { transform: rotate(-92deg); } }
+@keyframes catch-light {
+  from { opacity: 0; }
+  54% { opacity: .82; }
+}
+@keyframes skim-rim { from { translate: -9px var(--rim-rise, 4px); } }
+@keyframes set-pin { from { scale: 0; } }
+@keyframes draw-leader {
+  from { clip-path: inset(-2px 100% -2px 0); }
+  to { clip-path: inset(-2px 0); }
 }
