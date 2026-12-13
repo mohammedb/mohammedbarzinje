@@ -2,8 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
-// Native scrolling for touch, small windows, or reduced motion. React to OS changes too.
-const native = "(max-width: 767px), (any-pointer: coarse), (prefers-reduced-motion: reduce)";
+// Opt in only on large screens with a mouse or trackpad. Keep hybrid devices native too.
+const native = "(width < 48rem), (any-pointer: coarse), (pointer: none), (hover: none), (prefers-reduced-motion: reduce)";
 
 function subscribe(notify: () => void) {
     const media = window.matchMedia(native);

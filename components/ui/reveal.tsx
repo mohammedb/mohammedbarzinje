@@ -9,27 +9,38 @@ interface RevealProps {
     className?: string;
 }
 
-// Only queue items that begin below the fold. Server HTML and no-JS visits stay readable.
+// Wait for an offscreen observation before playing anything. This also queues
+// the display:none gallery card if it returns to the lineup after a role change.
+let observer: IntersectionObserver | undefined;
+function watch(entries: IntersectionObserverEntry[]) {
+    for (const entry of entries) {
+        const el = entry.target as HTMLElement;
+        if (!entry.isIntersecting) {
+            el.dataset.reveal = "ready";
+            continue;
+        }
+        if (el.dataset.reveal === "ready") el.dataset.reveal = "in";
+        observer?.unobserve(el);
+    }
+}
+
 export function Reveal({ children, delay = 0, className }: RevealProps) {
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const el = ref.current;
         if (!el || !("IntersectionObserver" in window)) return;
-        if (el.getBoundingClientRect().top < window.innerHeight) return;
-        el.dataset.reveal = "ready";
-        const done = () => {
-            el.dataset.reveal = "in";
-            observer.disconnect();
-        };
-        const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) done();
-        }, { rootMargin: "0px 0px 6% 0px" });
-        observer.observe(el);
-        el.addEventListener("focusin", done, { once: true });
-        return () => {
-            observer.disconnect();
-            el.removeEventListener("focusin", done);
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        observer ??= new IntersectionObserver(watch, { rootMargin: "0px 0px 24px" });
+        // Tab navigation should land immediately on a finished, visible target.
+        const finish = () => {
+            observer?.unobserve(el);
             delete el.dataset.reveal;
+        };
+        observer.observe(el);
+        el.addEventListener("focusin", finish, { once: true });
+        return () => {
+            el.removeEventListener("focusin", finish);
+            finish();
         };
     }, []);
 

@@ -1,8 +1,11 @@
 :root {
   --out: cubic-bezier(.16, 1, .3, 1);
-  --fluid: cubic-bezier(.32, .72, 0, 1);
-  --settle: cubic-bezier(.2, .72, .2, 1);
-  --role-motion: .55s var(--fluid);
+  --fluid: cubic-bezier(.3, .7, .12, 1);
+  --settle: cubic-bezier(.21, .64, .19, 1);
+  --link-time: .22s;
+  --role-time: .55s;
+  --role-motion: var(--role-time) cubic-bezier(.42, .06, .14, 1);
+  --art-time: .9s;
 }
 
 html.lenis, html.lenis body { height: auto; }
@@ -10,115 +13,218 @@ html.lenis, html.lenis body { height: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.lenis) { scroll-behavior: smooth; }
-  .rise { animation: enter .72s var(--out) var(--d, 0ms) backwards; }
-  .cover-built { animation: set-line .78s var(--out) backwards; }
-  .cover-title em { animation: set-script .89s var(--out) .11s backwards; }
-  .cover-intro, .cover-actions { animation: enter .72s var(--out) .045s backwards; }
-  .cover-actions { animation-delay: .1s; }
-  .portrait-crop { animation: print .98s var(--settle) backwards; }
-  .portrait-dial { animation: open-aperture 1.4s var(--fluid) .1s backwards; }
-  .dial-face {
-    transition: rotate 1.05s var(--fluid);
-    animation: aperture-turn 1.9s var(--settle) .05s backwards;
-  }
-  .dial-rim { animation: rim-turn 1.7s var(--settle) .28s backwards; }
-  .portrait-note .leader { animation: trace .74s var(--fluid) .86s backwards; }
-  .portrait-note .stack { animation: enter .78s var(--out) 1.08s backwards; }
-  .cover-data dl > div { animation: enter .67s var(--out) .48s backwards; }
-  .cover-data dl > div:nth-child(2) { animation-delay: .56s; }
-  .cover-data dl > div:nth-child(3) { animation-delay: .64s; }
+  /* Keep the native hash change smooth too. Otherwise it jumps to the target
+     for a frame before Lenis begins its own scroll. */
+  html { scroll-behavior: smooth; }
 
-  .variant { transition: opacity .28s var(--out), visibility 0s; }
-  :root:not([data-config]) .variant[data-variant~="pm"],
-  :root[data-config="pm"] .variant[data-variant~="pm"],
-  :root[data-config="lead"] .variant[data-variant~="lead"],
-  :root[data-config="ai"] .variant[data-variant~="ai"] {
-    --place-art: register;
-    --draw-line: trace;
-    transition: opacity .56s var(--out);
+  /* The pitch and actions are already in place. Set the print, bring up
+     the graduations behind it, then take a reading from the portrait. */
+  .cover-title em {
+    transform-origin: 15% 75%;
+    animation: signature .7s var(--out) backwards;
   }
-
-  .reveal[data-reveal="in"] { animation: enter .65s var(--out) var(--wait, 0s) backwards; }
-  .reveal[data-reveal="in"] .art-motion { animation: register .96s var(--settle) var(--wait, 0s) backwards; }
-  /* Only the selected plate and leader animate. The frame stays the same size while switching. */
-  .featured .reveal:not([data-reveal="ready"]) .art-motion {
-    animation: var(--place-art, none) .9s var(--settle) backwards;
+  .portrait-crop { animation: print 1.1s var(--settle) backwards; }
+  .portrait-dial::after { animation: index-in .8s var(--out) backwards; }
+  .dial-rim { animation: rim-turn 1.48s var(--settle) backwards; }
+  .dial-face, .portrait-dial::before { transition: rotate var(--role-motion); }
+  .portrait-dial .dial-face {
+    animation: aperture-turn 1.72s cubic-bezier(.24, .45, .18, 1) backwards;
   }
-  .featured .reveal:not([data-reveal="ready"]) .leader {
-    animation: var(--draw-line, none) .72s var(--fluid) .25s backwards;
+  /* A single pass of light inside the masked ticks, under the vignette. */
+  .portrait-dial .dial-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(from -45deg, transparent, var(--accent) 27deg,
+      var(--ink) 33deg, var(--canvas) 37deg 213deg, transparent 235deg);
+    opacity: 0;
+    animation: sweep 1.78s cubic-bezier(.45, .025, .32, 1);
   }
-  .reveal[data-reveal="in"] .source-print { animation: separate-photo 1.06s var(--fluid) .14s backwards; }
-  .reveal[data-reveal="in"] .hardback { animation: bind .98s var(--fluid) .12s backwards; }
-  .reveal[data-reveal="in"] .team-screen { animation: draw-results 1s var(--fluid) .19s backwards; }
-  .reveal[data-reveal="in"] .broadcast-program { animation: go-live .65s var(--fluid) .26s backwards; }
-  .reveal[data-reveal="in"] .broadcast-score { animation: score-in .46s var(--out) .62s backwards; }
-  .nav-sheet[open] { animation: unroll .48s var(--fluid) both; }
-  .brief[open] { animation: enter .38s var(--out) backwards; }
-  .nav-sheet[open] nav a { animation: enter .58s var(--out) .12s backwards; }
-  .nav-sheet[open] nav a:nth-child(n + 3) { animation-delay: .16s; }
-  .nav-sheet[open] nav a:nth-child(n + 5) { animation-delay: .2s; }
-  .nav-sheet[open] :is(.menu-role, .menu-bottom) { animation: enter .58s var(--out) .24s backwards; }
+  .leader { background-repeat: no-repeat; }
+  .portrait-note .leader::before { animation: index-in .4s var(--out) .78s backwards; }
+  .portrait-note .leader { animation: trace .5s var(--fluid) .87s backwards; }
+  .portrait-note .stack { animation: caption .54s var(--out) 1.02s backwards; }
 
   @supports (animation-timeline: view()) {
-    .cover { view-timeline-name: --cover; }
+    .cover { view-timeline-name: --cover; view-timeline-inset: 0; }
     .dial-rotor {
       animation: wind linear both;
       animation-timeline: --cover;
-      animation-range: exit 0% exit 90%;
+      animation-range: exit 0% exit 80%;
     }
+  }
+
+  /* Text and links switch immediately. Keep just the previous print behind
+     the opening aperture until the new one has reached all four corners. */
+  .variant:not(.feature-spread) {
+    translate: -.4rem 0;
+    transition: translate var(--role-motion);
+  }
+  .feature-spread { transition: opacity 0s var(--role-time); }
+  .feature-plate {
+    mask: radial-gradient(circle farthest-corner, #000 50%, transparent calc(50% + .5px))
+      center / 0% 0% no-repeat;
+    transition: mask-size 0s var(--role-time);
+  }
+  .feature-plate .art { visibility: inherit; transition: visibility var(--role-motion); }
+
+  /* Only play details for a selected role, a card entering view or a case
+     cover. Hidden projects can then play their own scene when selected. */
+  :root:not([data-config]) .variant[data-variant~="pm"],
+  :root[data-config="pm"] .variant[data-variant~="pm"],
+  :root[data-config="lead"] .variant[data-variant~="lead"],
+  :root[data-config="ai"] .variant[data-variant~="ai"],
+  .reveal[data-reveal="in"] :is(.product, .case-card),
+  .case-cover {
+    &.variant { translate: none; }
+    &.feature-spread {
+      z-index: 1;
+      transition: none;
+      & .feature-plate {
+        mask-size: 200% 200%;
+        transition: mask-size var(--role-motion);
+      }
+    }
+
+    &:not(.reveal[data-reveal="ready"] *) {
+      & .embossed img { animation: register var(--art-time) var(--settle) var(--wait, 0s) backwards; }
+      & .source-print { animation: separate-photo 1s var(--fluid) .16s backwards; }
+      & .hardback { animation: bind var(--art-time) var(--fluid) .12s backwards; }
+      /* The center score clears the expanding circle before the outer two. */
+      & .scoreboard div { animation: score-in .46s var(--out) .35s backwards; }
+      & .scoreboard div:nth-child(2) { animation-delay: .225s; }
+      & .leader { animation: trace .48s var(--fluid) .25s backwards; }
+      & .leader::before { animation: index-in .38s var(--out) .18s backwards; }
+      /* Moving the body itself would shrink its stretched link. */
+      & .feature-body > :is(h3, p) { animation: credit .48s var(--out) backwards; }
+    }
+  }
+
+  .reveal[data-reveal="in"] {
+    & .team-screen { animation: draw-results var(--art-time) var(--fluid) .24s backwards; }
+    & .produce-scene > img { animation: register var(--art-time) var(--settle) backwards; }
+    & .produce-sticker { animation: stamp .64s var(--out) .2s backwards; }
+    & .broadcast-program { animation: go-live .62s var(--fluid) .28s backwards; }
+    & .broadcast-score { animation: score-in .44s var(--out) .64s backwards; }
+    & .product-role, & .case-locator { animation: measure .5s var(--out) .2s backwards; }
+
+    & .folio span::after { transform-origin: left; animation: mark .54s var(--fluid) backwards; }
+    & .chapter-title { animation: measure .62s var(--out) backwards; }
+    & .entry-date { animation: date-in .45s var(--out) backwards; }
+    & .capability-drawing ellipse {
+      stroke-dasharray: 1;
+      animation: rings 1s var(--settle) backwards;
+    }
+    & .skills > div:nth-child(2) ellipse { animation-delay: .1s; }
+    & .skills > div:nth-child(3) ellipse { animation-delay: .2s; }
+  }
+
+  .changelog[data-tracking="true"] { --dial-time: .4s; --mark-time: .3s; }
+  .service-page .reveal[data-reveal="in"], .rise, .reveal[data-reveal="in"] .case-chapter h2 {
+    animation: measure .6s var(--out) var(--wait, 0s) backwards;
+  }
+
+  /* The visible dial occupies only the last 19% of the wheel. Measure from
+     the edge of the section, even when it is taller than the screen. */
+  .contact h2 em { display: inline-block; }
+  .contact .reveal[data-reveal="in"] em { animation: signature .72s var(--out) backwards; }
+  @supports (animation-timeline: view()) and (animation-range: entry-crossing 100%) {
+    .contact { view-timeline-name: --contact; view-timeline-inset: 0; }
+    /* On the SVG, leave the group's rotate free for the role switch. */
+    .contact-print > * { transform-origin: inherit; }
+    .contact > .contact-print, .contact-print > * {
+      animation: wind-home linear both;
+      animation-timeline: --contact;
+      animation-range: entry-crossing calc(100% - var(--wheel) * .19) entry-crossing 100%;
+    }
+  }
+
+  /* Uncover the sheet from the header, leaving the close control in place. */
+  .nav-sheet::backdrop { background: transparent; }
+  .nav-sheet[open] { animation: unroll .36s var(--fluid) backwards; }
+  .nav-sheet[open] .menu-wheel .dial-face { animation: rim-turn .8s var(--settle) backwards; }
+  .nav-sheet[open] nav a { animation: menu-item .48s var(--out) .065s backwards; }
+  .nav-sheet[open] nav a:nth-child(n + 3) { animation-delay: .11s; }
+  .nav-sheet[open] nav a:nth-child(n + 5) { animation-delay: .16s; }
+  .nav-sheet[open] :is(.menu-role, .menu-bottom) { animation: menu-item .48s var(--out) .22s backwards; }
+  .brief[open] { animation: preview .34s var(--out) backwards; }
+  .brief[open]::backdrop { animation: shade .24s ease-out backwards; }
+
+  /* Color inversions cross through unreadable gray if both colors tween. */
+  .btn-dark, .summary .btn-ghost {
+    transition: transform .36s var(--out), border-color var(--link-time);
+  }
+  .feature-credit .leader::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    translate: -50% -50%;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    scale: .4;
+    transition: scale .46s var(--out), opacity var(--link-time);
+  }
+  .feature-spread:has(:focus-visible) .leader::after { scale: 1.2; opacity: 1; }
+  :is(.btn, .text-link):focus-visible .lucide-arrow-down path { animation: land .36s ease-in-out; }
+  @media (hover: hover) {
+    .feature-spread:hover .leader::after { scale: 1.2; opacity: 1; }
+    :is(.btn, .text-link):hover .lucide-arrow-down path { animation: land .36s ease-in-out; }
   }
 }
 
-@keyframes enter {
-  from { transform: translateY(.85rem); opacity: 0; }
+/* A keyboard follows the same arrows as a pointer, including on tablets. */
+.text-link:focus-visible::before { transform: scaleX(1); transform-origin: left; }
+.text-link:focus-visible .lucide-arrow-down { transform: translateY(17%); }
+.text-link:focus-visible .lucide-arrow-up-right { transform: translate(13%, -13%); }
+:is(.btn, .text-link):focus-visible .lucide-arrow-down-right { transform: translate(13%, 13%); }
+:is(.btn, .text-link):focus-visible .lucide-arrow-right,
+.case-card:has(:focus-visible) .subhead svg, .case-next a:focus-visible svg { transform: translateX(17%); }
+.to-top:focus-visible svg { transform: translateY(-.18em); }
+.text-link:focus-visible .lucide-copy { transform: rotate(-9deg); }
+
+@keyframes signature {
+  from { transform: translate(.12em, .065em) rotate(-3deg); opacity: .82; }
 }
-@keyframes set-line {
-  from { transform: translateY(.22em); clip-path: inset(0 0 28% 0); opacity: .4; }
-  to { transform: translateY(0); clip-path: inset(-12% -10% -15% -10%); }
+@keyframes print { from { transform: scale(1.055); } }
+@keyframes index-in { from { scale: .75; opacity: 0; } }
+@keyframes rim-turn { from { transform: rotate(32deg) scale(.84); opacity: .38; } }
+@keyframes aperture-turn { from { transform: rotate(-72deg) scale(.75); } }
+@keyframes sweep {
+  from { rotate: -35deg; opacity: .84; }
+  54% { opacity: .82; }
+  to { rotate: 150deg; }
 }
-@keyframes set-script {
-  from { transform: translate(-.21em, .03em) rotate(-5deg); clip-path: inset(-30% 100% -50% 0); }
-  to { transform: none; clip-path: inset(-30% -15% -50% -10%); }
-}
-@keyframes print {
-  from { transform: scale(1.058); }
-}
-@keyframes open-aperture {
-  from { transform: scale(.57); opacity: 0; }
-  40% { opacity: 1; }
-}
-@keyframes rim-turn { from { transform: rotate(70deg); } }
-@keyframes aperture-turn {
-  from { transform: rotate(-128deg); }
-}
-@keyframes trace { from { transform: scaleX(0); } }
-@keyframes wind { from { transform: rotate(0); } to { transform: rotate(54deg); } }
-@keyframes separate-photo { from { translate: 79% -5%; rotate: 17deg; } }
-@keyframes bind { from { translate: -14% 4%; rotate: -8deg; } }
-@keyframes draw-results { from { translate: -18% -12%; opacity: 0; } }
+@keyframes wind { from { transform: rotate(0); } to { transform: rotate(42deg); } }
+@keyframes wind-home { from { transform: rotate(24deg); } to { transform: none; } }
+@keyframes trace { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes caption { from { translate: -.65rem 0; opacity: 0; } }
+@keyframes credit { from { translate: -.65rem 0; } }
+@keyframes measure { from { translate: 0 .28em; opacity: .74; } }
+@keyframes mark { from { transform: scaleX(.1); } }
+@keyframes date-in { from { translate: -.5rem 0; opacity: .8; } }
+@keyframes register { from { transform: scale(1.17) rotate(3deg); } }
+@keyframes separate-photo { from { translate: 88% -5%; rotate: 18deg; } }
+@keyframes bind { from { translate: -21% 4%; rotate: -9deg; } }
+@keyframes draw-results { from { translate: -9% 16%; opacity: .25; } }
+@keyframes stamp { from { rotate: -16deg; scale: 1.38; opacity: 0; } }
 @keyframes go-live { from { clip-path: inset(0 100% 0 0); } }
-@keyframes score-in { from { transform: translateY(30%); opacity: 0; } }
-@keyframes unroll { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
-@keyframes register {
-  from { transform: scale(1.08); clip-path: inset(8% 0); }
-  to { transform: none; clip-path: inset(0); }
-}
+@keyframes score-in { from { translate: 0 40%; opacity: 0; } }
+@keyframes rings { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes unroll { from { clip-path: inset(0 0 calc(100% - var(--header))); } to { clip-path: inset(0); } }
+@keyframes menu-item { from { translate: 0 -.65rem; opacity: .8; } }
+@keyframes preview { from { translate: 0 1rem; opacity: 0; } }
+@keyframes shade { from { opacity: 0; } }
+@keyframes land { 32% { translate: 0 -18%; } 76% { translate: 0 4%; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *, *::before, *::after, *::backdrop {
     animation: none !important;
     scroll-behavior: auto !important;
     transition: none !important;
   }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .reveal[data-reveal="in"] .capability-drawing ellipse {
-    stroke-dasharray: 1;
-    animation: rings 1.04s var(--settle) backwards;
-  }
-  .reveal[data-reveal="in"] .skills > div:nth-child(2) ellipse { animation-delay: .12s; }
-  .reveal[data-reveal="in"] .skills > div:nth-child(3) ellipse { animation-delay: .23s; }
-}
-@keyframes rings { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
