@@ -9,14 +9,19 @@ import { Toaster } from "@/components/ui/toast";
 import { configBootScript } from "@/lib/config";
 import { sharedOpenGraph, siteConfig } from "@/lib/seo";
 
+// Local fallbacks in type.css match the advances and baselines of the three fonts.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  fallback: ["Geist Text Fallback"],
+  adjustFontFallback: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  fallback: ["Dial Fallback"],
+  adjustFontFallback: false,
 });
 
 // Italic accents on the cover and closing spread
@@ -25,6 +30,8 @@ const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: "italic",
+  fallback: ["Signature Fallback"],
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {

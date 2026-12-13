@@ -1,85 +1,187 @@
+/* Match Geist's 1005/295 metrics after adjusting the local fonts' widths.
+   Navigation and controls start at 490, above body and intro text. */
+@font-face {
+  font-family: "Geist Text Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  font-weight: 100 489;
+  size-adjust: 104%;
+  ascent-override: 96.63%;
+  descent-override: 28.37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Text Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 490 900;
+  size-adjust: 98.6%;
+  ascent-override: 101.93%;
+  descent-override: 29.92%;
+  line-gap-override: 0%;
+}
+
+/* Courier shares Geist Mono's .6em cell, even in long uppercase labels. */
+@font-face {
+  font-family: "Dial Fallback";
+  src: local("Courier New Bold"), local("CourierNewPS-BoldMT"), local("Liberation Mono Bold");
+  font-weight: 400 700;
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+
+/* Match the advance of “ship.” and the 990/310 metrics of Instrument Serif. */
+@font-face {
+  font-family: "Signature Fallback";
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic");
+  font-style: italic;
+  size-adjust: 89%;
+  ascent-override: 111.24%;
+  descent-override: 34.83%;
+  line-gap-override: 0%;
+}
+
 :root {
   --sans: var(--font-geist-sans), "Helvetica Neue", Arial, sans-serif;
   --serif: var(--font-instrument-serif), Georgia, serif;
   --mono: var(--font-geist-mono), "SFMono-Regular", Consolas, monospace;
+
+  /* The cover follows the portrait. The other sizes scale from a readable
+     rem base, including at tablet widths where the columns get narrower. */
   --display-size: clamp(4.75rem, 12.1vw, 11.75rem);
-  --chapter-size: clamp(3.1rem, 6.15vw, 6.2rem);
-  --feature-size: clamp(2.45rem, 3.84vw, 4rem);
-  --title-size: clamp(1.65rem, 2.35vw, 2.5rem);
-  --intro-size: clamp(1.125rem, 1.61vw, 1.6rem);
-  --body-size: clamp(1rem, 1.16vw, 1.125rem);
-  --note-size: clamp(.875rem, 1vw, .969rem);
-  --label-size: clamp(.6875rem, .81vw, .8125rem);
-  --display-track: -.069em;
-  --chapter-track: -.059em;
-  --title-track: -.042em;
+  --chapter-size: clamp(2.75rem, 2.0625rem + 4vw, 6.125rem);
+  --feature-size: clamp(2.375rem, 3.77vw, 3.625rem);
+  --title-size: clamp(min(1.6875rem, 12vw), .625rem + 1.7vw, 2.375rem);
+  --intro-size: clamp(1.125rem, .25rem + 1.34vw, 1.625rem);
+  --body-size: clamp(1rem, .95rem + .2vw, 1.125rem);
+  --note-size: clamp(.9375rem, .90625rem + .125vw, 1rem);
+  --label-size: clamp(.75rem, .71875rem + .125vw, .8125rem);
+  --display-track: -.063em;
+  --chapter-track: -.051em;
+  --title-track: -.037em;
+  --intro-track: -.023em;
+  --body-track: -.014em;
+  --note-track: -.008em;
+  --label-track: .065em;
+  --body-measure: 30em;
 }
 
 @layer base {
   body {
-    font: 430 var(--body-size)/1.54 var(--sans);
-    letter-spacing: -.014em;
+    font: 450 var(--body-size)/1.5 var(--sans);
+    letter-spacing: var(--body-track);
     font-kerning: normal;
-    font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  h1, h2, h3 { text-wrap: balance; }
-  p { text-wrap: pretty; }
+  h1, h2, h3, dt { text-wrap: balance; }
+  p, dd { text-wrap: pretty; }
+  dt { font-weight: 500; }
+  dd, time, .years-caption b { font-variant-numeric: tabular-nums; }
   h1 em, h2 em {
     font-family: var(--serif);
     font-weight: 400;
     font-style: italic;
     font-synthesis: none;
-    letter-spacing: -.043em;
+    letter-spacing: -.03em;
   }
 }
 
 @layer components {
+  /* Geist's 0 is much wider than its average lowercase letter. In running
+     text, 30em gives about 60-65 characters. Keep shorter column limits. */
+  :where(.feature-text, .product-description, .entry-summary, .answers .panel p, .case-chapter > p) {
+    inline-size: min(100%, var(--body-measure));
+  }
+  :where(.focus-caption, .lineup-intro, .spec-head, .case-title, .case-card) > p,
+  .product-description {
+    text-wrap: balance;
+  }
+
+  /* Align the initial caps with the folios and copy. On multiline titles
+     the first line can have a wider left bearing than the lines below. */
+  .cover-built { text-indent: -.026em; }
+  :where(#contact-title) { text-indent: -.035em; }
+  :where(#contact-title) em { margin-inline-start: .034em; }
   .chapter-title {
     font-size: var(--chapter-size);
-    font-weight: 550;
+    font-weight: 560;
     letter-spacing: var(--chapter-track);
-    line-height: .99;
-    margin-left: -.047em;
+    line-height: 1.02;
+    margin-inline-start: -.04em;
   }
+  :where(#work-title, #specs-title).chapter-title { margin-inline-start: -.016em; }
+  :where(#experience-title).chapter-title { text-indent: -.038em; }
 
   .subhead {
     font-size: var(--title-size);
-    font-weight: 560;
+    font-weight: 570;
     letter-spacing: var(--title-track);
-    line-height: 1.08;
+    line-height: 1.12;
+    margin-inline-start: -.035em;
+    text-wrap: balance;
   }
 
   .label, .folio, .date {
-    font: 500 var(--label-size)/1.38 var(--mono);
+    font: 550 var(--label-size)/1.36 var(--mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: .074em;
+    letter-spacing: var(--label-track);
     text-transform: uppercase;
   }
 
-  .date { font-size: .8125rem; letter-spacing: .015em; }
+  .date { font-size: calc(var(--label-size) + .0625rem); letter-spacing: .015em; }
   .folio {
+    --folio-gap: clamp(.5rem, 1vw, .75rem);
     display: inline-flex;
-    gap: .7rem;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    gap: var(--folio-gap);
     align-items: center;
     color: var(--ink-soft);
   }
-  .folio span {
+  .folio > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--folio-gap);
     white-space: nowrap;
-    font-weight: 600;
+    font-weight: 650;
     color: var(--accent);
   }
-  .folio span::after {
+  .folio > span::after {
     content: "";
-    display: inline-block;
-    width: 2.15rem;
+    width: clamp(1.5rem, 3vw, 2.5rem);
     border-top: 1px solid;
-    margin: 0 0 .32em .7rem;
   }
-  :is(.paper, .highlighter) .folio span { color: var(--ink); }
-  .intro { font-size: var(--intro-size); line-height: 1.32; letter-spacing: -.029em; }
-  .note { font-size: var(--note-size); line-height: 1.5; }
+  :is(.paper, .highlighter) .folio > span { color: var(--ink); }
+
+  .intro {
+    font-size: var(--intro-size);
+    font-weight: 470;
+    line-height: 1.36;
+    letter-spacing: var(--intro-track);
+  }
+  .note {
+    font-size: var(--note-size);
+    line-height: 1.46;
+    letter-spacing: var(--note-track);
+    text-wrap: balance;
+  }
+
+  /* Reserve the fallback width of the five language codes. The captions
+     can still wrap when a reader increases their letter spacing. */
+  @container (width >= 21rem) {
+    .cover-data dl > :last-child dt { min-inline-size: 9em; }
+  }
+
+  /* At large text settings a phone can have room for fewer than 16rem. */
+  @media (max-width: 22rem) {
+    :where(h1, h2, h3, p, dt, dd, .subhead, .chapter-title, .label, .folio, .date) {
+      overflow-wrap: anywhere;
+    }
+  }
+  @media (max-width: 16rem) {
+    .subhead > .label { display: block; margin-block-end: .4em; }
+  }
 }
 
 .service-page :is(.h-display-lg, .h-display) { line-height: 1.03; letter-spacing: -.055em; }
