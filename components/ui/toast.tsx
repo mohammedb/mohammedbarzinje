@@ -68,6 +68,11 @@ function dismiss() {
 
 export function toast(message: string, ok = true, trigger?: HTMLButtonElement | null, manual?: string) {
     clearTimeout(timer);
+    // Contact selects the address when copying is blocked. On touch, the
+    // selection still identifies its button even if it didn't receive focus.
+    if (!ok && !trigger) {
+        trigger = window.getSelection()?.anchorNode?.parentElement?.closest<HTMLButtonElement>(".copy-email");
+    }
     current = { id: ++serial, message, ok, dialog: openDialog(), trigger, manual };
     emit();
     if (!manual) timer = setTimeout(dismiss, ok ? 2600 : 6000);
@@ -97,6 +102,8 @@ function copyWithSelection(text: string, dialog: HTMLDialogElement | null) {
 export async function copyText(text: string, message: string, onBlocked?: () => void) {
     const id = ++request;
     const dialog = openDialog();
+    // A second attempt can open a manual field instead of posting a new toast.
+    if (current) dismiss();
     // A touch browser may leave focus on the previous element after a tap.
     const focused = document.activeElement;
     const trigger = focused instanceof HTMLButtonElement && focused.querySelector(".lucide-copy")
@@ -162,10 +169,13 @@ export function Toaster() {
     const dialog = useSyncExternalStore(watchContext, openDialog, () => null);
     const item = useSyncExternalStore(subscribe, () => current, () => null);
     const slot = dialog?.querySelector("[data-notice-slot]");
-    const confirmation = !slot && item?.ok && item.trigger?.isConnected ? item.trigger : null;
+    // Leave instructions outside the button's name and the selected address.
+    // The brief has its own reserved space for both kinds of feedback.
+    const target = item?.ok ? item.trigger : item?.trigger?.closest(".contact-direct");
+    const inline = target?.isConnected && !item?.manual && !slot?.contains(target) ? target : null;
     const notice = (
         <>
-            <div role="status" aria-atomic="true" className={item && !confirmation && !item.manual ? "notice" : "sr-only"}>
+            <div role="status" aria-atomic="true" className={item && !inline && !item.manual ? "notice" : "sr-only"}>
                 {item && (
                     <div key={item.id}>
                         {item.ok && <Check size={20} strokeWidth={2.3} aria-hidden="true" />}
@@ -173,11 +183,13 @@ export function Toaster() {
                     </div>
                 )}
             </div>
-            {item && confirmation && createPortal(
-                <span className="copy-confirmation" aria-hidden="true" key={item.id}>
-                    <span>Copied</span> <Check size={18} aria-hidden="true" />
-                </span>,
-                confirmation
+            {item && inline && createPortal(
+                item.ok ? (
+                    <span className="copy-confirmation" aria-hidden="true" key={item.id}>
+                        <span>Copied</span> <Check size={18} aria-hidden="true" />
+                    </span>
+                ) : <span className="copy-hint" aria-hidden="true">{item.message}</span>,
+                inline
             )}
             {item?.manual && <ManualCopy key={item.id} text={item.manual} trigger={item.trigger} />}
         </>
