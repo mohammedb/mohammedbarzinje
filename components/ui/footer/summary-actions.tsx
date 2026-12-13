@@ -1,3 +1,5 @@
+"use client";
+
 import { Copy, Eye, X } from "lucide-react";
 import { Fragment, useRef } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";

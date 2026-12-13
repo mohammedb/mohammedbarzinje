@@ -171,7 +171,7 @@ export default function Home() {
         <Faq />
         <Contact />
       </main>
-      <Footer />
+      <Footer onHome />
     </>
   );
 }

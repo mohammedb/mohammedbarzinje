@@ -1,12 +1,13 @@
 .contact {
-  --wheel: min(48vw, 47rem);
+  --wheel: min(59vw, 57.25rem);
+  --rise: calc(var(--wheel) * .4334);
   --base: clamp(4rem, 4.9vw, 5.5rem);
   padding: clamp(3rem, 3.5vw, 4rem) 0 var(--base);
   position: relative;
   isolation: isolate;
   overflow: clip;
 }
-.contact-head, .contact-availability, .contact-actions, .summary-control, .footer-id, .footer nav {
+.contact-head, .contact-availability, .contact-actions, .footer-id, .footer nav {
   display: flex;
   align-items: center;
 }
@@ -29,15 +30,21 @@
 }
 .contact h2 em { font-size: 1.18em; line-height: 1; margin-inline: .015em; }
 .contact h2 span { display: inline-block; max-width: 100%; }
-.contact-body { position: relative; }
-.contact-direct {
-  grid-column: span 5;
-  /* Keep the top of the dial clear of the copy action when the links wrap. */
-  padding-bottom: max(0px, var(--wheel) * .19 + 1.35rem - var(--base));
+.contact-body {
+  position: relative;
+  min-height: calc(var(--rise) - var(--base));
 }
+.contact-direct { grid-column: span 5; }
 .contact-direct p { max-width: 20em; text-wrap: balance; }
-.contact-direct .intro span { white-space: nowrap; }
-.contact-actions { gap: .8rem clamp(1rem, 2vw, 2.2rem); margin-top: 2rem; flex-wrap: wrap; }
+.contact-direct .intro span { display: inline-block; }
+.contact-actions { margin-top: clamp(1.65rem, 2.6vw, 2.75rem); }
+.contact-actions .btn-dark {
+  font-size: clamp(1.125rem, 1.6vw, 1.625rem);
+  min-height: 4.5rem;
+  padding-inline-start: 1.9rem;
+  gap: 2.4rem;
+}
+.contact-actions .btn.btn-dark > svg { width: 3.18rem; height: 3.18rem; padding: .63rem; }
 .copy-email {
   margin-top: 1rem;
   gap: .8rem;
@@ -50,51 +57,40 @@
   text-align: left;
 }
 .copy-email > span { user-select: text; }
-/* Align the cut of the dial with the contact column. The pointer advances
-   eight teeth per role against the fixed outer scale. */
+/* The cover dial returns as a large print cut by the bottom of the page.
+   The pointer advances one major division for each role. */
 .contact-dial {
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  grid-column: 1 / 6;
-  left: 50%;
-  bottom: calc(-1 * var(--base));
+  grid-column: 6 / -1;
+  left: 56%;
+  bottom: calc(var(--rise) - var(--wheel) * .4334 - var(--base));
   translate: -50% 0;
   width: var(--wheel);
   max-width: none;
 }
 .contact-print, .brief-stamp path {
-  rotate: calc((var(--role-index) - 1) * 24deg);
+  rotate: calc((var(--role-index) - 1) * 15deg);
   transition: rotate var(--role-motion);
 }
 .contact-print { transform-origin: 360px 360px; }
-.brief-stamp path { transform-origin: center; }
-.summary { grid-column: 7 / -1; }
-.summary .config { width: 100%; margin-top: .58rem; }
-.summary .stack { margin-top: 1.6rem; }
-.summary .subhead { margin-bottom: .85rem; }
-.summary .variant > p:last-child {
-  max-width: 42ch;
-  font-size: clamp(1.0625rem, 1.38vw, 1.3125rem);
-  letter-spacing: -.019em;
-  line-height: 1.58;
-  text-wrap: balance;
-}
-.summary-control { flex-wrap: wrap; gap: .6rem 1.6rem; margin-top: 1.5rem; }
-.summary-preview { font-size: .91rem; }
-.summary .btn-ghost { border-color: var(--ink); max-width: 100%; white-space: normal; }
+/* Point in the same direction as the email arrow. */
+.contact-direct:has(.btn-dark:focus-visible) + .contact-dial .contact-print { rotate: 45deg; }
 @media (hover: hover) {
-  .summary .btn-ghost:hover { color: var(--accent); background-color: var(--ink); }
-  .summary-preview:hover svg { transform: scale(1.15); }
+  .contact-direct:has(.btn-dark:hover) + .contact-dial .contact-print { rotate: 45deg; }
+}
+.brief-stamp path { transform-origin: center; }
+.copy-email .copy-confirmation { color: var(--carbon); }
+.to-top:focus-visible svg { transform: translateY(-.18em); }
+@media (hover: hover) {
   .to-top:hover svg { transform: translateY(-.18em); }
 }
-.summary .btn-ghost:focus-visible { color: var(--accent); background-color: var(--ink); }
-.summary-preview:focus-visible svg { transform: scale(1.15); }
-.to-top:focus-visible svg { transform: translateY(-.18em); }
 
 /* Plain text, on the same stock as the employment record. */
 html:has(.brief[open]) { overflow: hidden; }
 .brief {
+  --accent: var(--lime);
   container-type: inline-size;
   --inset: clamp(1.25rem, 5vw, 2.75rem);
   width: min(43rem, 100% - 2rem);
@@ -110,7 +106,7 @@ html:has(.brief[open]) { overflow: hidden; }
 .brief::backdrop { background: rgb(9 10 7 / 80%); }
 @media (prefers-reduced-motion: no-preference) {
   /* Keep the paper opaque as it settles over the large type behind it. */
-  .contact .brief[open] { animation-name: present-note; }
+  .brief[open] { animation: present-note .34s var(--out) backwards; }
   .brief[open]::backdrop { animation: dim-contact .26s ease-out; }
   .brief[open] .brief-stamp path { animation: set-index var(--role-motion); }
 }
@@ -294,97 +290,87 @@ html:has(.brief[open]) { overflow: hidden; }
   align-items: center;
   font-size: var(--note-size);
 }
-.footer-id { grid-column: 1 / 6; gap: 1rem; }
+.footer-id { grid-column: 1 / 5; gap: 1rem; }
 .footer-id p:last-child { color: var(--muted); margin-top: .12rem; }
-.footer nav { grid-column: 7 / 11; gap: 0 clamp(1rem, 2.25vw, 2.4rem); flex-wrap: wrap; }
+.footer nav { grid-column: 5 / 11; gap: 0 clamp(.8rem, 1.9vw, 2rem); flex-wrap: wrap; }
 .footer .text-link { font-size: inherit; font-weight: 480; }
-.footer nav .text-link { gap: .3rem; }
+.footer nav .text-link { gap: .3rem; white-space: normal; text-align: left; }
 .footer nav svg { width: 1em; height: 1em; }
 .footer .to-top { grid-column: 11 / -1; justify-self: end; }
-/* Preserve the full invitation above the hand on a shallow laptop display. */
-@media (min-width: 70rem) and (max-height: 53rem),
-       (min-width: 64rem) and (min-aspect-ratio: 5/3) and (max-height: 59rem) {
-  .contact { --wheel: min(40vw, 40rem); --base: clamp(2rem, 9svh - 2rem, 3rem); padding-top: 2.25rem; }
+@media (min-width: 64rem) and (max-height: 53rem) {
+  .contact { --wheel: min(53vw, 83svh, 53rem); --base: clamp(2rem, 9svh - 2rem, 3rem); padding-top: 2.25rem; }
   .contact h2 { margin-block: .16em .27em; }
   .contact-actions { margin-top: 1.25rem; }
   .copy-email { margin-top: .5rem; }
-  .summary .stack, .summary-control { margin-top: 1.1rem; }
-  .summary .subhead { margin-bottom: .55rem; }
   .footer { padding-block: clamp(1.25rem, 10svh - 3.25rem, 2.5rem); }
 }
-@media (max-width: 64rem) {
-  .footer nav { grid-column-start: 6; }
-}
-@media (min-width: 47rem) and (max-width: 71.99rem) {
-  .contact-actions .btn-dark { width: 100%; }
-  .contact-actions { max-width: 17.5rem; margin-top: 1.5rem; justify-content: space-between; }
-  .copy-email { margin-top: .4rem; }
-  .summary .subhead { font-size: clamp(1.4rem, 2.4vw, 1.85rem); }
+@media (max-width: 71.99rem) {
+  .contact { --base: 3rem; }
+  .contact-direct p { max-width: 17em; }
+  .contact-actions .btn-dark { gap: 1.6rem; min-height: 3.75rem; }
+  .contact-actions .btn.btn-dark > svg { width: min(2.6rem, 52px); height: min(2.6rem, 52px); padding: min(.55rem, 11px); }
+  .footer-id { grid-column: 1 / 6; }
+  .footer nav { grid-column: 6 / 11; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 var(--gutter); }
 }
 @media (max-width: 46.99rem) {
   .contact {
-    --wheel: min(100vw, 35rem);
-    --base: max(6.8rem, var(--wheel) * .22 + 1.375rem);
+    --wheel: min(110vw, 43rem);
+    --rise: clamp(6rem, 100svh - 44rem, min(36vw, 14rem));
+    --base: calc(var(--rise) + 1.2rem);
+    padding-top: 2.25rem;
   }
   .contact h2 {
     font-size: 16.7vw;
-    margin: .5em 0 .6em -.05em;
+    margin: .42em 0 .4em -.05em;
     line-height: .98;
     text-wrap: balance;
   }
-  .contact-head .label { font-size: .63rem; letter-spacing: .028em; }
+  .contact-head .label { font-size: .68rem; letter-spacing: .03em; }
   .contact-head .folio span::after { width: 1.2rem; }
   .contact-body { grid-template-columns: minmax(0, 1fr); }
-  .contact-direct, .summary { grid-column: 1 / -1; }
-  .contact-direct p { max-width: 28em; }
-  .contact-actions { margin-top: 1.35rem; gap: .6rem; justify-content: space-between; }
-  .contact-actions .btn-dark { padding: .7rem 1rem; min-height: 3rem; gap: .4rem; }
-  .contact-actions a { font-size: clamp(.83rem, 3.5vw, .98rem); gap: .16rem; }
+  .contact-direct { grid-column: 1 / -1; }
+  .contact-direct p { max-width: 23em; }
+  .contact-actions { margin-top: 1.45rem; }
+  .contact-actions .btn-dark { min-height: min(3.4rem, 80px); }
   .copy-email { margin-top: .65rem; }
-  .summary { border-top: 1px solid var(--line); margin-top: 1.95rem; padding-top: 2.35rem; }
-  .summary .config { margin-top: .85rem; }
-  .summary-control { column-gap: clamp(.85rem, 5vw, 1.5rem); }
+  .contact-dial { grid-column: 1 / -1; left: 50%; }
   .footer {
     grid-template-columns: minmax(0, 1fr) auto;
     container-type: inline-size;
     row-gap: 1rem;
-    padding-block: 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+    padding-block: 1.25rem max(1rem, env(safe-area-inset-bottom));
   }
-  .footer-id { grid-column: 1; gap: .58rem; font-size: .81rem; }
+  .footer-id { grid-column: 1; gap: .58rem; font-size: .84rem; }
   .footer .to-top { grid-area: 1 / 2; }
-  .footer nav { grid-column: 1 / -1; justify-content: space-between; gap: .25rem 1rem; border-top: 1px solid var(--line); padding-top: .5rem; }
-  .contact-dial { grid-column: 1 / -1; }
+  .footer nav { grid-column: 1 / -1; justify-content: space-between; border-top: 1px solid var(--line); padding-top: .5rem; }
   @container (width < 17rem) {
     .footer-id { grid-column: 1 / -1; }
     .footer .to-top { grid-area: auto; }
+    .footer nav { grid-template-columns: 1fr; }
+    .footer .text-link { white-space: normal; text-align: left; }
   }
 }
 @media (max-width: 23rem) {
-  .contact-actions .btn-dark { width: 100%; }
   .contact-head .folio { gap: .4rem; }
   .contact-head .folio span::after { width: .88rem; margin-left: .4rem; }
-  .summary-preview .preview-detail, .footer .to-top-detail { display: none; }
+  .footer .to-top-detail { display: none; }
   .footer .to-top { text-transform: capitalize; }
   .footer { column-gap: .5rem; }
+  .footer-id { overflow-wrap: anywhere; }
 }
-
-/* A phone on its side has room for the invitation and footer on one line each. */
 @media (min-width: 34rem) and (max-width: 63.99rem) and (max-height: 31rem) and (orientation: landscape) {
-  .contact { padding-top: 1.125rem; }
+  .contact { --wheel: 50vw; --rise: calc(var(--wheel) * .4334); --base: 1.25rem; padding-top: 1.125rem; }
   .contact h2 { font-size: min(9.81vw, 20svh); margin-block: .15em .24em; }
+  .contact-direct { grid-column: span 6; }
+  .contact-body { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .contact-dial { grid-column: 7 / -1; left: 60%; }
   .contact-actions { margin-top: .875rem; }
   .contact-actions .btn-dark { min-height: 3rem; }
   .copy-email { margin-top: .35rem; }
   .footer { padding-block: 1rem max(1rem, env(safe-area-inset-bottom)); }
-  @media (max-width: 46.99rem) {
-    .contact { --wheel: 64vw; --base: calc(var(--wheel) * .19 + 1.25rem); }
-    .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
-    .footer nav { border: 0; padding: 0; gap: 1rem; }
-  }
-  @media (max-width: 40rem) {
-    .footer { font-size: .81rem; }
-    .footer nav { gap: .6rem; }
-    .footer .to-top-detail { display: none; }
-    .footer .to-top { text-transform: capitalize; }
+  @media (max-width: 39rem) {
+    .contact { --wheel: 44vw; }
+    .contact-direct { grid-column: span 7; }
+    .contact-dial { grid-column: 8 / -1; }
   }
 }

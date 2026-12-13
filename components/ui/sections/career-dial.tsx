@@ -1,3 +1,4 @@
+import { ArrowDownRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { PROFILE_UPDATED, type Release } from "@/lib/profile";
 
@@ -25,17 +26,29 @@ interface CareerDialProps {
     count: number;
 }
 
-export function CareerDial({ entry, current, position, count }: CareerDialProps) {
+function periodAngles(entry: Release) {
     const years = entry.period?.match(/\d+/g) ?? [];
     const start = Number(years[0] ?? last);
     const end = years[1] ? Number(`20${years[1]}`) : start;
-    const angles = {
+    return {
+        "--year-step": `${step}deg`,
         "--period-start": `${(start - first) * step - 150}deg`,
         "--period-span": `${(end - start + 1) * step}deg`,
     } as CSSProperties;
+}
 
+// The small, one-division-per-year print links to its full-size counterpart.
+export function ReleaseMark({ entry }: { entry: Release }) {
     return (
-        <div className="career-dial" style={angles} aria-hidden="true">
+        <span className="release-mark" style={periodAngles(entry)} aria-hidden="true">
+            <ArrowDownRight />
+        </span>
+    );
+}
+
+export function CareerDial({ entry, current, position, count }: CareerDialProps) {
+    return (
+        <div className="career-dial" style={periodAngles(entry)} aria-hidden="true">
             <div className="years-face">
                 <svg className="years-track" viewBox="0 0 400 400" stroke="currentColor" fill="none">
                     <path d={ticks.year} className="years-major" />

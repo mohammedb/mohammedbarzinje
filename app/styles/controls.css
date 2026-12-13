@@ -55,6 +55,10 @@
   white-space: nowrap;
   transition: color .22s, background-color .22s, border-color .22s, transform .28s var(--out);
 }
+/* Keep a legible label throughout a reversal of foreground and fill. */
+.btn-dark, .summary .btn-ghost {
+  transition: transform .36s var(--out), border-color var(--link-time);
+}
 .btn {
   min-height: 3.5rem;
   gap: min(1.05em, 17px);
@@ -119,12 +123,10 @@
 @media (hover: hover) {
   .btn-ghost:where(:not(:disabled, [aria-disabled="true"])):hover { border-color: currentColor; }
 }
-.summary .btn-ghost:is(:focus-visible, :active) { color: var(--accent); background-color: var(--ink); }
-/* Swap both colors in the same frame to preserve contrast through inversion. */
-.summary .btn-ghost { position: relative; transition-property: transform; }
-.summary .btn-ghost:is(:disabled, [aria-disabled="true"]):hover {
-  background-color: transparent;
-  color: var(--ink);
+.summary .btn-ghost { position: relative; }
+.summary .btn-ghost:is(:focus-visible, :active) { color: var(--accent); background-color: var(--carbon); }
+@media (hover: hover) {
+  .summary .btn-ghost:hover { color: var(--accent); background-color: var(--carbon); }
 }
 
 /* Keep the controls together on narrow phones and in the landscape cover. */
@@ -251,7 +253,6 @@
   background: inherit;
   box-shadow: 0 0 0 .19rem var(--canvas);
 }
-.highlighter .config-index::after { box-shadow: 0 0 0 .19rem var(--accent); }
 .config .cfg-seg:is(:focus-visible, :active) {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -272,6 +273,7 @@
     top: 0;
     transform: translateY(calc(100% * var(--role-index)));
   }
+  .config .config-index::before { display: none; }
   .full-specs button.disclosure { font-size: min(1.24rem, 12cqw); }
 }
 @media (hover: none) {
@@ -344,7 +346,7 @@
   color: var(--ink);
   border-bottom: 1px solid var(--line);
 }
-.cookie-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
+.cookie-actions { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: .625rem; }
 .cookie-actions .btn {
   color: var(--action-ink, var(--ink));
   border-color: var(--action-ink, var(--control-line));
@@ -363,6 +365,7 @@
 @container (width <= 22rem) {
   .cookie-banner .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .cookie-banner .note { text-wrap: pretty; }
+  .cookie-actions .btn { padding-inline: min(.625rem, 3vw); }
 }
 
 /* A single message replaces its predecessor, including on rapid repeat taps. */

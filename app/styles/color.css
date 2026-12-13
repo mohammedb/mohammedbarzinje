@@ -70,7 +70,7 @@ main:has(> .cover) {
 
 @media screen and (forced-colors: none) {
   /* The dial is isolated. Reverse the ticks where the carbon arc passes under them. */
-  .career-dial { background-color: var(--paper); }
+  .years-face { background-color: var(--paper); }
   .years-track { color: var(--paper); mix-blend-mode: difference; }
   .years-fine { stroke-opacity: .64; }
 }

@@ -37,7 +37,7 @@
   margin-left: -.08em;
 }
 /* Reserve the first two words at their Geist width during a font swap. */
-.cover-built { display: block; min-width: 2.9em; }
+.cover-built { display: block; min-width: 2.9em; white-space: nowrap; }
 .cover-title em {
   display: block;
   width: fit-content;
@@ -64,9 +64,8 @@
   z-index: 2;
 }
 .cover-art { position: relative; align-self: stretch; }
-/* One square coordinate space for the photo, light, lapel pin and caption. */
+/* Frame the photograph and lens reflections in the same square as the dial. */
 .portrait {
-  container: print / inline-size;
   position: absolute;
   bottom: 0;
   aspect-ratio: 1;
@@ -79,30 +78,9 @@
   top: 3.5%;
   left: 0;
   clip-path: inset(0 0 31%);
-  color: color-mix(in srgb, var(--accent) 64%, var(--canvas));
 }
 .portrait-dial::after { color: var(--accent); }
-.portrait-dial::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  rotate: calc(45deg + var(--role-index) * 12deg);
-  background: linear-gradient(var(--accent) 0 0) center top / .92% 4.25% no-repeat;
-}
-/* A bright bevel on each rib catches the same light as the frames. */
-.portrait-dial .dial-face {
-  inset: 4.9%;
-  background:
-    repeating-conic-gradient(#e9ff954d 0 .34deg, transparent .76deg, #0006 1.94deg 2.5deg),
-    conic-gradient(from 138deg,
-      #141412 25%, #aed940 35%, #e6ff98 41%, var(--accent) 44%, #708327 51%,
-      #121510 59%, #9ab837 67%, #e6ffa1 72%, #c5ed3e 76%, #66802d 84%, #141412 91%);
-  mask: repeating-conic-gradient(black 0deg 1.85deg, transparent 2.03deg 2.36deg, black 2.5deg);
-}
-.portrait-dial .dial-face::before {
-  background: radial-gradient(circle closest-side, var(--canvas) 42%, #10111097 59%, #10111030 79%, transparent 94%);
-}
+.portrait-dial .dial-face { opacity: .68; }
 .portrait-crop {
   position: absolute;
   inset: -3.8% -4.5% auto;
@@ -126,89 +104,6 @@
   inset: 45% -10% -2px;
   background: linear-gradient(0deg, var(--canvas) 3px, rgb(16 17 16 / 65%) 14%, transparent 62%);
   pointer-events: none;
-}
-.portrait-note {
-  --note-x: clamp(45%, 100% - 12rem, 61%);
-  --note-y: 82.5%;
-  --lead-gap: 1.1rem;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.lapel {
-  position: absolute;
-  inset: 74% calc(100% - var(--note-x) + var(--lead-gap)) calc(100% - var(--note-y)) 27.4%;
-  color: var(--accent);
-}
-.lapel svg { width: 100%; height: 100%; overflow: visible; clip-path: inset(-2px 0); opacity: .83; }
-.lapel::before, .lapel::after {
-  position: absolute;
-  content: "";
-  border-radius: 50%;
-  top: 0;
-  left: 0;
-  translate: -50% -50%;
-}
-.lapel::before {
-  z-index: 1;
-  width: .55rem;
-  height: .55rem;
-  background: currentColor;
-  box-shadow: 0 0 0 4px var(--canvas);
-}
-.lapel::after {
-  z-index: 2;
-  width: 1.12rem;
-  height: 1.12rem;
-  border: 1px solid;
-  opacity: .84;
-}
-.portrait-note .stack {
-  position: absolute;
-  left: var(--note-x);
-  top: calc(var(--note-y) - .52rem);
-  width: min(97% - var(--note-x), 15rem);
-  pointer-events: auto;
-  text-shadow: 0 1px 8px var(--canvas);
-}
-.portrait-note .variant { display: block; }
-.portrait-note .label {
-  position: relative;
-  width: fit-content;
-  display: flex;
-  align-items: center;
-  gap: .58em;
-  color: var(--accent);
-  margin-bottom: .35rem;
-  font-size: clamp(.6875rem, 1.72cqw, .8125rem);
-  font-weight: 540;
-}
-.portrait-note .label::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -.1em;
-  border-bottom: 1px solid;
-  transform-origin: right;
-  transform: scaleX(0);
-  transition: transform .4s var(--fluid);
-}
-.portrait-note .label svg { width: 1.4em; height: 1.4em; stroke-width: 1.8; }
-.portrait-note .variant > span:last-child {
-  display: block;
-  max-width: 10.6em;
-  font-size: clamp(1.03rem, 3.02cqw, 1.5rem);
-  line-height: 1.22;
-  font-weight: 520;
-  letter-spacing: -.03em;
-  text-wrap: balance;
-}
-.portrait-note:focus-within .label::after { transform: scaleX(1); transform-origin: left; }
-.portrait-note:focus-within .label svg { transform: translate(12%, 12%); }
-.portrait-note:focus-within .lapel::after { scale: 1.35; }
-@media (hover: hover) {
-  .portrait-note:hover .label::after { transform: scaleX(1); transform-origin: left; }
-  .portrait-note:hover .label svg { transform: translate(12%, 12%); }
-  .portrait-note:hover .lapel::after { scale: 1.35; }
 }
 .cover-data, .cover-data dl { display: flex; align-items: center; }
 .cover-data {
@@ -237,9 +132,14 @@
   line-height: 1.12;
   letter-spacing: -.035em;
 }
-.cover-data dd span { font-size: 1.33em; letter-spacing: -.05em; font-weight: 545; margin-right: .06em; }
+.cover-data dd span { display: inline-block; min-width: .57em; font-size: 1.33em; letter-spacing: -.05em; font-weight: 545; margin-right: .06em; }
+.cover-data dl > :first-child dd span { min-width: 1.65em; }
 .cover-data .text-link { gap: .85rem; }
 @container cover (width >= 45rem) {
+  /* Reserve the three figures through the swap from the local fallback. */
+  .cover-data dl > div:nth-child(1) dd { min-width: 4.94em; }
+  .cover-data dl > div:nth-child(2) dd { min-width: max(5.65em, var(--note-size) * 10.55); }
+  .cover-data dl > div:nth-child(3) dd { min-width: 5.68em; }
   .cover-stage {
     display: grid;
     grid-template-columns: 48% 52%;
@@ -266,11 +166,6 @@
   .cover-title { font-size: 12.7vw; }
   .cover-intro { max-width: min(37vw, 18em); font-size: clamp(1.055rem, 2.2vw, 1.15rem); }
   .portrait { width: min(66vw, 38rem); left: 60.5%; max-width: none; bottom: 3.7%; }
-  /* Put the index on the exposed side of the dial in this tighter crop. */
-  .portrait-dial::before { rotate: calc(-69deg + var(--role-index) * 12deg); }
-  .portrait-note { --note-x: 45.5%; --lead-gap: .8rem; }
-  .portrait-note .stack { width: 35%; }
-  .portrait-note .variant > span:last-child { font-size: 1.085rem; }
   .cover-data dl { gap: 5vw; }
 }
 @container cover (45rem <= width < 48rem) {
@@ -289,7 +184,8 @@
     line-height: 1;
     display: flex;
     align-items: baseline;
-    gap: .26em;
+    gap: 0 .26em;
+    flex-wrap: wrap;
   }
   .cover-title em { font-size: 1.14em; padding: 0; margin: 0; }
   .cover-intro { margin-top: max(1.4rem, 4.3cqw); max-width: 22.2em; font-size: clamp(1rem, 4.2vw, 1.3rem); }
@@ -301,24 +197,27 @@
     margin-top: 1.85rem;
   }
   .portrait { width: var(--print-size); left: 50%; }
-  .portrait-note { --note-x: 46%; --note-y: 81%; --lead-gap: .78rem; }
-  .portrait-note .stack { width: 48%; }
-  .lapel::before { width: .45rem; height: .45rem; box-shadow: 0 0 0 3px var(--canvas); }
-  .lapel::after { width: .92rem; height: .92rem; }
   .cover-data { padding-block: 1.15rem; }
   .cover-data dl {
     width: 100%;
     display: grid;
-    grid-template-columns: 2fr 3fr clamp(8.25em, 28%, 8rem);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) max(9em, 29%);
     gap: .5rem 0;
     font-size: clamp(.75rem, 2.2vw, .87rem);
   }
   .cover-data dt { font-size: inherit; }
-  .cover-data dl > div:last-child dt { white-space: nowrap; }
-  .cover-data dd { font-size: clamp(.92rem, 4.35vw, 1.42rem); white-space: nowrap; }
+  .cover-data dl > div:last-child dt { min-inline-size: 0; }
+  .cover-data dd { font-size: clamp(.92rem, 4.35vw, 1.42rem); }
   .cover-data dd span { font-size: 1.1em; }
   .cover-data .text-link { display: none; }
 
+  /* Keep the first-visit frame whole while the consent row is in flow. */
+  @media (height > 44rem) and (orientation: portrait) {
+    :root[data-cookie-choice] .cover-stage {
+      min-height: min(100svh - var(--header) - 4rem, 59rem);
+      justify-content: space-evenly;
+    }
+  }
   @media (max-height: 44rem) and (orientation: portrait) {
     .cover-stage { padding-top: .75rem; }
     .cover-title { margin-top: .68rem; }
@@ -332,13 +231,10 @@
 
   @container cover-body (width < 20rem) {
     .cover-actions { column-gap: .9rem; }
-    .portrait-note { --note-y: 79.5%; --note-x: 44%; }
-    .portrait-note .stack { width: 50%; }
     .cover-data dl { grid-template-columns: 1fr; }
     .cover-data dl > div { flex-direction: row-reverse; align-items: baseline; gap: .65rem; justify-content: space-between; }
-    .cover-data dl > div:last-child dt { white-space: normal; }
     .cover-data dt { text-align: right; }
-    .cover-data dd { white-space: normal; }
+    .cover-data dd { overflow-wrap: normal; min-width: 0; }
   }
 
   /* Give the copy its own space with larger type or on exceptionally narrow devices. */
@@ -352,24 +248,27 @@
     .cover-art { height: auto; }
     .portrait { width: 100%; position: relative; aspect-ratio: auto; }
     .portrait-print { position: relative; width: 112%; margin-left: -6%; aspect-ratio: 1; }
-    .portrait-note { position: relative; margin-bottom: 1.15rem; }
-    .portrait-note .stack { position: relative; inset: auto; width: 100%; }
-    .lapel { display: none; }
   }
 }
 
 /* Keep the pitch and actions beside the photograph in a shallow viewport. */
 @container cover (width >= 64rem) {
+  @media (max-height: 64rem) {
+    :where(:root[data-cookie-choice]) .cover-stage {
+      --available-height: calc(100svh - 4rem);
+      min-height: clamp(37rem, var(--available-height) - var(--header), min(61vw, 55rem));
+    }
+  }
   @media (max-height: 49rem) and (min-aspect-ratio: 8/5) {
     .cover-stage {
-      --display-size: clamp(5.5rem, min(12.1vw, 24svh - 1.25rem), 10.5rem);
-      min-height: max(26rem, 100svh - var(--header));
+      --display-size: clamp(5.5rem, min(12.1vw, var(--available-height, 100svh) * .24 - 1.25rem), 10.5rem);
+      min-height: max(26rem, var(--available-height, 100svh) - var(--header));
     }
     .cover-copy { padding-block: clamp(.85rem, 7svh - 1.3rem, 1.9rem); }
     .cover-title { margin-top: clamp(.9rem, 5svh - .6rem, 1.55rem); }
     .cover-intro { font-size: clamp(1rem, min(1.5vw, 3svh), 1.37rem); }
     .cover-actions { margin-top: clamp(.9rem, 4svh - .3rem, 1.4rem); }
-    .portrait { width: clamp(26rem, min(54vw, 91svh, 100svh - var(--header) + .5rem), 45rem); }
+    .portrait { width: clamp(26rem, min(54vw, 91svh, var(--available-height, 100svh) - var(--header) + .5rem), 45rem); }
   }
 }
 @container cover (35rem <= width < 75rem) {
@@ -391,9 +290,10 @@
     .cover-title {
       display: flex;
       align-items: baseline;
+      flex-wrap: wrap;
       white-space: nowrap;
       line-height: 1;
-      gap: .21em;
+      gap: 0 .21em;
       font-size: min(8.85vw, 6rem);
       margin-top: .75rem;
     }
@@ -403,57 +303,24 @@
     .cover-actions .btn { min-height: 2.85rem; padding: .7rem .82rem; gap: .65rem; }
     .cover-art { height: auto; margin: 0; }
     .portrait { width: var(--landscape-print); left: 52%; bottom: 0; }
-    .portrait-note {
-      --note-x: clamp(38%, 100% - 10rem, 45%);
-      --note-y: clamp(76%, 100% - 3.85rem, 79%);
-      --lead-gap: .65rem;
-    }
-    .portrait-note .stack { width: calc(99% - var(--note-x)); }
-    .portrait-note .variant > span:last-child { font-size: 1rem; }
-
     @media (max-height: 22.5rem), (max-width: 39rem) {
+      .cover-stage { grid-template-columns: 52% 48%; }
       .cover-copy { padding-block: .65rem; }
       .cover-title { margin-top: .45rem; font-size: min(8.85vw, 16.5svh); }
-      .cover-intro { margin-top: .95rem; max-width: 44vw; }
-      .cover-actions { column-gap: .85rem; margin-top: .75rem; }
-    }
-    @container print (width < 19rem) {
-      /* The label grazes the light collar on a landscape phone. */
-      .portrait-print::after {
-        background: linear-gradient(0deg, var(--canvas) 3px, rgb(16 17 16 / 54%) 50%, transparent 68%);
-      }
-      .lapel { top: 73%; }
+      .cover-intro { margin-top: .95rem; max-width: 45vw; }
+      .cover-actions { column-gap: .7rem; margin-top: .75rem; }
     }
   }
 }
 
-/* Keep the promise, figures and both actions legible on the first frame.
-   The moving light, index and line to the selected work carry the entrance. */
+/* A single sweep across the dial catches the rims of the glasses. */
 @media (prefers-reduced-motion: no-preference) {
-  .cover { view-timeline-inset: 0; }
-  .cover-copy .cover-built, .cover-copy .cover-title em,
-  .cover-copy .cover-intro, .cover-copy .cover-actions, .cover .cover-data dl > div { animation: none; }
-  .portrait-dial::before {
-    transition: rotate 1.05s var(--fluid);
-    animation: set-index 1.55s var(--settle) .16s backwards;
-  }
   .portrait-reflection { animation: catch-light 1.55s ease-in-out .1s backwards; }
   .portrait-reflection ellipse { animation: skim-rim 1.48s ease-in-out .12s backwards; }
   .portrait-reflection ellipse:last-child { --rim-rise: 8px; }
-  .lapel::before, .lapel::after { animation: set-pin .52s var(--out) .74s backwards; }
-  .lapel::after { transition: scale .48s var(--out); }
-  .lapel svg { animation: draw-leader .72s var(--settle) .88s backwards; }
-  .portrait-note .stack:focus-visible { animation: none; }
-  .portrait-note .label svg { transition: transform .42s var(--out); }
 }
-@keyframes set-index { from { transform: rotate(-92deg); } }
 @keyframes catch-light {
   from { opacity: 0; }
   54% { opacity: .82; }
 }
 @keyframes skim-rim { from { translate: -9px var(--rim-rise, 4px); } }
-@keyframes set-pin { from { scale: 0; } }
-@keyframes draw-leader {
-  from { clip-path: inset(-2px 100% -2px 0); }
-  to { clip-path: inset(-2px 0); }
-}

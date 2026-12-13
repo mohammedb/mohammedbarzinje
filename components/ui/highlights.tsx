@@ -1,10 +1,13 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ProjectArt } from "@/components/ui/art/project-art";
 import { ConfigSwitch } from "@/components/ui/config-switch";
+import { SummaryActions } from "@/components/ui/footer/summary-actions";
 import { Reveal } from "@/components/ui/reveal";
+import { ReleaseMark } from "@/components/ui/sections/career-dial";
+import { RecordFigures } from "@/components/ui/sections/record-figures";
 import { CONFIGS, type ConfigId } from "@/lib/config";
-import { configurations, featuredProduct, highlights } from "@/lib/profile";
+import { configurations, featuredProduct, highlights, matchRecord, releases } from "@/lib/profile";
 
 export function Highlights() {
     return (
@@ -24,6 +27,17 @@ export function Highlights() {
                 <Reveal className="stack">
                     {CONFIGS.map((id) => <Feature key={id} id={id} />)}
                 </Reveal>
+                <aside id="hiring-summary" className="summary columns" aria-labelledby="summary-label">
+                    <div className="summary-title">
+                        <h3 className="label" id="summary-label">Summary for the hiring manager</h3>
+                        <div className="stack intro">
+                            {CONFIGS.map((id) => (
+                                <p key={id} data-variant={id} className="variant">{configurations[id].role}</p>
+                            ))}
+                        </div>
+                    </div>
+                    <SummaryActions />
+                </aside>
             </div>
         </section>
     );
@@ -32,6 +46,7 @@ export function Highlights() {
 function Feature({ id }: { id: ConfigId }) {
     const item = highlights[id];
     const product = featuredProduct(id);
+    const release = releases.find((item) => item.featuredFor === id)!;
     return (
         <article className="variant feature-spread art-target columns" data-variant={id}>
             <div className="feature-plate">
@@ -41,21 +56,23 @@ function Feature({ id }: { id: ConfigId }) {
                         {item.stats.map((stat) => (
                             <div key={stat.label}>
                                 <dt>{stat.label}</dt>
-                                <dd>{stat.value}</dd>
+                                <dd>{stat.value === matchRecord ? <RecordFigures /> : stat.value}</dd>
                             </div>
                         ))}
                     </dl>
                 )}
             </div>
             <div className="feature-body">
-                <a className="feature-credit secondary-link" href={`#release-${id}`}>
+                <a className="feature-credit secondary-link" href={`#${release.id}`}>
                     <span className="leader" aria-hidden="true" />
                     <span className="feature-org">
                         {item.org}
                         {product.status && <span className="label" data-live={product.status.live}>{product.status.label}</span>}
                     </span>
                     <span className="note">{item.meta}</span>
-                    <span className="label credit-route">Changelog <ArrowDownRight aria-hidden="true" /></span>
+                    <span className="label credit-route">
+                        <span className="route-name">Changelog</span> <ReleaseMark entry={release} />
+                    </span>
                 </a>
                 <h3>{item.title}</h3>
                 <p className="feature-text">{item.body}</p>

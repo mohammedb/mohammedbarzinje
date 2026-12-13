@@ -5,13 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CareerDial } from "@/components/ui/sections/career-dial";
 import { Reveal } from "@/components/ui/reveal";
-import { configurations, currentReleases, pastReleases, type Release } from "@/lib/profile";
-
-const releases = [...currentReleases, ...pastReleases];
-
-function releaseId(index: number) {
-    return `release-${releases[index].featuredFor ?? index + 1}`;
-}
+import { configurations, currentReleases, releases, type Release } from "@/lib/profile";
 
 export function Changelog() {
     const list = useRef<HTMLOListElement>(null);
@@ -27,7 +21,7 @@ export function Changelog() {
         // In that case the browser has no distance to scroll.
         setPreview(null);
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        document.getElementById(releaseId(index))?.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
+        document.getElementById(releases[index].id)?.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
     }
 
     useEffect(() => {
@@ -163,10 +157,19 @@ export function Changelog() {
                             onFocus={(event) => { if (event.target.matches(":focus-visible")) setPreview(i); }}
                             onBlur={() => setPreview(null)}
                         >
-                            <span className="release-target" id={releaseId(i)} aria-hidden="true" />
+                            <span className="release-target" id={release.id} aria-hidden="true" />
                             <Reveal className="entry">
                                 <div className="entry-date">
                                     <p className="date">{i < currentReleases.length ? "Now" : release.period}</p>
+                                    {release.project && (
+                                        <a
+                                            className="work-flag label"
+                                            href={`#project-${release.project}`}
+                                            aria-label={`View work from ${release.org}`}
+                                        >
+                                            <ArrowUp aria-hidden="true" /> Work
+                                        </a>
+                                    )}
                                     {release.featuredFor && (
                                         <a
                                             className="focus-flag label"

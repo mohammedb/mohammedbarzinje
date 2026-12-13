@@ -1,0 +1,22 @@
+import type { CSSProperties } from "react";
+import { matchRecord, riddleRecord } from "@/lib/profile";
+
+// Lock the numeral to the length of the tally at both print sizes.
+// Each tick is one match. The two colors show totals, independent of play order.
+export function RecordFigures() {
+    const { wins, losses } = riddleRecord;
+    const matches = wins + losses;
+    return (
+        <span className="record-figures" style={{ "--matches": matches } as CSSProperties}>
+            <svg className="record-type" viewBox="0 0 280 122" role="img" aria-label={`${wins} wins, ${losses} loss`}>
+                <text x="-7" y="120" textLength="290" lengthAdjust="spacingAndGlyphs" fill="currentColor">
+                    {matchRecord}
+                </text>
+            </svg>
+            <svg className="match-tally" viewBox={`0 0 ${matches * 10} 18`} aria-hidden="true" strokeWidth="18" strokeDasharray="6 4">
+                <path d={`M0 9h${wins * 10}`} stroke="var(--accent)" />
+                <path d={`M${wins * 10} 9h${losses * 10}`} stroke="currentColor" />
+            </svg>
+        </span>
+    );
+}

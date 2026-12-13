@@ -146,10 +146,10 @@
 .embossed img { object-position: center var(--crop, 50%); }
 /* Leave the lower fold for the three results in the Product Lead spread. */
 .art-riddle:has(+ .scoreboard) .embossed {
-  --detail: scale(1.048) rotate(1.1deg);
-  --crop: max(-28cqw, 100%);
+  --detail: scale(1.04) rotate(1deg);
+  --crop: 84%;
   transform-origin: 50% 68%;
-  inset: 0 clamp(-5cqw, 50cqw - 75cqh, 0px);
+  inset: 0 clamp(-5cqw, 50cqw - 69cqh, 0px);
 }
 .art-world-cup .embossed {
   --detail: scale(1.09) rotate(-2.7deg);

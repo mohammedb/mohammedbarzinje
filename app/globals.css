@@ -33,7 +33,7 @@
 }
 
 :root {
-  --header: 4rem;
+  --header: min(4rem, 88px);
   --edge: clamp(18px, 4.65vw, 5.5rem);
   --measure: 88rem;
   --gutter: clamp(1rem, 1.7vw, 1.875rem);
@@ -84,7 +84,8 @@
   .columns {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--gutter);
+    /* Keep all twelve tracks inside the page as the reader enlarges text. */
+    column-gap: min(var(--gutter), 5vw);
   }
 
   /* All configurations take part in sizing. Only the selected one can receive focus. */

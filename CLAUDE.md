@@ -35,7 +35,7 @@ Mohammed Barzinje's portfolio and recruiter landing page uses Next.js 16 (App Ro
 - Render all variants as `.variant[data-variant~=id]` siblings in a `.stack` grid. CSS reserves space for the longest one and makes only the active variant visible. This keeps first paint independent of hydration.
 - `lib/hooks/use-config.ts` reads the attribute with `useSyncExternalStore`. `setConfig()` updates the attribute and the URL via `history.replaceState`, then dispatches `configchange`. Back and forward restore the role from the URL. The root layout persists across case-study navigation.
 - `configurations` and `highlights` supply tailored copy. Match a product and its release to each role with `featuredFor`. The selected product gets the spread and its gallery item is hidden. Keep gallery DOM order aligned with visual order in all three roles.
-- The role controls above highlights, in the menu and in contact share a radio-group implementation. Arrow keys, Home and End change selection. `hiringSummary()` includes the contact details and the matching canonical profile link.
+- The role controls above highlights and in the menu share a radio-group implementation. Arrow keys, Home and End change selection. The hiring summary follows the featured work. `hiringSummary()` includes the contact details and the matching canonical profile link.
 
 ### Motion and navigation
 

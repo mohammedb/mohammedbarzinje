@@ -32,7 +32,7 @@ export interface Configuration {
     lookingFor: string;
     /** The expertise this configuration puts first */
     highlightsIntro: string;
-    /** The introduction appears on the page and leads the copied hiring brief. */
+    /** The introduction leads the hiring preview and the copied brief. */
     summary: string;
     /** Supporting experience included with the introduction in the full brief. */
     background: string;
@@ -125,6 +125,9 @@ export interface Highlight {
     lineup: string;
 }
 
+export const riddleRecord = { wins: 27, losses: 1, span: "Three seasons" } as const;
+export const matchRecord = `${riddleRecord.wins}-${riddleRecord.losses}`;
+
 export const highlights: Record<ConfigId, Highlight> = {
     pm: {
         org: "ESL FACEIT Group",
@@ -142,7 +145,7 @@ export const highlights: Record<ConfigId, Highlight> = {
         body: "Ten years of scouting, sponsorships and operations, from a grassroots team to EU Masters qualification.",
         stats: [
             { value: "5", label: "national titles" },
-            { value: "27-1", label: "match record" },
+            { value: matchRecord, label: "match record" },
             { value: "$48,904", label: "prize money" },
         ],
         lineup: "Since 2015, I’ve founded or co-founded Riddle Esports, ReddMaten, Enkelt.ai and Ditt Eventyr.",
@@ -204,16 +207,6 @@ export const products: Product[] = [
         detail: "A Discord bot and AI chat handle the admin. Live since June 2026.",
     },
     {
-        name: "ReddMaten",
-        art: "produce",
-        role: "Founder",
-        period: "2025-26",
-        status: { label: "Concept" },
-        description: "A marketplace concept where farmers sell surplus and imperfect produce straight to consumers.",
-        href: "https://reddmaten.no",
-        caseStudy: "/case-studies/reddmaten",
-    },
-    {
         name: "Riddle Esports",
         art: "riddle",
         featuredFor: "lead",
@@ -222,6 +215,16 @@ export const products: Product[] = [
         description: "Five national titles, a 27-1 run and EU Masters qualification in ten years.",
         href: "https://riddle.no",
         caseStudy: "/case-studies/riddle-esports",
+    },
+    {
+        name: "ReddMaten",
+        art: "produce",
+        role: "Founder",
+        period: "2025-26",
+        status: { label: "Concept" },
+        description: "A marketplace concept where farmers sell surplus and imperfect produce straight to consumers.",
+        href: "https://reddmaten.no",
+        caseStudy: "/case-studies/reddmaten",
     },
     {
         name: "GGWP Studio",
@@ -317,6 +320,16 @@ export const pastReleases: Release[] = [
         href: "/case-studies/riddle-esports",
     },
 ];
+
+// Share the existing deep links between the lineup and the reading dial.
+// The employer's name can differ from the event it produced.
+export const releases = [...currentReleases, ...pastReleases].map((entry, index) => ({
+    ...entry,
+    id: `release-${entry.featuredFor ?? index + 1}`,
+    project: entry.featuredFor
+        ? featuredProduct(entry.featuredFor).art
+        : products.find(({ name }) => name === entry.org)?.art,
+}));
 
 export const specGroups: { key?: "product" | "growth" | "leadership"; label: string; items: string[] }[] = [
     { label: "Open to", items: ["Senior Product Manager", "Product Lead / Head of Product", "AI product & automation"] },

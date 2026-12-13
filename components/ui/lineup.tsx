@@ -2,8 +2,10 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ProjectArt } from "@/components/ui/art/project-art";
 import { Reveal } from "@/components/ui/reveal";
+import { ReleaseMark } from "@/components/ui/sections/career-dial";
+import { RecordFigures } from "@/components/ui/sections/record-figures";
 import { CONFIGS } from "@/lib/config";
-import { alsoBuilt, highlights, products, type Product } from "@/lib/profile";
+import { alsoBuilt, highlights, products, releases, riddleRecord, type Product } from "@/lib/profile";
 
 export function Lineup() {
     return (
@@ -21,7 +23,7 @@ export function Lineup() {
             </Reveal>
             <ul className="columns gallery">
                 {products.map((product) => (
-                    <li key={product.name} className={`gallery-item project-${product.art}`}>
+                    <li key={product.name} id={`project-${product.art}`} className={`gallery-item project-${product.art}`}>
                         <ProductCard product={product} />
                     </li>
                 ))}
@@ -42,11 +44,25 @@ export function Lineup() {
     );
 }
 
+function RecordPrint() {
+    return (
+        <figure className="record-print">
+            <ProjectArt art="riddle" />
+            <figcaption className="match-record">
+                <span className="label">Match record</span>
+                <RecordFigures />
+                <span className="label">{riddleRecord.span}</span>
+            </figcaption>
+        </figure>
+    );
+}
+
 function ProductCard({ product }: { product: Product }) {
+    const release = releases.find((item) => item.project === product.art);
     return (
         <Reveal>
             <article className="art-target product">
-                <ProjectArt art={product.art} />
+                {product.art === "riddle" ? <RecordPrint /> : <ProjectArt art={product.art} />}
                 <div className="product-caption">
                     <div className="product-heading">
                         <h3 className="subhead">
@@ -58,10 +74,19 @@ function ProductCard({ product }: { product: Product }) {
                             <span className="label" data-live={product.status.live}>{product.status.label}</span>
                         )}
                     </div>
-                    <p className="note product-role">
-                        {product.role}
-                        {product.period && <span>{product.period}</span>}
-                    </p>
+                    <div className="product-meta">
+                        <p className="note product-role">{product.role}</p>
+                        {release && (
+                            <a
+                                href={`#${release.id}`}
+                                className="project-date secondary-link date"
+                                aria-label={`${product.period ?? "Now"}, ${release.org} in the changelog`}
+                            >
+                                {product.period ?? "Now"}
+                                <ReleaseMark entry={release} />
+                            </a>
+                        )}
+                    </div>
                     <p className="product-description">
                         {product.description}
                         {product.detail && <span> {product.detail}</span>}

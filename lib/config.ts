@@ -1,4 +1,4 @@
-// A visitor can select a role above the featured work or in the hiring summary.
+// A visitor can select a role above the featured work or in the menu.
 // The active id lives on <html data-config>, so CSS can switch variants before React hydrates.
 
 export const CONFIGS = ["pm", "lead", "ai"] as const;

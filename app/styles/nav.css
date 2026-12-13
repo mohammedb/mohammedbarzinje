@@ -521,10 +521,11 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
   left: 0;
   width: calc(100% / 3);
   height: 2px;
-  color: var(--config-active, var(--accent));
+  color: var(--accent);
   background: currentColor;
   pointer-events: none;
-  transform: translateX(calc(100% * var(--role-index)));
+  /* Use the whole track so WebKit rounds once at fractional tab widths. */
+  transform: translateX(calc(100cqw * var(--role-index) / 3));
   transition: transform var(--role-motion);
 }
 .config-index::before {
@@ -555,15 +556,11 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
 :root:not([data-config]) .cfg-seg[data-seg="pm"],
 :root[data-config="pm"] .cfg-seg[data-seg="pm"],
 :root[data-config="lead"] .cfg-seg[data-seg="lead"],
-:root[data-config="ai"] .cfg-seg[data-seg="ai"] { color: var(--config-active, var(--accent)); }
+:root[data-config="ai"] .cfg-seg[data-seg="ai"] { color: var(--accent); }
 @media (max-width: 55.99rem) {
   .cfg-seg { font-size: clamp(.83rem, 2vw, 1.1rem); }
 }
 .config-small .cfg-seg { min-height: 3rem; font-size: clamp(.84375rem, 1.15vw, 1rem); }
-.highlighter .config { --config-active: var(--carbon); }
-@container (width < 11rem) {
-  .config .cfg-seg, .menu-role .config-small .cfg-seg { font-size: 7.5cqw; padding-inline: 0; }
-}
 @media (forced-colors: active) {
   .menu-wheel { display: none; }
   .cfg-seg[aria-checked="true"], .menu-index [aria-current], .main-nav [aria-current] {

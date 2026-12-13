@@ -65,7 +65,7 @@ export function Navbar() {
         const menu = dialog.current;
         const header = menu?.closest("header");
         const trigger = header?.querySelector<HTMLButtonElement>(".main-nav .menu-trigger");
-        const downloads = Array.from(document.querySelectorAll("main a[download]"));
+        const downloads = Array.from(document.querySelectorAll("main a[download], footer a[download]"));
         const sections = links.map(({ id }) => document.getElementById(id)).filter((s) => s !== null);
         let frame = 0;
         const read = () => {

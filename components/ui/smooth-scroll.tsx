@@ -23,8 +23,12 @@ export function SmoothScroll() {
             const target = document.getElementById(link.hash.slice(1));
             if (!target) return;
             const header = document.querySelector<HTMLElement>(".site-header");
+            // A native jump can precede its scroll event. Start at the real
+            // position and honor the same section margins as native anchors.
+            if (Math.abs(lenis.animatedScroll - lenis.actualScroll) > 1) lenis.resize();
+            const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
             lenis.scrollTo(target, {
-                offset: -(header?.offsetHeight ?? 0),
+                offset: -(header?.offsetHeight ?? 0) - margin,
                 duration: 0.8,
                 easing: (t) => t * t * (3 - 2 * t),
                 onStart: wake,
