@@ -1,39 +1,97 @@
 :root {
   color-scheme: dark;
-  --canvas: #101110;
-  --raised: #161715;
-  --surface: #1d1e1c;
-  --surface-hi: #272925;
-  --ink: #f6f6ef;
-  --ink-soft: #d4d5ce;
-  --muted: #a7aaa0;
-  --faint: #62645e;
-  --line: rgb(234 235 223 / 17%);
-  --line-strong: rgb(234 235 223 / 36%);
-  --accent: #ccfa50;
-  --accent-ink: #101209;
-  --paper: #eeeee7;
+  /* Carbon also sets the viewport, app manifest and portrait fade. */
   --carbon: #101110;
+  --paper: #eeeee7;
+  --lime: #ccfa50;
+  --canvas: var(--carbon);
+  --canvas-deep: #090a09;
+  --raised: #181a18;
+  --surface: #20221f;
+  --surface-hi: #2c2e2a;
+  --ink: #f6f6ef;
+  --ink-soft: #c3c5bf;
+  --muted: #a0a49a;
+  --faint: #6d7068;
+  --line: rgb(246 246 239 / 18%);
+  --line-strong: rgb(246 246 239 / 40%);
+  --accent: var(--lime);
+  --accent-ink: var(--carbon);
+  --selection: var(--lime);
+  --selection-ink: var(--carbon);
+}
+
+/* Deeper blacks behind the work. Keep the cover continuous with the header. */
+main:has(> .cover) {
+  --canvas: var(--canvas-deep);
+  background-color: var(--canvas);
+}
+
+.cover {
+  --canvas: var(--carbon);
+  background-color: var(--canvas);
+}
+
+.nav-sheet { --canvas: var(--raised); }
+
+/* Keep the fluorescent indexes distinct from the fine metal divisions. */
+.portrait-dial .dial-rim { color: var(--muted); }
+
+/* Keep the case study prominent beside an external product link. */
+.feature-links .secondary-link:not(:hover, :focus-visible) { --accent: var(--ink-soft); }
+
+/* Fade the rear rings into graphite. Older engines inherit the solid stroke. */
+.capability-drawing ellipse {
+  color: color-mix(in srgb, var(--faint), var(--accent) calc(100% * sibling-index() / sibling-count()));
 }
 
 .paper, .highlighter {
   color-scheme: light;
+  --canvas: var(--paper);
   --ink: var(--carbon);
-  --ink-soft: #373932;
-  --muted: #595b53;
-  --faint: #85877b;
-  --line: rgb(16 17 16 / 20%);
-  --line-strong: rgb(16 17 16 / 42%);
+  --ink-soft: #41443e;
+  --muted: #595c55;
+  --faint: #82847b;
+  --line: rgb(16 17 16 / 23%);
+  --line-strong: rgb(16 17 16 / 50%);
   --selection: var(--carbon);
-  --selection-ink: var(--accent);
+  --selection-ink: var(--paper);
   color: var(--ink);
-  background-color: var(--paper);
+  background-color: var(--canvas);
+}
+
+.paper {
+  --accent: var(--carbon);
+  --accent-ink: var(--paper);
+}
+
+/* Only the active date takes the highlighter. The dial prints in two inks. */
+.paper [data-reading="true"] .date::before { --accent: var(--lime); }
+
+@media screen and (forced-colors: none) {
+  /* The dial is isolated. Reverse the ticks where the carbon arc passes under them. */
+  .career-dial { background-color: var(--paper); }
+  .years-track { color: var(--paper); mix-blend-mode: difference; }
+  .years-fine { stroke-opacity: .64; }
 }
 
 .highlighter {
-  --muted: #404823;
-  --ink-soft: #2b3316;
-  background-color: var(--accent);
+  --canvas: var(--lime);
+  --accent: var(--lime);
+  --accent-ink: var(--carbon);
+  --muted: #49502e;
+  --ink-soft: #30371e;
+  --line: rgb(16 17 16 / 28%);
+  --selection-ink: var(--lime);
+}
+
+@media (prefers-contrast: more) {
+  :root, .paper, .highlighter {
+    --ink-soft: var(--ink);
+    --muted: color-mix(in srgb, var(--ink) 85%, var(--canvas));
+    --line: var(--faint);
+    --line-strong: var(--ink);
+  }
 }
 
 /* The independent Norwegian service page uses light surfaces. */
