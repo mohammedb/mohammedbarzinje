@@ -8,7 +8,7 @@ import { DEFAULT_CONFIG, type ConfigId } from "@/lib/config";
 export const SITE_URL = "https://www.mohammedbarzinje.com";
 
 // Last real change to the landing-page copy. The sitemap's lastmod for the homepage reads it, so bump it with the copy.
-export const PROFILE_UPDATED = "2026-10-29";
+export const PROFILE_UPDATED = "2026-12-14";
 
 export const profile = {
     name: "Mohammed Barzinje",
@@ -30,7 +30,7 @@ export interface Configuration {
     /** Hero subline, 20 words max */
     pitch: string;
     lookingFor: string;
-    /** One line above the highlights grid */
+    /** The expertise this configuration puts first */
     highlightsIntro: string;
     /** Paragraph used in the copy-ready summary for hiring managers */
     summary: string;
@@ -42,7 +42,7 @@ export const configurations: Record<ConfigId, Configuration> = {
         role: "Senior Product Manager",
         pitch: "Senior Product Manager and founder with ten years of launches, from the Esports World Cup to AI-personalized children's books.",
         lookingFor: "Senior Product Manager roles",
-        highlightsIntro: "Senior PM configuration: roadmaps, requirements and delivery at festival scale.",
+        highlightsIntro: "Roadmaps, requirements and delivery at festival scale.",
         summary:
             "10+ years building products, teams and brands. Senior Product Manager at ESL FACEIT Group on the Gamers8 ecosystem that became the Esports World Cup: product requirements, workflows and roadmap, on site in Riyadh. Founder of Enkelt.ai, a live B2B SaaS built end to end with Claude Code, and technical co-founder of Ditt Eventyr (AI-personalized children's books).",
     },
@@ -51,7 +51,7 @@ export const configurations: Record<ConfigId, Configuration> = {
         role: "Product Lead",
         pitch: "Product leader who builds from zero: ten years running Riddle Esports, now founder of Enkelt.ai and co-founder of Ditt Eventyr.",
         lookingFor: "Product Lead and Head of Product roles",
-        highlightsIntro: "Product Lead configuration: organizations and products built from zero.",
+        highlightsIntro: "Organizations and products built from zero.",
         summary:
             "Founder and operator. Built Riddle Esports from zero and ran it for ten years, leading up to 30 players and staff: five national titles, a 27-1 run and EU Masters qualification. Founder and Product Manager of Enkelt.ai, a live B2B SaaS, technical co-founder of Ditt Eventyr and founder of ReddMaten, a marketplace concept. Previously Senior Product Manager at ESL FACEIT Group on Gamers8 and the Esports World Cup.",
     },
@@ -60,7 +60,7 @@ export const configurations: Record<ConfigId, Configuration> = {
         role: "AI Product & Automation",
         pitch: "AI product builder: AI-personalized books at Ditt Eventyr, AI agents at ThePitch, and products shipped with Claude Code.",
         lookingFor: "AI product and automation roles",
-        highlightsIntro: "AI product configuration: AI pipelines and automation running in production.",
+        highlightsIntro: "AI pipelines and automation running in production.",
         summary:
             "Builds AI products end to end. Technical co-founder of Ditt Eventyr, where an AI illustration pipeline puts a child's face into a hardcover book printed in Norway. Built Enkelt.ai, a live B2B SaaS for esports teams, and GGWP Studio with Claude Code. At ThePitch AS, put AI agents into daily operations and built internal tools such as a contract builder. Previously Senior Product Manager at ESL FACEIT Group.",
     },
@@ -69,7 +69,7 @@ export const configurations: Record<ConfigId, Configuration> = {
 /** Plain-text summary a recruiter can paste straight into an email or ATS note. */
 export function hiringSummary(id: ConfigId): string {
     const config = configurations[id];
-    const portfolio = id === DEFAULT_CONFIG ? "mohammedbarzinje.com" : `mohammedbarzinje.com/?for=${id}`;
+    const portfolio = id === DEFAULT_CONFIG ? SITE_URL : `${SITE_URL}/?for=${id}`;
 
     return [
         `${profile.name}: ${config.role}, ${profile.location}`,
@@ -97,22 +97,10 @@ export interface Logo extends Img {
 
 const ewcLogo: Logo = { src: "/logos/ewc.png", alt: "Esports World Cup", width: 1024, height: 300 };
 
-const shots = {
-    ditteventyr: {
-        src: "/projects/ditteventyr.jpg",
-        alt: "Ditt Eventyr homepage: a personalized children's book where the child becomes the hero",
-    },
-    enkelt: { src: "/projects/enkelt.jpg", alt: "Enkelt.ai homepage: esports management, made simple" },
-    reddmaten: { src: "/projects/reddmaten.jpg", alt: "ReddMaten homepage: save food and support local farmers" },
-    riddle: { src: "/projects/riddle.jpg", alt: "Riddle Esports: the official history of the organization" },
-    ggwp: { src: "/projects/ggwp.jpg", alt: "GGWP Studio homepage: broadcast software for esports leagues" },
-} satisfies Record<string, Img>;
-
 export const heroCallouts = [
-    { value: "10+ years", label: "building since 2015" },
-    { value: "5 languages", label: "NO, KU, EN, DE, AR" },
-    { value: "ESL FACEIT", label: "Gamers8 and Esports World Cup" },
+    { value: "10+ years", label: "since 2015" },
     { value: "4 ventures", label: "founded or co-founded" },
+    { value: "5 languages", label: "NO, KU, EN, DE, AR" },
 ] as const;
 
 export interface Highlight {
@@ -120,175 +108,131 @@ export interface Highlight {
     meta: string;
     title: string;
     body: string;
-    /** Big number for stat tiles */
-    value?: string;
-    image?: Img;
-    logo?: Logo;
+    outcome: string;
     stats?: { value: string; label: string }[];
-    href?: string;
+    lineup: string;
 }
 
-export const highlights: Record<ConfigId, { feature: Highlight; side: [Highlight, Highlight] }> = {
+export const highlights: Record<ConfigId, Highlight> = {
     pm: {
-        feature: {
-            org: "ESL FACEIT Group",
-            meta: "Senior Product Manager, 2023-24",
-            title: "Product for the world's largest esports festivals.",
-            body: "Product requirements, workflows and roadmap for the Gamers8 ecosystem that became the Esports World Cup. On site in Riyadh within four weeks of joining.",
-            logo: ewcLogo,
-            href: "https://esportsworldcup.com/en",
-        },
-        side: [
-            {
-                org: "Track record",
-                meta: "Since 2015",
-                value: "10+",
-                title: "years building products and teams",
-                body: "From founding Riddle Esports to AI products in production today.",
-            },
-            {
-                org: "Ditt Eventyr",
-                meta: "Technical co-founder",
-                title: "AI-personalized children's books, live in Norway.",
-                body: "One uploaded photo becomes a hardcover book. Built and runs the store, the AI pipeline and privacy.",
-                image: shots.ditteventyr,
-                href: "https://www.ditteventyr.no",
-            },
-        ],
+        org: "ESL FACEIT Group",
+        meta: "Senior Product Manager, 2023-24",
+        outcome: "On site in Riyadh within four weeks.",
+        title: "Product for the world's largest esports festivals.",
+        body: "Product requirements, workflows and roadmap for the Gamers8 ecosystem that became the Esports World Cup. On site in Riyadh within four weeks of joining.",
+        lineup: "From founding Riddle Esports to building AI products, here’s what I’ve shipped and what’s in development.",
     },
     lead: {
-        feature: {
-            org: "Riddle Esports",
-            meta: "Founder & General Manager, 2015-25",
-            title: "Built a championship organization from zero.",
-            body: "Ten years of scouting, sponsorships and operations, from a grassroots team to EU Masters qualification.",
-            image: shots.riddle,
-            stats: [
-                { value: "5", label: "national titles" },
-                { value: "27-1", label: "match record" },
-                { value: "$48,904", label: "prize money" },
-            ],
-            href: "/case-studies/riddle-esports",
-        },
-        side: [
-            {
-                org: "Ventures",
-                meta: "2015 to now",
-                value: "4",
-                title: "ventures founded or co-founded",
-                body: "Riddle Esports, ReddMaten, Enkelt.ai and Ditt Eventyr.",
-            },
-            {
-                org: "Enkelt.ai",
-                meta: "Founder & Product Manager",
-                title: "One platform instead of ten scattered tools.",
-                body: "Rosters, scrims, finances, scouting, contracts and scheduling for esports teams, with a Discord bot and an AI chat that do the admin. Live since June 2026.",
-                image: shots.enkelt,
-                href: "https://enkelt.ai",
-            },
+        org: "Riddle Esports",
+        meta: "Founder & General Manager, 2015-25",
+        outcome: "Five national titles and a 27-1 run.",
+        title: "Built a championship organization from zero.",
+        body: "Ten years of scouting, sponsorships and operations, from a grassroots team to EU Masters qualification.",
+        stats: [
+            { value: "5", label: "national titles" },
+            { value: "27-1", label: "match record" },
+            { value: "$48,904", label: "prize money" },
         ],
+        lineup: "Since 2015, I’ve founded or co-founded Riddle Esports, ReddMaten, Enkelt.ai and Ditt Eventyr.",
     },
     ai: {
-        feature: {
-            org: "Ditt Eventyr",
-            meta: "Technical co-founder",
-            title: "An AI pipeline that makes a child the hero of the book.",
-            body: "Upload one photo and the AI illustrations carry the child's face through a hardcover book printed in Norway. Names are encrypted and photos stored privately.",
-            image: shots.ditteventyr,
-            href: "https://www.ditteventyr.no",
-        },
-        side: [
-            {
-                org: "ThePitch AS",
-                meta: "Marketing & AI Specialist, 2026",
-                title: "AI agents and internal tools, built with Claude Code.",
-                body: "Put AI agents into daily operations and built a contract builder with ready-made clauses and signing in one system.",
-            },
-            {
-                org: "GGWP Studio",
-                meta: "Full-stack, AI-assisted",
-                title: "Ships production software with Claude Code.",
-                body: "Broadcast graphics for esports leagues, built with Next.js and Supabase.",
-                image: shots.ggwp,
-                href: "https://ggwp.no",
-            },
-        ],
+        org: "Ditt Eventyr",
+        meta: "Technical co-founder",
+        outcome: "One photo becomes a hardcover book.",
+        title: "An AI pipeline that makes a child the hero of the book.",
+        body: "Upload one photo and the AI illustrations carry the child's face through a hardcover book printed in Norway. Names are encrypted and photos stored privately.",
+        lineup: "As Marketing & AI Specialist at ThePitch AS in 2026, I put AI agents to work and built internal tools with Claude Code.",
     },
 };
 
+export type ProductArt = "world-cup" | "riddle" | "books" | "dashboard" | "produce" | "broadcast";
+
 export interface Product {
+    art: ProductArt;
+    featuredFor?: ConfigId;
     name: string;
     role: string;
     period?: string;
     status?: { label: string; live?: boolean };
     description: string;
     href: string;
-    image?: Img;
-    logo?: Logo;
+    detail?: string;
     caseStudy?: string;
 }
 
 export const products: Product[] = [
     {
         name: "Ditt Eventyr",
+        art: "books",
+        featuredFor: "ai",
         role: "Technical co-founder",
         status: { label: "Live", live: true },
         description:
-            "Personalized children's books: the child's name in the story and their face in AI illustrations, printed in Norway.",
+            "One photo becomes a hardcover with the child's name in the story and their face in the AI illustrations. Printed in Norway.",
         href: "https://www.ditteventyr.no",
-        image: shots.ditteventyr,
+        detail: "Built and runs the store, the AI pipeline and privacy.",
+    },
+    {
+        name: "Esports World Cup",
+        art: "world-cup",
+        featuredFor: "pm",
+        role: "Senior PM, ESL FACEIT Group",
+        period: "2023-24",
+        description: "Product requirements, workflows and roadmap for the Gamers8 ecosystem that became the Esports World Cup.",
+        href: "https://esportsworldcup.com/en",
     },
     {
         name: "Enkelt.ai",
+        art: "dashboard",
         role: "Founder & Product Manager",
         period: "2026-now",
         status: { label: "Live", live: true },
-        description: "Esports management in one place: rosters, scrims, finances, scouting, contracts and scheduling.",
+        description: "One platform replaces ten tools for esports teams, from rosters and scrims to finances, scouting, contracts and scheduling.",
         href: "https://enkelt.ai",
-        image: shots.enkelt,
+        detail: "A Discord bot and AI chat handle the admin. Live since June 2026.",
     },
     {
         name: "ReddMaten",
+        art: "produce",
         role: "Founder",
         period: "2025-26",
         status: { label: "Concept" },
         description: "A marketplace concept where farmers sell surplus and imperfect produce straight to consumers.",
         href: "https://reddmaten.no",
-        image: shots.reddmaten,
         caseStudy: "/case-studies/reddmaten",
     },
     {
         name: "Riddle Esports",
+        art: "riddle",
+        featuredFor: "lead",
         role: "Founder & GM",
         period: "2015-25",
         description: "Five national titles, a 27-1 run and EU Masters qualification in ten years.",
         href: "https://riddle.no",
-        image: shots.riddle,
         caseStudy: "/case-studies/riddle-esports",
     },
     {
-        name: "Esports World Cup",
-        role: "Senior PM, ESL FACEIT Group",
-        period: "2023-24",
-        description: "Product requirements, workflows and roadmap for the Gamers8 ecosystem that became the Esports World Cup.",
-        href: "https://esportsworldcup.com/en",
-        logo: ewcLogo,
-    },
-    {
         name: "GGWP Studio",
+        art: "broadcast",
         role: "Designed & built",
         status: { label: "Early access" },
         description: "Broadcast graphics for esports leagues, run from the browser and played out through OBS.",
         href: "https://ggwp.no",
-        image: shots.ggwp,
+        detail: "Built with Next.js and Supabase using Claude Code.",
     },
 ];
+
+// The selected product occupies the feature spread. Its slot in the gallery folds away.
+export function featuredProduct(id: ConfigId) {
+    return products.find((product) => product.featuredFor === id)!;
+}
 
 export const alsoBuilt = { name: "Samtak", href: "https://samtakhelse.no", note: "client website and IT support" };
 
 export interface Release {
     org: string;
     role: string;
+    featuredFor?: ConfigId;
     /** Start year for current roles, full span for past ones */
     period?: string;
     summary: string;
@@ -306,6 +250,7 @@ export const currentReleases: Release[] = [
     },
     {
         org: "Ditt Eventyr",
+        featuredFor: "ai",
         role: "Technical co-founder",
         summary: "AI-personalized children's books, printed in Norway. Owns the store, the AI pipeline and privacy.",
         href: "https://www.ditteventyr.no",
@@ -318,7 +263,7 @@ export const pastReleases: Release[] = [
         role: "Marketing & AI Specialist",
         period: "2026",
         summary:
-            "Fixed-term cover. Put AI agents into daily operations, built internal tools with Claude Code (including a contract builder) and ran paid search for client accounts.",
+            "Fixed-term cover. Put AI agents into daily operations, built internal tools with Claude Code (including a contract builder with ready-made clauses and signing) and ran paid search for client accounts.",
         href: "https://thepitch.no",
     },
     {
@@ -331,6 +276,7 @@ export const pastReleases: Release[] = [
     },
     {
         org: "ESL FACEIT Group",
+        featuredFor: "pm",
         role: "Senior Product Manager",
         period: "2023-24",
         summary:
@@ -352,6 +298,7 @@ export const pastReleases: Release[] = [
     },
     {
         org: "Riddle Esports",
+        featuredFor: "lead",
         role: "Founder & General Manager",
         period: "2015-25",
         summary: "Five national titles, a 27-1 run and EU Masters qualification.",
@@ -359,17 +306,11 @@ export const pastReleases: Release[] = [
     },
 ];
 
-export const featuredSpecs = [
-    { value: "10+", label: "Years building", note: "Founder since 2015" },
-    { value: "4", label: "Ventures", note: "Founded or co-founded" },
-    { value: "5", label: "Languages", note: "Norwegian, Kurdish, English, German, Arabic" },
-    { value: "27-1", label: "Match record", note: "Riddle Esports, three seasons" },
-] as const;
-
-export const specGroups: { label: string; items: string[] }[] = [
+export const specGroups: { key?: "product" | "growth" | "leadership"; label: string; items: string[] }[] = [
     { label: "Open to", items: ["Senior Product Manager", "Product Lead / Head of Product", "AI product & automation"] },
     { label: "Based in", items: ["Sarpsborg, Norway", "CET (UTC+1)"] },
     {
+        key: "product",
         label: "Product",
         items: [
             "Product strategy",
@@ -380,8 +321,8 @@ export const specGroups: { label: string; items: string[] }[] = [
             "Data & analytics",
         ],
     },
-    { label: "Growth", items: ["SEM & paid search", "Analytics", "AI automation & agents"] },
-    { label: "Leadership", items: ["Ten years as founder & GM", "Cross-functional delivery", "Esports operations"] },
+    { key: "growth", label: "Growth", items: ["SEM & paid search", "Analytics", "AI automation & agents"] },
+    { key: "leadership", label: "Leadership", items: ["Ten years as founder & GM", "Cross-functional delivery", "Esports operations"] },
     {
         label: "Build stack",
         items: [
@@ -415,6 +356,7 @@ export const specGroups: { label: string; items: string[] }[] = [
         label: "Riddle Esports",
         items: [
             "5 national titles, including Telenorligaen, Telialigaen, GGLigaen and NLC Spring 2023",
+            "27-1 match record across three seasons",
             "EU Masters qualification",
             "Top 4 in NLC, 17th in Europe (May 2023)",
             "$48,904 prize money",

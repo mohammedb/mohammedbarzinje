@@ -1,0 +1,84 @@
+:root {
+  --sans: var(--font-geist-sans), "Helvetica Neue", Arial, sans-serif;
+  --serif: var(--font-instrument-serif), Georgia, serif;
+  --mono: var(--font-geist-mono), "SFMono-Regular", Consolas, monospace;
+  --display-size: clamp(4.75rem, 12.1vw, 11.75rem);
+  --chapter-size: clamp(3.1rem, 6.15vw, 6.2rem);
+  --feature-size: clamp(2.45rem, 3.84vw, 4rem);
+  --title-size: clamp(1.65rem, 2.35vw, 2.5rem);
+  --intro-size: clamp(1.125rem, 1.61vw, 1.6rem);
+  --body-size: clamp(1rem, 1.16vw, 1.125rem);
+  --note-size: clamp(.875rem, 1vw, .969rem);
+  --label-size: clamp(.6875rem, .81vw, .8125rem);
+  --display-track: -.069em;
+  --chapter-track: -.059em;
+  --title-track: -.042em;
+}
+
+@layer base {
+  body {
+    font: 430 var(--body-size)/1.54 var(--sans);
+    letter-spacing: -.014em;
+    font-kerning: normal;
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  h1 em, h2 em {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-style: italic;
+    font-synthesis: none;
+    letter-spacing: -.043em;
+  }
+}
+
+@layer components {
+  .chapter-title {
+    font-size: var(--chapter-size);
+    font-weight: 550;
+    letter-spacing: var(--chapter-track);
+    line-height: .99;
+    margin-left: -.047em;
+  }
+
+  .subhead {
+    font-size: var(--title-size);
+    font-weight: 560;
+    letter-spacing: var(--title-track);
+    line-height: 1.08;
+  }
+
+  .label, .folio, .date {
+    font: 500 var(--label-size)/1.38 var(--mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .074em;
+    text-transform: uppercase;
+  }
+
+  .date { font-size: .8125rem; letter-spacing: .015em; }
+  .folio {
+    display: inline-flex;
+    gap: .7rem;
+    align-items: center;
+    color: var(--ink-soft);
+  }
+  .folio span {
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .folio span::after {
+    content: "";
+    display: inline-block;
+    width: 2.15rem;
+    border-top: 1px solid;
+    margin: 0 0 .32em .7rem;
+  }
+  :is(.paper, .highlighter) .folio span { color: var(--ink); }
+  .intro { font-size: var(--intro-size); line-height: 1.32; letter-spacing: -.029em; }
+  .note { font-size: var(--note-size); line-height: 1.5; }
+}
+
+.service-page :is(.h-display-lg, .h-display) { line-height: 1.03; letter-spacing: -.055em; }

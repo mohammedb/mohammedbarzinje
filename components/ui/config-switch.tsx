@@ -12,14 +12,13 @@ interface ConfigSwitchProps {
     className?: string;
 }
 
-// Segmented radio group. Pill position and label colors come from CSS (see .cfg-pill in
-// globals.css) so a tailored /?for= link renders correctly before hydration.
+// CSS sets the selector's position from data-config before hydration.
 export function ConfigSwitch({ labelledBy, size = "md", className }: ConfigSwitchProps) {
     const active = useConfig();
     const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
     const select = (id: ConfigId, focus = false) => {
-        setConfig(id);
+        if (id !== active) setConfig(id);
         if (focus) buttons.current[CONFIGS.indexOf(id)]?.focus();
     };
 
@@ -40,42 +39,24 @@ export function ConfigSwitch({ labelledBy, size = "md", className }: ConfigSwitc
     };
 
     return (
-        <div
-            role="radiogroup"
-            aria-labelledby={labelledBy}
-            className={cn(
-                "relative grid grid-cols-3 rounded-full border border-line bg-white/[0.05] p-1",
-                className
-            )}
-        >
-            <span
-                aria-hidden="true"
-                className="cfg-pill pointer-events-none absolute inset-y-1 left-1 w-[calc((100%_-_0.5rem)/3)] rounded-full bg-ink shadow-[0_6px_20px_-6px_rgb(0_0_0/0.6)]"
-            />
-            {CONFIGS.map((id, index) => {
-                const checked = id === active;
-                return (
-                    <button
-                        key={id}
-                        ref={(element) => {
-                            buttons.current[index] = element;
-                        }}
-                        type="button"
-                        role="radio"
-                        aria-checked={checked}
-                        tabIndex={checked ? 0 : -1}
-                        data-seg={id}
-                        onClick={() => select(id)}
-                        onKeyDown={(event) => onKeyDown(event, index)}
-                        className={cn(
-                            "cfg-seg relative z-10 whitespace-nowrap rounded-full font-medium tracking-tight",
-                            size === "md" ? "h-10 px-4 text-[14px] sm:px-5" : "h-8 px-3 text-[12.5px]"
-                        )}
-                    >
-                        {configurations[id].label}
-                    </button>
-                );
-            })}
+        <div role="radiogroup" aria-labelledby={labelledBy} className={cn("config", size === "sm" && "config-small", className)}>
+            <span aria-hidden="true" className="config-index" />
+            {CONFIGS.map((id, index) => (
+                <button
+                    key={id}
+                    ref={(element) => { buttons.current[index] = element; }}
+                    type="button"
+                    role="radio"
+                    aria-checked={id === active}
+                    tabIndex={id === active ? 0 : -1}
+                    data-seg={id}
+                    onClick={() => select(id)}
+                    onKeyDown={(event) => onKeyDown(event, index)}
+                    className="cfg-seg"
+                >
+                    {configurations[id].label}
+                </button>
+            ))}
         </div>
     );
 }

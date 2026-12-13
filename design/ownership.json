@@ -1,0 +1,81 @@
+{
+  "hero": [
+    "components/ui/hero.tsx",
+    "components/ui/portrait.tsx",
+    "components/ui/hero/**",
+    "app/styles/hero.css"
+  ],
+  "nav": [
+    "components/ui/navbar.tsx",
+    "components/ui/action-dock.tsx",
+    "components/ui/config-switch.tsx",
+    "components/ui/scroll-progress.tsx",
+    "components/ui/nav/**",
+    "app/styles/nav.css"
+  ],
+  "type": [
+    "app/layout.tsx",
+    "app/fonts/**",
+    "app/styles/type.css"
+  ],
+  "color": [
+    "app/manifest.ts",
+    "app/styles/color.css"
+  ],
+  "buttons": [
+    "components/ui/toast.tsx",
+    "components/ui/cookie-banner.tsx",
+    "components/ui/controls/**",
+    "app/styles/controls.css"
+  ],
+  "cards": [
+    "components/ui/highlights.tsx",
+    "components/ui/lineup.tsx",
+    "components/ui/changelog.tsx",
+    "components/ui/specs.tsx",
+    "components/ui/faq.tsx",
+    "components/ui/case-study-card.tsx",
+    "components/ui/sections/**",
+    "app/case-studies/**",
+    "app/styles/sections.css",
+    "app/styles/cases.css"
+  ],
+  "imagery": [
+    "public/**",
+    "components/ui/brand-mark.tsx",
+    "components/ui/logo-stage.tsx",
+    "components/ui/art/**",
+    "app/icon.tsx",
+    "app/icon1.tsx",
+    "app/apple-icon.tsx",
+    "app/opengraph-image.tsx",
+    "app/styles/imagery.css"
+  ],
+  "motion": [
+    "components/ui/reveal.tsx",
+    "components/ui/smooth-scroll.tsx",
+    "components/ui/motion-provider.tsx",
+    "components/ui/motion/**",
+    "lib/hooks/use-is-mobile.ts",
+    "app/styles/motion.css"
+  ],
+  "footer": [
+    "components/ui/contact.tsx",
+    "components/ui/footer.tsx",
+    "components/ui/footer/**",
+    "app/styles/footer.css"
+  ],
+  "director": [
+    "app/page.tsx",
+    "app/globals.css",
+    "app/nettside/**",
+    "app/robots.ts",
+    "app/sitemap.ts",
+    "app/llms.txt/**",
+    "lib/*.ts",
+    "lib/hooks/use-config.ts",
+    "design/**",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ]
+}

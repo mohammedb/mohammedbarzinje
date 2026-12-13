@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
         lang: "en",
         dir: "ltr",
         // Matches the canvas token and the viewport theme color
-        background_color: "#08080a",
-        theme_color: "#08080a",
+        background_color: "#101110",
+        theme_color: "#101110",
         categories: ["business", "productivity", "portfolio"],
         icons: [
             { src: "/favicon.ico", sizes: "any", type: "image/x-icon" },

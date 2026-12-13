@@ -3,7 +3,7 @@ export interface CaseStudy {
   title: string;
   category: string;
   tagline: string;
-  bg: string;
+  art: "produce" | "riddle";
   logo?: string;
 
   // Search and share copy. The title template adds " | Mohammed Barzinje" (20 characters),
@@ -36,7 +36,7 @@ export const caseStudies: CaseStudy[] = [
     title: "ReddMaten",
     category: "Sustainability",
     tagline: "Saving 'ugly' produce from going to waste",
-    bg: "bg-[#cafb42]",
+    art: "produce",
     logo: "/projects/reddmaten.jpg",
 
     metaTitle: "ReddMaten: Food Waste Marketplace",
@@ -68,7 +68,7 @@ export const caseStudies: CaseStudy[] = [
     title: "Riddle Esports",
     category: "Esports",
     tagline: "Building Northern Europe's premier esports organization",
-    bg: "bg-[#b0aefb]",
+    art: "riddle",
     logo: "/projects/riddle.jpg",
 
     metaTitle: "Riddle Esports: Grassroots to EU Masters",

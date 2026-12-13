@@ -1,0 +1,211 @@
+.leader {
+  display: block;
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), rgb(204 250 80 / 35%));
+  transform-origin: top left;
+}
+.leader::before {
+  content: "";
+  position: absolute;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -42%);
+  box-shadow: 0 0 0 4px rgb(204 250 80 / 18%);
+}
+
+.dial {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--accent);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.dial-rotor, .dial-face, .dial-rim, .dial::after, .dial-face::before {
+  position: absolute;
+  display: block;
+  content: "";
+  border-radius: inherit;
+  inset: 0;
+}
+
+.dial-face {
+  inset: 4.5%;
+  background: conic-gradient(from 125deg,
+    #202319, #59632f 26%, #ddff73 36%, #c7f742 43%, #738b30 50%,
+    #1a1b15 62%, #d8ff68 72%, #e2ff89 76%, #99b334 82%, #3d4a28 91%, #202319
+  );
+  mask: repeating-conic-gradient(#000 0deg 1.35deg, transparent 1.46deg 2deg);
+}
+
+.dial-face::before {
+  background: radial-gradient(circle closest-side, var(--canvas) 32%, rgb(16 17 16 / 41%) 61%, transparent 90%);
+}
+.dial-rim {
+  background: repeating-conic-gradient(currentColor 0 .23deg, transparent .3deg 3deg);
+  mask: radial-gradient(circle closest-side, transparent 98.2%, black 98.3%);
+}
+.dial::after {
+  background: repeating-conic-gradient(currentColor 0 .34deg, transparent .46deg 15deg);
+  mask: radial-gradient(circle closest-side, transparent 95.8%, black 96%);
+}
+
+/* Each subject gets its own plate. The frame belongs to the section that places it. */
+.art {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: var(--raised);
+}
+.art-motion, .embossed, .book-scene, .dashboard-scene, .produce-scene, .broadcast-scene {
+  position: absolute;
+  inset: 0;
+}
+.art img { user-select: none; pointer-events: none; }
+.embossed img, .produce-scene > img { object-fit: cover; }
+.art-world-cup { background: #201711; }
+.art-riddle { background: #151819; }
+.embossed, .produce-scene { transition: transform .95s var(--fluid); }
+.embossed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(110deg, transparent 27%, #fff2 43%, #fff3 47%, transparent 61%);
+  mix-blend-mode: overlay;
+  transition: transform 1s var(--settle);
+}
+.art-books {
+  background:
+    linear-gradient(64deg, #94673a33, transparent 33%),
+    linear-gradient(152deg, #cfaa7f 0%, #e7c7a0 23%, #f7ddbf 60%, #e2b981);
+}
+.book-scene {
+  width: 100%;
+  aspect-ratio: 1.44;
+  margin: auto;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.book-scene::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: linear-gradient(132deg, #5c3a1744, transparent 23% 58%, #fff5da2b 68%, transparent 69%);
+  filter: blur(16px);
+}
+.source-print, .hardback {
+  position: absolute;
+  transition: transform .8s var(--fluid);
+  transform-origin: 50% 70%;
+}
+.source-print {
+  top: 25%;
+  left: 10%;
+  width: 28%;
+  padding: 1.3% 1.3% 3.5%;
+  background: #fffdf3;
+  box-shadow: 0 2px 3px #46260535, 3px 10px 18px #4d291955;
+  transform: rotate(-12deg);
+}
+.hardback {
+  width: 54%;
+  right: 10%;
+  top: 10%;
+  border-radius: 1.4% 2% 2% 1.4%;
+  transform: perspective(1400px) rotateX(10deg) rotateY(-10deg) rotateZ(9deg);
+  transform-style: preserve-3d;
+  background: #9d481d;
+  box-shadow:
+    1px 3px 0 #d4b891, 2px 5px 0 #e3d4b9, 3px 9px 0 #efe6d9, 3px 11px 0 #7b481e,
+    4px 14px 5px #45220860, 9px 25px 25px #65391966, 20px 28px 66px #683e1f47;
+}
+.hardback img { width: 100%; border-radius: inherit; }
+.hardback::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1e0e0299, #fff7 1%, #63300922 2.2%, #7c520633 3.2%, #fff4 4.4%, transparent 5.1%);
+  box-shadow: inset -1px 2px 1px #fff8;
+}
+.art-dashboard {
+  background: linear-gradient(155deg, #98afea, #d2e1ff 72%, #859cda);
+}
+.dashboard-scene { perspective: 1000px; }
+.dashboard-scene img {
+  position: absolute;
+  border-radius: 3% / 6%;
+  box-shadow: 0 4px 1px #7282b2, 0 5px 11px #213d8e55, 0 24px 42px #3555ac42;
+  transition: transform .9s var(--fluid);
+}
+.match-screen {
+  width: 85%;
+  top: 10%;
+  left: 7.5%;
+  transform: rotateX(9deg) rotateY(-10deg) rotateZ(-4deg);
+}
+.team-screen {
+  width: 52%;
+  right: 7.5%;
+  bottom: 8%;
+  transform: translateZ(32px) rotateX(8deg) rotateY(-12deg) rotateZ(-4deg);
+}
+.dashboard-scene .label { position: absolute; left: 5%; bottom: 7%; color: #24325a; font-size: .675rem; }
+.art-produce { background-color: #ef9172; }
+.produce-sticker {
+  position: absolute;
+  width: 32%;
+  overflow: hidden;
+  aspect-ratio: 2.1;
+  top: 40%;
+  left: 22%;
+  border-radius: 50%;
+  background: #f9f7f4;
+  border: 1px solid #e3d6bb;
+  box-shadow: 0 2px 4px #6a220080;
+  transform: rotate(-23deg);
+  display: grid;
+  place-items: center;
+  transition: transform .8s var(--fluid);
+}
+.produce-sticker::before {
+  position: absolute;
+  content: "";
+  border: 1px solid #364539;
+  border-radius: 50%;
+  inset: 4% 2%;
+}
+.produce-sticker img { width: 89%; mix-blend-mode: multiply; }
+.art-broadcast { background: #1c1e23; }
+.broadcast-scene img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .85s var(--fluid), clip-path .85s var(--fluid);
+}
+.broadcast-scene img:first-child { object-position: right top; transform: scale(1.15); }
+.broadcast-scene img:last-child { clip-path: inset(0); object-position: 39% center; }
+
+@media (hover: hover) {
+  .art-target:is(:hover, :has(:focus-visible)) .embossed { transform: scale(1.08) rotate(2deg); }
+  .art-target:is(:hover, :has(:focus-visible)) .art-world-cup .embossed { transform: scale(1.095) rotate(-3deg); }
+  .art-target:is(:hover, :has(:focus-visible)) .embossed::after { transform: translateX(100%); }
+  .art-target:is(:hover, :has(:focus-visible)) .hardback { transform: perspective(1400px) rotateX(0deg) rotateY(-4deg) rotateZ(2deg) translateX(3%); }
+  .art-target:is(:hover, :has(:focus-visible)) .source-print { transform: rotate(-5deg) translate(-5%, -6%); }
+  .art-target:is(:hover, :has(:focus-visible)) .match-screen { transform: translateY(-8%) rotate(0); }
+  .art-target:is(:hover, :has(:focus-visible)) .team-screen { transform: translateY(4%); }
+  .art-target:is(:hover, :has(:focus-visible)) .produce-scene { transform: scale(1.075); }
+  .art-target:is(:hover, :has(:focus-visible)) .produce-sticker { transform: rotate(-13deg) scale(1.13); }
+  .art-target:is(:hover, :has(:focus-visible)) .broadcast-scene img:first-child { transform: none; }
+  .art-target:is(:hover, :has(:focus-visible)) .broadcast-scene img:last-child { clip-path: inset(0 100% 0 0); }
+}

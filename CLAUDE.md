@@ -13,68 +13,59 @@ npm run start    # Start production server
 
 ## Architecture
 
-Portfolio and recruiter landing page for Mohammed Barzinje, built with Next.js 16 (App Router), React 19 and Tailwind CSS 4. The design is a dark "product launch": Mohammed is presented like a product, with configurations, a lineup, a changelog and tech specs.
+Mohammed Barzinje's portfolio and recruiter landing page uses Next.js 16 (App Router), React 19, and Tailwind CSS 4. The product launch starts with his portrait. A dial connects the selected role to a featured project, its date in the changelog and a hiring summary. See `design/DIRECTION.md` for the visual decisions and `design/ownership.json` for exclusive file scopes.
 
-### Project Structure
+### Project structure
 
-- `app/`
-  - `layout.tsx` - Root layout: metadata, fonts (Geist, Geist Mono, and Instrument Serif for the hero's italic "ship." only), the `?for=` boot script, and global UI (`SmoothScroll`, `ScrollProgress`, `CookieBanner`, `Toaster`) inside `MotionProvider`
-  - `page.tsx` - Homepage (server component): one JSON-LD graph (Person, founded Organizations, ProfilePage, WebSite, FAQPage) plus the sections
-  - `opengraph-image.tsx` - 1200x630 share card; fetches Geist from Google Fonts at build time and falls back to the next/og font
-  - `robots.ts`, `sitemap.ts`, `manifest.ts`, `llms.txt/route.ts` - Crawl rules, sitemap, web app manifest and llms.txt, all built from `lib/` data
-  - `case-studies/` - Index and `[slug]` pages, content from `lib/case-studies.ts`
-  - `globals.css` - Tailwind import, design tokens and component classes
-- `components/ui/`
-  - Sections in page order: `hero`, `highlights`, `lineup`, `changelog`, `specs`, `faq`, `contact`
-  - Shared: `navbar`, `footer`, `action-dock` (sticky CV / copy email / LinkedIn bar), `config-switch`, `toast` (`toast()`, `copyText()`), `reveal`, `logo-stage`, `brand-mark`, `case-study-card`, `cookie-banner`, `smooth-scroll`, `scroll-progress`, `motion-provider`
-- `lib/profile.ts` - Single source of truth for landing-page copy and data: profile, configurations, highlights, products, releases, specs, clients and FAQ. The JSON-LD reads from it too. `SITE_URL` (www, because Vercel redirects the bare domain there) is the base for every absolute URL, so never hardcode the domain.
-- `lib/config.ts`, `lib/hooks/use-config.ts` - The configuration system (below)
-- `lib/seo.ts` - Site title and description (`siteConfig`), `sharedOpenGraph` and `shareCard` (see SEO below)
-- `lib/case-studies.ts` - Case-study content, plus `metaTitle`, `metaDescription` and `published`/`updated` dates
-- `lib/utils.ts` - `cn()` helper (clsx + tailwind-merge)
+- `app/layout.tsx` owns metadata, the three fonts, and the pre-paint scripts for role selection and cookie choices. `MotionProvider` contains `SmoothScroll`, `ScrollProgress`, the in-flow `CookieBanner`, the route and `Toaster`.
+- `app/page.tsx` is a server component. Its one JSON-LD graph covers Person, founded Organizations, ProfilePage, WebSite and FAQPage.
+- `app/case-studies/` includes the index and static `[slug]` pages. The separate Norwegian service page under `app/nettside/` keeps its light theme and noindex metadata.
+- `app/opengraph-image.tsx` draws a 1200x630 share card from the real portrait print and build-time font subsets with a next/og fallback. The icon routes reuse `BrandMark` through `IconPlate`.
+- `app/robots.ts`, `app/sitemap.ts`, `app/manifest.ts` and `app/llms.txt/route.ts` read site data from `lib/`.
+- `components/ui/` contains `navbar`, `hero`, `highlights`, `lineup`, `changelog`, `specs`, `faq`, `contact` and `footer` in page order. The portrait and project artwork live in `portrait`, `logo-stage`, `brand-mark` and `art/`. The organization dates drive `sections/career-dial`.
+- `action-dock` places the quick CV action in the fixed header as the cover actions leave. The native mobile dialog also offers the role selector and contact actions. `toast` exports `toast()` and `copyText()` for clipboard feedback, including inside the open dialog.
+- `lib/profile.ts` is the single source of truth for the profile, configurations, highlights, products, releases, specs, clients and FAQ. Visible copy and JSON-LD share this data. Use `SITE_URL` for all absolute site URLs. Vercel redirects the bare domain to www.
+- `lib/seo.ts` exports `siteConfig`, `sharedOpenGraph` and `shareCard`. `lib/case-studies.ts` holds content, art keys, `metaTitle`, `metaDescription` and `published`/`updated` dates. `lib/utils.ts` exports `cn()` (clsx + tailwind-merge).
 - `public/Resume.pdf` - The CV behind every "Download CV" button (saved as `Mohammed-Barzinje-CV.pdf`). Built with LuaLaTeX from the latest English PM CV in the ai-job-search project (`Z:\Web Projects\ai-job-search\applications\`), with the phone number removed for the public copy.
-- `public/projects/*.jpg` - 1600x1000 product screenshots; `public/logos/` - client logos, rendered white with `brightness(0) invert(1)`
+- `public/meg2.png` is the original portrait. `public/art/` holds its optimized copy and mask, detail photos, illustrations and product crops. Keep his likeness real and the products authentic. See `design/ARTWORK.md` for sources. `public/projects/` holds the 1600x1000 website screenshots. The client strip renders `public/logos/` in black on warm paper.
 
-### Configurations (tailored links)
+### Configurations and tailored links
 
-The page has three configurations: `pm` (Senior PM, the default), `lead` (Product Lead) and `ai` (AI product). A link with `?for=lead` or `?for=ai` opens the page in that configuration.
+- `lib/config.ts` defines `pm` (Senior PM, default), `lead` (Product Lead) and `ai` (AI product). The inline `configBootScript` reads `?for=` and sets `<html data-config>` before first paint.
+- Render all variants as `.variant[data-variant~=id]` siblings in a `.stack` grid. CSS reserves space for the longest one and makes only the active variant visible. This keeps first paint independent of hydration.
+- `lib/hooks/use-config.ts` reads the attribute with `useSyncExternalStore`. `setConfig()` updates the attribute and the URL via `history.replaceState`, then dispatches `configchange`. Back and forward restore the role from the URL. The root layout persists across case-study navigation.
+- `configurations` and `highlights` supply tailored copy. Match a product and its release to each role with `featuredFor`. The selected product gets the spread and its gallery item is hidden. Keep gallery DOM order aligned with visual order in all three roles.
+- The role controls above highlights, in the menu and in contact share a radio-group implementation. Arrow keys, Home and End change selection. `hiringSummary()` includes the contact details and the matching canonical profile link.
 
-- An inline `<head>` script (`configBootScript`) sets `<html data-config>` from `?for=` before first paint.
-- Configurable elements render every variant as `.variant[data-variant~=id]` siblings inside a `.stack` grid, and CSS shows the active one, so there is no flash and no hydration mismatch.
-- `useConfig()` reads the attribute through `useSyncExternalStore`. `setConfig()` updates the attribute and the URL (`history.replaceState`) and dispatches a `configchange` event.
-- Per-configuration copy lives in `configurations` and `highlights` in `lib/profile.ts`.
+### Motion and navigation
 
-### Animation and scrolling
-
-- Above-the-fold entrances are plain CSS (`.rise`, `.rise-device`, `.draw-x`, delayed with `--d`) so the hero paints before hydration. Below the fold, `<Reveal>` (Framer Motion `whileInView`) handles entrances.
-- `MotionProvider` sets `reducedMotion="user"`, and `globals.css` zeroes CSS animations under `prefers-reduced-motion`.
-- Lenis runs on desktop only (skipped on touch or small screens and with reduced motion). It animates hash links with a -64px offset for the fixed navbar; native jumps use `scroll-padding-top: 4rem`.
-- Section links: plain `<a href="#id">` on the homepage, `<Link href="/#id">` elsewhere (see `SectionLink` in `navbar.tsx`).
+- The cover uses CSS animation before hydration. Below the fold `Reveal` observes entry once, then `app/styles/motion.css` animates the content and artwork. The server HTML stays readable before JavaScript loads.
+- `MotionProvider` requests `reducedMotion="user"`. The reduced-motion rules in `motion.css` disable animation, transitions and smooth scrolling. Keep the final composition complete at rest.
+- Lenis runs only on larger fine-pointer screens without reduced motion. Its anchor offset reads the header height. Native scrolling uses `scroll-padding-top: var(--header)` (4rem or 4.75rem).
+- Use plain `<a href="#id">` links on the homepage. From another route use `ProfileLink` in `components/ui/nav/` to retain a tailored role. See `SectionLink` in `navbar.tsx`.
 
 ### SEO
 
-- Next.js replaces the root `openGraph` with a page's own instead of merging them. A page that sets `openGraph` spreads `sharedOpenGraph` into it, and adds `shareCard` when it has no image of its own. Pages leave `twitter` alone: the root sets the card and handle, and Next.js copies title, description and image from `openGraph`.
+- Next.js replaces the root `openGraph` with a page's own instead of merging them. A page that sets `openGraph` spreads `sharedOpenGraph` into it, and adds `shareCard` when it has no image of its own. Pages leave `twitter` alone. The root sets the card and handle, and Next.js copies title, description and image from `openGraph`.
 - The title template adds " | Mohammed Barzinje" (20 characters), so page titles stay at 40 characters or fewer. Descriptions run about 150 characters, in the third person.
-- The sitemap's `lastmod` reads `PROFILE_UPDATED` in `lib/profile.ts` (homepage) and each case study's `updated`. Bump them when that copy changes; never use the build time.
-- `robots.ts` must not disallow `/_next/`: Googlebot needs the CSS, JS, fonts and images to render pages.
+- The sitemap's `lastmod` reads `PROFILE_UPDATED` in `lib/profile.ts` (homepage) and each case study's `updated`. Bump them when that copy changes. Never use the build time.
+- `robots.ts` must not disallow `/_next/`. Googlebot needs the CSS, JS, fonts and images to render pages.
 
-### Design System
+### Design system
 
-Tokens are defined on `:root` and mapped to Tailwind in `@theme inline` (`app/globals.css`):
-
-- Surfaces: `canvas` (#08080a), `raised`, `surface`, `surface-hi`. Lines: `line`, `line-strong`.
-- Text: `ink`, `ink-soft`, `muted`, and `faint` (decorative only).
-- One accent: `accent` (#cafb42 lime), with `accent-ink` for text on it. `--wine` (an RGB triplet) tints the glows.
-- Radius: interactive elements are pills, surfaces use `rounded-surface` (28px), and nested radii subtract the inset (20px inside `p-2`).
-- Component classes: `.btn` with `.btn-primary` (lime, one per view), `.btn-ghost` and `.btn-sm`; `.label` (mono caption); `.stack` / `.variant`; `.hero-glow`, `.device`, `.product-grid`, `.rail`, `.dock-position`.
-- Easing utilities: `ease-launch`, `ease-fluid`.
+- `app/globals.css` is the director's entry point. It imports Tailwind and the partials under `app/styles/`, maps `@theme inline` utilities, and owns the shared grid and variant rules. The director also owns `app/page.tsx`. Type owns `app/layout.tsx`.
+- `color.css` defines carbon canvas (#101110), warm ink (#f6f6ef), lime (#ccfa50), and the local `.paper` and `.highlighter` overrides. Use `ink`, `ink-soft` or `muted` for text. Reserve `faint` for decoration. Keep viewport and manifest colors in sync.
+- `type.css` sets Geist for display and reading, Geist Mono for labels and dates, and Instrument Serif italic for the signature phrases. Reuse `.chapter-title`, `.subhead`, `.intro`, `.note`, `.label`, `.date` and `.folio`.
+- `.wrap` shares the outer edge up to 88rem. `.columns` defines 12 tracks. Use `--gutter`, `--chapter-space` and `--corner` for the shared rhythm and small image radius.
+- `controls.css` owns `.btn` (primary, dark, ghost, small), `.text-link`, disclosure panels, focus styling, notices and cookies. `imagery.css` owns the artwork, rotating dial and annotation leader. `motion.css` owns the animation and easing tokens.
+- `hero.css`, `nav.css`, `sections.css`, `cases.css` and `footer.css` own the corresponding layouts, including their local breakpoints. Check each at desktop, tablet and phone sizes and with reduced motion, keyboard and touch.
 
 ### Copy rules
 
 - No em or en dashes in visible copy (write "2023-24", "27-1").
 - American spelling ("personalized").
 - The FAQ section and the FAQPage JSON-LD both render `faqs` from `lib/profile.ts`, so edit it there.
-- Facts (titles, dates, education, languages, venture status) must match the CV and the candidate profile in the ai-job-search project (`.claude/skills/job-application-assistant/01-candidate-profile.md` there). It records corrections such as: no bachelor's degree, no Scrum or sprint experience, and ReddMaten never launched.
+- Facts (titles, dates, education, languages, venture status) must match the CV and the candidate profile in the ai-job-search project (`.claude/skills/job-application-assistant/01-candidate-profile.md` there). It records corrections including no bachelor's degree, no Scrum or sprint experience, and ReddMaten never launched.
 
 ### Path Aliases
 

@@ -1,17 +1,20 @@
 @import "tailwindcss";
+@import "./styles/color.css";
+@import "./styles/type.css";
+@import "./styles/controls.css";
+@import "./styles/imagery.css";
+@import "./styles/nav.css";
+@import "./styles/hero.css";
+@import "./styles/sections.css";
+@import "./styles/cases.css";
+@import "./styles/footer.css";
+@import "./styles/motion.css";
 
-/*
-  "The Launch": one dark canvas, one lime accent, launch-page structure.
-  Radius rule: interactive controls (buttons, switch, chips) are pills. Surfaces use
-  rounded-surface (28px); anything nested inside a surface uses 28px minus its inset.
-  The hero device frame is the one exception (36px shell, 26px screen).
-*/
-
+/* Shared Tailwind utilities resolve against the nearest surface. */
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+  --font-serif: var(--serif);
   --color-canvas: var(--canvas);
   --color-raised: var(--raised);
   --color-surface: var(--surface);
@@ -24,361 +27,74 @@
   --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
-
-  --radius-surface: 28px;
-
-  --ease-launch: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  --radius-surface: var(--corner);
+  --ease-launch: var(--out);
+  --ease-fluid: var(--fluid);
 }
 
 :root {
-  --canvas: #08080a;
-  --raised: #0d0d10;
-  --surface: #121216;
-  --surface-hi: #18181d;
+  --header: 4rem;
+  --edge: clamp(1.125rem, 4.65vw, 5.5rem);
+  --measure: 88rem;
+  --gutter: clamp(1rem, 1.7vw, 1.875rem);
+  --chapter-space: clamp(3.5rem, 6.9vw, 7rem);
+  --corner: 0.375rem;
+}
 
-  --ink: #f4f3ef;
-  --ink-soft: #c4c1bb;
-  --muted: #8f8c87;
-  /* Decorative only: below 4.5:1 on the canvas */
-  --faint: #6b6964;
-
-  --line: rgb(244 243 239 / 0.09);
-  --line-strong: rgb(244 243 239 / 0.16);
-
-  --accent: #cafb42;
-  --accent-ink: #0b0c07;
-
-  /* Burgundy of the portrait backdrop, used for glows */
-  --wine: 128 32 48;
-
-  color-scheme: dark;
+@media (min-width: 64rem) {
+  :root { --header: 4.75rem; }
 }
 
 @layer base {
   html {
-    background-color: var(--canvas);
-    scroll-behavior: smooth;
-    /* Hash jumps land below the fixed 64px navbar */
-    scroll-padding-top: 4rem;
+    background: var(--canvas);
+    scroll-padding-top: var(--header);
     -webkit-tap-highlight-color: transparent;
-    scrollbar-color: var(--faint) transparent;
-  }
-
-  /* Lenis drives scrolling on desktop; native smooth scrolling would fight it */
-  html.lenis {
-    scroll-behavior: auto;
-  }
-
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-stopped {
-    overflow: clip;
-  }
-
-  .lenis [data-lenis-prevent] {
-    overscroll-behavior: contain;
+    scrollbar-color: var(--faint) var(--canvas);
   }
 
   body {
     min-height: 100dvh;
-    background-color: var(--canvas);
+    background: var(--canvas);
     color: var(--ink);
-    font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background-color: var(--accent);
-    color: var(--accent-ink);
+    background: var(--selection, var(--accent));
+    color: var(--selection-ink, var(--accent-ink));
   }
 
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      animation-delay: 0ms !important;
-      transition-duration: 0.01ms !important;
-      transition-delay: 0ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
+  button, summary { cursor: pointer; }
+  button:disabled { cursor: default; }
+  img, svg { flex-shrink: 0; }
+  :where(a, button, summary) { touch-action: manipulation; }
 }
 
 @layer components {
-  /* Small mono label, used for control captions and the odd section marker */
-  .label {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .wrap {
+    width: min(var(--measure), 100% - 2 * var(--edge));
+    margin-inline: auto;
   }
 
-  /* Buttons: pill shape, one primary (lime) per view */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    height: 3rem;
-    padding-inline: 1.375rem;
-    border-radius: 999px;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    transition:
-      transform 0.5s var(--ease-fluid),
-      box-shadow 0.5s var(--ease-fluid),
-      background-color 0.3s ease,
-      border-color 0.3s ease,
-      color 0.3s ease;
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
   }
 
-  .btn-sm {
-    height: 2.375rem;
-    padding-inline: 1rem;
-    font-size: 13.5px;
-  }
-
-  .btn-primary {
-    background-color: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .btn-ghost {
-    border: 1px solid var(--line-strong);
-    background-color: rgb(244 243 239 / 0.02);
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  @media (hover: hover) {
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 12px 40px -12px rgb(202 251 66 / 0.6);
-    }
-
-    .btn-ghost:hover {
-      background-color: rgb(244 243 239 / 0.07);
-      border-color: rgb(244 243 239 / 0.28);
-    }
-  }
-
-  .btn:active {
-    transform: scale(0.98);
-  }
-
-  /* Entrances are plain CSS so the hero paints before hydration */
-  .rise {
-    animation: rise 0.9s var(--ease-launch) both;
-    animation-delay: var(--d, 0ms);
-  }
-
-  .rise-device {
-    animation: rise-device 1.3s var(--ease-launch) both;
-    animation-delay: var(--d, 0ms);
-  }
-
-  .draw-x {
-    animation: draw-x 0.9s var(--ease-launch) both;
-    animation-delay: var(--d, 0ms);
-  }
-
-  .ping-soft {
-    animation: ping-soft 2.4s var(--ease-launch) infinite;
-  }
-
-  /* Action dock: sits above the cookie banner (--cookie-offset) only at widths where the two collide */
-  .dock-position {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem + var(--cookie-offset, 0px));
-  }
-
-  @media (min-width: 1400px) {
-    .dock-position {
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
-    }
-  }
-
-  /* Configuration variants: siblings share one grid cell; CSS shows the active one */
+  /* All configurations take part in sizing. Only the selected one can receive focus. */
   .stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .stack > * {
-    grid-area: 1 / 1;
-  }
-
-  .variant {
-    visibility: hidden;
-    opacity: 0;
-    transform: translate3d(0, 0.5rem, 0);
-    transition:
-      opacity 0.3s var(--ease-launch),
-      transform 0.3s var(--ease-launch),
-      visibility 0s linear 0.3s;
-  }
-
+  .stack > * { grid-area: 1 / 1; min-width: 0; }
+  .variant { visibility: hidden; opacity: 0; pointer-events: none; }
   :root:not([data-config]) .variant[data-variant~="pm"],
   :root[data-config="pm"] .variant[data-variant~="pm"],
   :root[data-config="lead"] .variant[data-variant~="lead"],
   :root[data-config="ai"] .variant[data-variant~="ai"] {
     visibility: visible;
     opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.55s var(--ease-launch) 0.1s,
-      transform 0.55s var(--ease-launch) 0.1s,
-      visibility 0s;
-  }
-
-  /* Configuration switch: the pill position also comes from data-config, so no jump on load */
-  .cfg-pill {
-    transition: transform 0.55s var(--ease-fluid);
-  }
-
-  :root[data-config="lead"] .cfg-pill {
-    transform: translateX(100%);
-  }
-
-  :root[data-config="ai"] .cfg-pill {
-    transform: translateX(200%);
-  }
-
-  .cfg-seg {
-    color: var(--ink-soft);
-    transition: color 0.3s ease;
-  }
-
-  @media (hover: hover) {
-    .cfg-seg:hover {
-      color: var(--ink);
-    }
-  }
-
-  :root:not([data-config]) .cfg-seg[data-seg="pm"],
-  :root[data-config="pm"] .cfg-seg[data-seg="pm"],
-  :root[data-config="lead"] .cfg-seg[data-seg="lead"],
-  :root[data-config="ai"] .cfg-seg[data-seg="ai"] {
-    color: var(--accent-ink);
-  }
-
-  /* Hero product shot */
-  .hero-glow {
-    background: radial-gradient(
-      closest-side,
-      rgb(var(--wine) / 0.6),
-      rgb(var(--wine) / 0.18) 55%,
-      transparent 78%
-    );
-  }
-
-  .device {
-    position: relative;
-    border-radius: 36px;
-    padding: 10px;
-    background: linear-gradient(180deg, rgb(244 243 239 / 0.16), rgb(244 243 239 / 0.03));
-    border: 1px solid rgb(244 243 239 / 0.12);
-    box-shadow:
-      0 40px 120px -24px rgb(var(--wine) / 0.85),
-      inset 0 1px 0 rgb(244 243 239 / 0.1);
-  }
-
-  .product-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "device device"
-      "c1 c3"
-      "c2 c4";
-    column-gap: 1.5rem;
-    row-gap: 1.75rem;
-  }
-
-  @media (min-width: 768px) {
-    .product-grid {
-      grid-template-columns: 1fr minmax(0, 300px) 1fr;
-      grid-template-areas:
-        "c1 device c3"
-        "c2 device c4";
-      column-gap: 3rem;
-      row-gap: 0;
-      align-items: center;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .product-grid {
-      grid-template-columns: 1fr minmax(0, 360px) 1fr;
-    }
-  }
-
-  /* Horizontal rail: first card lines up with the 1200px container, the rest bleeds off-screen */
-  .rail {
-    --gutter: 1rem;
-    --rail-pad: max(var(--gutter), calc((100% - 1200px) / 2 + var(--gutter)));
-    padding-inline: var(--rail-pad);
-    scroll-padding-inline: var(--rail-pad);
-  }
-
-  @media (min-width: 640px) {
-    .rail {
-      --gutter: 1.5rem;
-    }
-  }
-
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 1.25rem, 0);
-  }
-}
-
-@keyframes rise-device {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 2.5rem, 0) scale(0.96);
-  }
-}
-
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes ping-soft {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-
-  70%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
+    pointer-events: auto;
   }
 }

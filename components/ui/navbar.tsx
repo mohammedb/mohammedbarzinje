@@ -1,13 +1,15 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Copy, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ActionDock } from "@/components/ui/action-dock";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { ConfigSwitch } from "@/components/ui/config-switch";
+import { ProfileLink } from "@/components/ui/nav/profile-link";
+import { copyText } from "@/components/ui/toast";
 import { profile } from "@/lib/profile";
-import { cn } from "@/lib/utils";
 
 const links = [
     { label: "Highlights", id: "highlights" },
@@ -15,170 +17,152 @@ const links = [
     { label: "Experience", id: "experience" },
     { label: "Specs", id: "specs" },
     { label: "FAQ", id: "faq" },
+    { label: "Contact", id: "contact" },
 ];
 
-// On the homepage, plain hash links let Lenis (or native smooth scroll) handle the jump
 function SectionLink({
     id,
     onHome,
     ...props
 }: { id: string; onHome: boolean } & Omit<React.ComponentProps<"a">, "href">) {
-    return onHome ? <a href={`#${id}`} {...props} /> : <Link href={`/#${id}`} {...props} />;
+    return onHome ? <a href={`#${id}`} {...props} /> : <ProfileLink section={id} {...props} />;
 }
 
 export function Navbar() {
     const onHome = usePathname() === "/";
+    const dialog = useRef<HTMLDialogElement>(null);
     const [open, setOpen] = useState(false);
+    const [current, setCurrent] = useState("");
     const [scrolled, setScrolled] = useState(false);
-    const { scrollY } = useScroll();
-
-    useMotionValueEvent(scrollY, "change", (latest) => setScrolled(latest > 12));
-
-    // Covers a reload halfway down the page, before any scroll event fires
-    useEffect(() => {
-        const frame = requestAnimationFrame(() => setScrolled(window.scrollY > 12));
-        return () => cancelAnimationFrame(frame);
-    }, []);
+    const [showCV, setShowCV] = useState(!onHome);
 
     useEffect(() => {
-        if (!open) return;
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setOpen(false);
+        const menu = dialog.current;
+        const desktop = window.matchMedia("(min-width: 64rem)");
+        const closeOnDesktop = () => { if (desktop.matches) menu?.close(); };
+        const actions = document.getElementById("hero-actions");
+        const header = document.querySelector<HTMLElement>(".site-header");
+        const sections = links.map(({ id }) => document.getElementById(id)).filter((s) => s !== null);
+        let frame = 0;
+        const read = () => {
+            frame = 0;
+            const line = Math.min(window.innerHeight * 0.35, 300);
+            const bottom = Math.ceil(window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2;
+            const section = sections.filter((s) => s.getBoundingClientRect().top <= line).at(-1);
+            const active = onHome && bottom ? "contact" : section?.id ?? "";
+            const inline = actions?.getBoundingClientRect();
+            const cvInView = inline && inline.bottom > (header?.offsetHeight ?? 0) && inline.top < window.innerHeight - 24;
+            setScrolled(window.scrollY > 8);
+            setCurrent(active);
+            setShowCV(!cvInView && active !== "contact");
         };
-        window.addEventListener("keydown", onKeyDown);
+        const update = () => { if (!frame) frame = requestAnimationFrame(read); };
+        const resize = new ResizeObserver(update);
+        resize.observe(document.body);
+        update();
+        desktop.addEventListener("change", closeOnDesktop);
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
         return () => {
-            document.body.style.overflow = previousOverflow;
-            window.removeEventListener("keydown", onKeyDown);
+            resize.disconnect();
+            desktop.removeEventListener("change", closeOnDesktop);
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+            cancelAnimationFrame(frame);
         };
-    }, [open]);
+    }, [onHome]);
 
-    const close = () => setOpen(false);
+    const close = () => dialog.current?.close();
 
     return (
-        // While the menu is open, Lenis leaves the wheel alone so the page behind stays put
-        <header className="fixed inset-x-0 top-0 z-[70]" data-lenis-prevent={open ? "" : undefined}>
-            <a
-                href="#main"
-                className="sr-only rounded-full bg-accent px-4 py-2 text-[14px] font-semibold text-accent-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10"
-            >
-                Skip to content
-            </a>
-
-            <div
-                className={cn(
-                    "border-b transition-[background-color,border-color] duration-500",
-                    scrolled || open ? "border-line bg-canvas/80 backdrop-blur-xl" : "border-transparent"
-                )}
-            >
-                <nav
-                    aria-label="Main"
-                    className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6"
-                >
-                    <Link
-                        href="/"
-                        onClick={close}
-                        aria-label={`${profile.name}, home`}
-                        className="flex items-center gap-2.5 rounded-full"
+        <header className="site-header" data-scrolled={scrolled}>
+            <a href="#main" className="skip">Skip to content</a>
+            <nav className="wrap main-nav" aria-label="Main">
+                <SectionLink id="top" onHome={onHome} className="wordmark" aria-label={`${profile.name}, home`}>
+                    <BrandMark />
+                    {profile.name}
+                </SectionLink>
+                <ul className="nav-list">
+                    {links.slice(0, -1).map(({ label, id }) => (
+                        <li key={id}>
+                            <SectionLink id={id} onHome={onHome} aria-current={id === current ? "location" : undefined}>
+                                {label}
+                            </SectionLink>
+                        </li>
+                    ))}
+                </ul>
+                <div className="nav-actions">
+                    <ActionDock visible={showCV} />
+                    <SectionLink id="contact" onHome={onHome} className="text-link nav-contact" aria-current={current === "contact" ? "location" : undefined}>
+                        Contact <ArrowDownRight size={17} aria-hidden="true" />
+                    </SectionLink>
+                    <button
+                        type="button"
+                        aria-label="Open menu"
+                        aria-expanded={open}
+                        aria-haspopup="dialog"
+                        aria-controls="mobile-menu"
+                        className="menu-trigger"
+                        onClick={() => { dialog.current?.showModal(); setOpen(true); }}
                     >
-                        <BrandMark />
-                        <span className="text-[14px] font-medium tracking-tight text-ink">{profile.name}</span>
-                    </Link>
-
-                    <ul className="hidden items-center gap-1 lg:flex">
-                        {links.map((link) => (
-                            <li key={link.id}>
-                                <SectionLink
-                                    id={link.id}
-                                    onHome={onHome}
-                                    className="rounded-full px-3 py-2 text-[13.5px] text-ink-soft transition-colors duration-300 hover:text-ink"
-                                >
-                                    {link.label}
-                                </SectionLink>
-                            </li>
-                        ))}
-                    </ul>
-
-                    <div className="flex items-center gap-2">
-                        <a href={`mailto:${profile.email}`} className="btn btn-ghost btn-sm hidden sm:inline-flex">
-                            Email me
-                        </a>
-                        <button
-                            type="button"
-                            aria-expanded={open}
-                            aria-controls="mobile-menu"
-                            aria-label={open ? "Close menu" : "Open menu"}
-                            onClick={() => setOpen((value) => !value)}
-                            className="grid size-10 place-items-center rounded-full border border-line-strong text-ink lg:hidden"
-                        >
-                            {open ? (
-                                <X className="size-4" aria-hidden="true" />
-                            ) : (
-                                <Menu className="size-4" aria-hidden="true" />
-                            )}
+                        <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">
+                            <path d="M0 6h26M6 14h20" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                        </svg>
+                    </button>
+                </div>
+            </nav>
+            <dialog
+                id="mobile-menu"
+                ref={dialog}
+                className="nav-sheet"
+                aria-label="Site navigation"
+                data-lenis-prevent=""
+                onClose={() => setOpen(false)}
+            >
+                <div className="wrap menu-content">
+                    <div className="menu-top">
+                        <SectionLink id="top" onHome={onHome} className="wordmark" onClick={close}>
+                            <BrandMark />
+                            {profile.name}
+                        </SectionLink>
+                        <button className="menu-trigger" type="button" aria-label="Close menu" onClick={close}>
+                            <X size={30} strokeWidth={1.5} aria-hidden="true" />
                         </button>
                     </div>
-                </nav>
-            </div>
-
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        id="mobile-menu"
-                        initial={{ opacity: 0, y: -8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                        className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto bg-canvas/95 backdrop-blur-xl lg:hidden"
-                    >
-                        <div className="flex min-h-full flex-col px-4 pb-10 pt-2 sm:px-6">
-                            <ul>
-                                {links.map((link) => (
-                                    <li key={link.id} className="border-b border-line">
-                                        <SectionLink
-                                            id={link.id}
-                                            onHome={onHome}
-                                            onClick={close}
-                                            className="block py-4 text-[28px] font-semibold tracking-[-0.03em] text-ink"
-                                        >
-                                            {link.label}
-                                        </SectionLink>
-                                    </li>
-                                ))}
-                                <li className="border-b border-line">
-                                    <Link
-                                        href="/case-studies"
-                                        onClick={close}
-                                        className="block py-4 text-[28px] font-semibold tracking-[-0.03em] text-ink"
-                                    >
-                                        Case studies
-                                    </Link>
-                                </li>
-                            </ul>
-
-                            <div className="mt-auto grid gap-3 pt-10">
-                                <a href={profile.cv} download={profile.cvFileName} className="btn btn-primary">
-                                    Download CV
-                                    <ArrowDown className="size-4" strokeWidth={2.25} aria-hidden="true" />
-                                </a>
-                                <a href={`mailto:${profile.email}`} className="btn btn-ghost">
-                                    Email me
-                                </a>
-                                <a
-                                    href={profile.linkedin}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="btn btn-ghost"
-                                >
-                                    LinkedIn
-                                    <ArrowUpRight className="size-4" aria-hidden="true" />
-                                </a>
-                            </div>
+                    <nav aria-label="Site sections">
+                        {links.map(({ label, id }, i) => (
+                            <SectionLink key={id} onHome={onHome} id={id} onClick={close} aria-current={id === current ? "location" : undefined}>
+                                <span className="label" aria-hidden="true">0{i + 1}</span>
+                                {label}
+                                <ArrowDownRight aria-hidden="true" />
+                            </SectionLink>
+                        ))}
+                        <Link href="/case-studies" onClick={close}>
+                            <span className="label" aria-hidden="true">07</span>
+                            Case studies
+                            <ArrowRight aria-hidden="true" />
+                        </Link>
+                    </nav>
+                    {onHome && (
+                        <div className="menu-role">
+                            <p className="label" id="menu-role-label">Show highlights for</p>
+                            <ConfigSwitch labelledBy="menu-role-label" size="sm" />
                         </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                    )}
+                    <div className="menu-bottom">
+                        <a href={profile.cv} download={profile.cvFileName} className="btn btn-primary">
+                            Download CV <ArrowDown size={18} aria-hidden="true" />
+                        </a>
+                        <a className="text-link" href={`mailto:${profile.email}`}>Email me <ArrowUpRight aria-hidden="true" /></a>
+                        <button type="button" className="text-link" onClick={() => copyText(profile.email, "Email copied")}>
+                            Copy email <Copy aria-hidden="true" />
+                        </button>
+                        <a className="text-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+                            LinkedIn <ArrowUpRight aria-hidden="true" />
+                        </a>
+                    </div>
+                </div>
+            </dialog>
         </header>
     );
 }

@@ -1,27 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
+
+// Native scrolling for touch, small windows, or reduced motion. React to OS changes too.
+const native = "(max-width: 767px), (any-pointer: coarse), (prefers-reduced-motion: reduce)";
+
+function subscribe(notify: () => void) {
+    const media = window.matchMedia(native);
+    media.addEventListener("change", notify);
+    return () => media.removeEventListener("change", notify);
+}
 
 export function useIsMobile() {
-    const [isMobile, setIsMobile] = useState(false);
-
-    useEffect(() => {
-        // Check for touch capability and screen size
-        const checkMobile = () => {
-            const hasTouchScreen =
-                'ontouchstart' in window ||
-                navigator.maxTouchPoints > 0;
-            const isSmallScreen = window.innerWidth < 768;
-            const hasCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
-
-            setIsMobile(hasTouchScreen || isSmallScreen || hasCoarsePointer);
-        };
-
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
-
-    return isMobile;
+    return useSyncExternalStore(subscribe, () => window.matchMedia(native).matches, () => true);
 }

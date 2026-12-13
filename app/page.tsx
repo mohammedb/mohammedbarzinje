@@ -1,4 +1,3 @@
-import { ActionDock } from "@/components/ui/action-dock";
 import { Changelog } from "@/components/ui/changelog";
 import { Contact } from "@/components/ui/contact";
 import { Faq } from "@/components/ui/faq";
@@ -173,7 +172,6 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-      <ActionDock />
     </>
   );
 }

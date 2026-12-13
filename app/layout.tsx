@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Only used for the italic "ship." in the hero headline
+// Italic accents on the cover and closing spread
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
@@ -112,9 +112,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08080a",
+  themeColor: "#101110",
   colorScheme: "dark",
 };
+
+// Reserve consent space before first paint, even if storage is blocked.
+const cookieBootScript = `(function(){try{if(localStorage.getItem("cookie-consent"))return}catch(e){}document.documentElement.setAttribute("data-cookie-choice","pending")})();`;
 
 export default function RootLayout({
   children,
@@ -123,19 +126,20 @@ export default function RootLayout({
 }>) {
   return (
     <html
+      data-scroll-behavior="smooth"
       lang="en"
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: configBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: configBootScript + cookieBootScript }} />
       </head>
       <body className="antialiased">
         <MotionProvider>
           <SmoothScroll />
           <ScrollProgress />
-          {children}
           <CookieBanner />
+          {children}
           <Toaster />
         </MotionProvider>
       </body>

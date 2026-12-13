@@ -1,0 +1,51 @@
+:root {
+  color-scheme: dark;
+  --canvas: #101110;
+  --raised: #161715;
+  --surface: #1d1e1c;
+  --surface-hi: #272925;
+  --ink: #f6f6ef;
+  --ink-soft: #d4d5ce;
+  --muted: #a7aaa0;
+  --faint: #62645e;
+  --line: rgb(234 235 223 / 17%);
+  --line-strong: rgb(234 235 223 / 36%);
+  --accent: #ccfa50;
+  --accent-ink: #101209;
+  --paper: #eeeee7;
+  --carbon: #101110;
+}
+
+.paper, .highlighter {
+  color-scheme: light;
+  --ink: var(--carbon);
+  --ink-soft: #373932;
+  --muted: #595b53;
+  --faint: #85877b;
+  --line: rgb(16 17 16 / 20%);
+  --line-strong: rgb(16 17 16 / 42%);
+  --selection: var(--carbon);
+  --selection-ink: var(--accent);
+  color: var(--ink);
+  background-color: var(--paper);
+}
+
+.highlighter {
+  --muted: #404823;
+  --ink-soft: #2b3316;
+  background-color: var(--accent);
+}
+
+/* The independent Norwegian service page uses light surfaces. */
+.service-page {
+  --canvas: #f9f9f4;
+  --canvas-soft: #f1f1ea;
+  --canvas-deep: #e6e6dd;
+  --ink-mute: var(--muted);
+  --ink-faint: var(--muted);
+  --rule: var(--line);
+  --rule-strong: var(--line-strong);
+  --accent: #446616;
+  --accent-ink: #fff;
+  background: var(--canvas);
+}

@@ -1,8 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 type Toast = { id: number; message: string; ok: boolean };
 
@@ -41,10 +42,18 @@ export async function copyText(text: string, message: string) {
         area.setAttribute("readonly", "");
         area.style.position = "fixed";
         area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        const copied = document.execCommand("copy");
-        area.remove();
+        const prior = document.activeElement;
+        (document.querySelector("dialog[open]") ?? document.body).appendChild(area);
+        let copied = false;
+        try {
+            area.select();
+            copied = document.execCommand("copy");
+        } catch {
+            // Some embedded browsers disable both clipboard APIs.
+        } finally {
+            area.remove();
+            if (prior instanceof HTMLElement) prior.focus({ preventScroll: true });
+        }
         if (!copied) {
             toast("Couldn't copy. Select the text instead.", false);
             return false;
@@ -55,37 +64,32 @@ export async function copyText(text: string, message: string) {
 }
 
 export function Toaster() {
+    const reduce = useReducedMotion();
     const item = useSyncExternalStore(
         subscribe,
         () => current,
         () => null
     );
 
-    return (
-        <div
-            role="status"
-            aria-live="polite"
-            className="pointer-events-none fixed inset-x-0 top-20 z-[90] flex justify-center px-4"
-        >
+    const notice = (
+        <div role="status" aria-live="polite" className="notice">
             <AnimatePresence>
                 {item && (
                     <motion.div
                         key={item.id}
-                        initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                        className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface-hi/95 py-2 pl-2.5 pr-4 text-[13.5px] font-medium text-ink shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur"
+                        transition={{ duration: reduce ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
                     >
-                        {item.ok && (
-                            <span className="grid size-5 place-items-center rounded-full bg-accent text-accent-ink">
-                                <Check className="size-3" strokeWidth={2.75} aria-hidden="true" />
-                            </span>
-                        )}
+                        {item.ok && <Check size={18} strokeWidth={2.25} aria-hidden="true" />}
                         {item.message}
                     </motion.div>
                 )}
             </AnimatePresence>
         </div>
     );
+    // A native modal sits above all document stacking contexts.
+    const modal = item && document.querySelector("dialog[open]");
+    return modal ? createPortal(notice, modal) : notice;
 }

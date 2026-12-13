@@ -1,4 +1,4 @@
-// The "configuration" a visitor picks in the hero (Senior PM, Product Lead, AI product).
+// A visitor can select a role above the featured work or in the hiring summary.
 // The active id lives on <html data-config>, so CSS can switch variants before React hydrates.
 
 export const CONFIGS = ["pm", "lead", "ai"] as const;

@@ -10,9 +10,24 @@ function read(): ConfigId {
     return isConfigId(value) ? value : DEFAULT_CONFIG;
 }
 
+// History can restore a hash entry from before the recruiter changed roles.
+function restoreFromHistory() {
+    if (window.location.pathname !== "/") return;
+    const param = new URLSearchParams(window.location.search).get("for");
+    const next = isConfigId(param) ? param : DEFAULT_CONFIG;
+    if (next === read()) return;
+    document.documentElement.setAttribute("data-config", next);
+    window.dispatchEvent(new Event(EVENT));
+}
+
+let subscribers = 0;
 function subscribe(onChange: () => void) {
     window.addEventListener(EVENT, onChange);
-    return () => window.removeEventListener(EVENT, onChange);
+    if (++subscribers === 1) window.addEventListener("popstate", restoreFromHistory);
+    return () => {
+        window.removeEventListener(EVENT, onChange);
+        if (--subscribers === 0) window.removeEventListener("popstate", restoreFromHistory);
+    };
 }
 
 // Updates the page and the URL (?for=) without a navigation, so the link stays shareable.

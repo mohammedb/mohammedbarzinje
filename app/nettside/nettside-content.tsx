@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Reveal } from "@/components/ui/reveal";
 
 /* -------------------------------------------------------------------------- */
@@ -17,7 +16,7 @@ const EMAIL_SUBJECT = encodeURIComponent("Forespørsel om nettside");
 const benefits = [
   {
     title: "Mobilvennlig landingsside",
-    body: "Ser bra ut og laster raskt på mobil — der de fleste lokale kunder finner deg.",
+    body: "Ser bra ut og laster raskt på mobil, der de fleste lokale kunder finner deg.",
   },
   {
     title: "Tekst tilpasset bedriften",
@@ -37,7 +36,7 @@ const benefits = [
   },
   {
     title: "Rask levering",
-    body: "Klar nettside innen 1–2 uker. Ingen lange prosesser eller månedlige byrå-fakturaer.",
+    body: "Klar nettside innen 1-2 uker. Ingen lange prosesser eller månedlige byrå-fakturaer.",
   },
 ];
 
@@ -71,7 +70,7 @@ const inclusions = [
 
 export function NettsideContent() {
   return (
-    <main className="relative min-h-screen">
+    <main lang="nb" className="service-page paper relative min-h-screen">
       <MinimalNav />
       <Hero />
       <Benefits />
@@ -155,8 +154,8 @@ function Hero() {
             <Reveal delay={0.15}>
               <p className="mt-8 max-w-2xl text-[16px] md:text-[17.5px] leading-[1.7] text-[var(--ink-soft)]">
                 Driver du en lokal håndverker- eller servicebedrift uten nettside?
-                Jeg lager en ryddig, mobilvennlig side som forteller hva du gjør —
-                til en fast pris, ferdig levert på 1–2 uker.
+                Jeg lager en ryddig, mobilvennlig side som forteller hva du gjør,
+                til en fast pris, ferdig levert på 1-2 uker.
               </p>
             </Reveal>
             <Reveal delay={0.25}>
@@ -269,13 +268,7 @@ function Benefits() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
           {benefits.map((b, i) => (
-            <motion.div
-              key={b.title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7, delay: (i % 3) * 0.08, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <Reveal key={b.title} delay={(i % 3) * 0.08}>
               <div className="bezel-shell h-full">
                 <div className="bezel-core h-full p-6 md:p-7 flex flex-col gap-3.5">
                   <div className="font-mono tabular-nums text-[11.5px] uppercase tracking-[0.22em] text-[var(--ink-mute)]">
@@ -289,7 +282,7 @@ function Benefits() {
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -315,7 +308,7 @@ function Audience() {
               <h2 className="font-medium text-[clamp(2rem,5vw,4.25rem)] h-display text-[var(--ink)]">
                 Lagd for lokale{" "}
                 <span className="italic font-normal text-[var(--ink-mute)]">
-                  bedrifter som leverer faget sitt —
+                  bedrifter som leverer faget sitt,
                 </span>{" "}
                 ikke nettsider.
               </h2>
@@ -363,12 +356,7 @@ function Testimonial() {
           </div>
         </Reveal>
 
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <Reveal>
           <div className="bezel-shell">
             <div className="bezel-core p-9 md:p-14 lg:p-16">
               {/* Quote mark */}
@@ -425,7 +413,7 @@ function Testimonial() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </Reveal>
       </div>
     </section>
   );
@@ -460,13 +448,7 @@ function Pricing() {
         </div>
 
         {/* 3-line cost breakdown */}
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6"
-        >
+        <Reveal className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-6">
           {/* 01 — Engangspris */}
           <div className="bezel-shell">
             <div className="bezel-core h-full p-7 md:p-8 flex flex-col">
@@ -549,11 +531,11 @@ function Pricing() {
                 </li>
               </ul>
               <p className="mt-4 text-[12.5px] leading-[1.55] text-[var(--ink-mute)]">
-                Jeg hjelper deg å sette opp begge — du står som eier.
+                Jeg hjelper deg å sette opp begge, du står som eier.
               </p>
             </div>
           </div>
-        </motion.div>
+        </Reveal>
 
         {/* Inclusions list */}
         <Reveal delay={0.2}>
@@ -564,7 +546,7 @@ function Pricing() {
                   Dette er inkludert i engangsprisen
                 </h3>
                 <span className="text-[11px] uppercase tracking-[0.2em] text-[var(--ink-faint)]">
-                  Levering på 1–2 uker
+                  Levering på 1-2 uker
                 </span>
               </div>
               <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3.5">
@@ -638,13 +620,13 @@ function About() {
                 <span className="italic font-normal text-[var(--ink-mute)]">
                   {" "}enkle, ryddige nettsider{" "}
                 </span>
-                som faktisk virker på mobil — uten å koste mer enn det de skal.
+                som faktisk virker på mobil, uten å koste mer enn det de skal.
               </p>
             </Reveal>
             <Reveal delay={0.2}>
               <p className="mt-7 text-[15.5px] md:text-[16px] leading-[1.7] text-[var(--ink-soft)] max-w-2xl">
                 De fleste håndverkere og servicebedrifter jeg jobber med har
-                ingen tid til å fikse nettside selv — og ingen lyst til å betale
+                ingen tid til å fikse nettside selv, og ingen lyst til å betale
                 tusenvis i måneden til et byrå. Jeg lager én ryddig side, til
                 fast pris, som du eier og kan stole på.
               </p>

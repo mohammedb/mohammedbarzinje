@@ -1,33 +1,41 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface RevealProps {
-    children: React.ReactNode;
-    width?: "fit-content" | "100%";
+    children: ReactNode;
     delay?: number;
-    duration?: number;
-    yOffset?: number;
     className?: string;
 }
 
-// Fades content up once it scrolls into view. MotionProvider (reducedMotion="user") drops the movement.
-export const Reveal = ({
-    children,
-    width = "100%",
-    delay = 0,
-    duration = 0.8,
-    yOffset = 24,
-    className,
-}: RevealProps) => (
-    <motion.div
-        initial={{ opacity: 0, y: yOffset }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-        transition={{ duration, delay, ease: [0.16, 1, 0.3, 1] }}
-        style={{ width }}
-        className={className}
-    >
-        {children}
-    </motion.div>
-);
+// Only queue items that begin below the fold. Server HTML and no-JS visits stay readable.
+export function Reveal({ children, delay = 0, className }: RevealProps) {
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || !("IntersectionObserver" in window)) return;
+        if (el.getBoundingClientRect().top < window.innerHeight) return;
+        el.dataset.reveal = "ready";
+        const done = () => {
+            el.dataset.reveal = "in";
+            observer.disconnect();
+        };
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) done();
+        }, { rootMargin: "0px 0px 6% 0px" });
+        observer.observe(el);
+        el.addEventListener("focusin", done, { once: true });
+        return () => {
+            observer.disconnect();
+            el.removeEventListener("focusin", done);
+            delete el.dataset.reveal;
+        };
+    }, []);
+
+    return (
+        <div ref={ref} className={cn("reveal", className)} style={{ "--wait": `${delay}s` } as CSSProperties}>
+            {children}
+        </div>
+    );
+}
