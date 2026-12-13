@@ -1,15 +1,27 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check } from "lucide-react";
-import { useEffect, useSyncExternalStore } from "react";
+import { Check, X } from "lucide-react";
+import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
-type Toast = { id: number; message: string; ok: boolean };
+type Toast = {
+    id: number;
+    message: string;
+    ok: boolean;
+    dialog: HTMLDialogElement | null;
+    trigger?: HTMLButtonElement | null;
+    manual?: string;
+};
 
 let current: Toast | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let serial = 0;
+let request = 0;
 const listeners = new Set<() => void>();
+
+function openDialog() {
+    return document.querySelector<HTMLDialogElement>("dialog[open]");
+}
 
 function emit() {
     listeners.forEach((listener) => listener());
@@ -17,8 +29,34 @@ function emit() {
 
 function subscribe(listener: () => void) {
     listeners.add(listener);
+    return () => { listeners.delete(listener); };
+}
+
+// Mount the live region inside the modal before its first announcement.
+function watchContext(listener: () => void) {
+    const observer = new MutationObserver((changes) => {
+        for (const { target } of changes) {
+            if (!(target instanceof HTMLDialogElement)) continue;
+            // A manual selection survives close() and would mask the next preview.
+            if (!target.open) {
+                const selection = window.getSelection();
+                if (selection && target.contains(selection.anchorNode)) selection.removeAllRanges();
+            }
+            request++;
+            if (current && current.dialog !== openDialog()) dismiss();
+            listener();
+        }
+    });
+    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+    // A previous role's result must never confirm or open the new brief.
+    const onConfigChange = () => {
+        request++;
+        if (current) dismiss();
+    };
+    window.addEventListener("configchange", onConfigChange);
     return () => {
-        listeners.delete(listener);
+        window.removeEventListener("configchange", onConfigChange);
+        observer.disconnect();
     };
 }
 
@@ -28,79 +66,121 @@ function dismiss() {
     emit();
 }
 
-export function toast(message: string, ok = true) {
-    current = { id: Date.now(), message, ok };
-    emit();
+export function toast(message: string, ok = true, trigger?: HTMLButtonElement | null, manual?: string) {
     clearTimeout(timer);
-    timer = setTimeout(dismiss, 2400);
+    current = { id: ++serial, message, ok, dialog: openDialog(), trigger, manual };
+    emit();
+    if (!manual) timer = setTimeout(dismiss, ok ? 2600 : 6000);
+}
+
+function copyWithSelection(text: string, dialog: HTMLDialogElement | null) {
+    // Embedded browsers can block the async API. Only the top layer can take focus.
+    const prior = document.activeElement;
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.readOnly = true;
+    area.tabIndex = -1;
+    area.className = "copy-buffer";
+    (dialog ?? document.body).appendChild(area);
+    try {
+        area.focus({ preventScroll: true });
+        area.select();
+        return document.execCommand("copy");
+    } catch {
+        return false;
+    } finally {
+        area.remove();
+        if (prior instanceof HTMLElement) prior.focus({ preventScroll: true });
+    }
 }
 
 export async function copyText(text: string, message: string, onBlocked?: () => void) {
+    const id = ++request;
+    const dialog = openDialog();
+    // A touch browser may leave focus on the previous element after a tap.
+    const focused = document.activeElement;
+    const trigger = focused instanceof HTMLButtonElement && focused.querySelector(".lucide-copy")
+        ? focused
+        : (dialog ?? document).querySelector<HTMLButtonElement>("button:is(:active, :hover):has(.lucide-copy)")
+            ?? dialog?.querySelector<HTMLButtonElement>("button:has(.lucide-copy)");
+    const stillCurrent = () => id === request && dialog === openDialog() && trigger?.isConnected !== false;
     try {
         await navigator.clipboard.writeText(text);
     } catch {
-        // In-app browsers (LinkedIn, Instagram) often block the async clipboard API
-        const area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        const prior = document.activeElement;
-        (document.querySelector("dialog[open]") ?? document.body).appendChild(area);
-        let copied = false;
-        try {
-            area.select();
-            copied = document.execCommand("copy");
-        } catch {
-            // Some embedded browsers disable both clipboard APIs.
-        } finally {
-            area.remove();
-            if (prior instanceof HTMLElement) prior.focus({ preventScroll: true });
-        }
-        if (!copied) {
+        if (!stillCurrent()) return false;
+        if (!copyWithSelection(text, dialog)) {
             if (onBlocked) onBlocked();
-            else toast("Couldn't copy. Select the text instead.", false);
+            else toast("Copy manually", false, trigger, text);
             return false;
         }
     }
-    toast(message);
+    if (stillCurrent()) toast(message, true, trigger);
     return true;
 }
 
-export function Toaster() {
-    const reduce = useReducedMotion();
-    const item = useSyncExternalStore(
-        subscribe,
-        () => current,
-        () => null
-    );
-
-    // A native modal sits above all document stacking contexts. Its feedback
-    // belongs to this opening only, even when the next preview opens immediately.
-    const modal = item && document.querySelector("dialog[open]");
-    useEffect(() => {
-        if (!modal) return;
-        modal.addEventListener("close", dismiss);
-        return () => modal.removeEventListener("close", dismiss);
-    }, [modal]);
-
-    const notice = (
-        <div role="status" aria-live="polite" className="notice">
-            <AnimatePresence>
-                {item && (
-                    <motion.div
-                        key={item.id}
-                        initial={{ opacity: 0, y: -8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: reduce ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                        {item.ok && <Check size={18} strokeWidth={2.25} aria-hidden="true" />}
-                        {item.message}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+function ManualCopy({ text, trigger }: { text: string; trigger: Toast["trigger"] }) {
+    const group = trigger?.parentElement;
+    const inline = group?.matches(".contact-direct, .menu-bottom");
+    const close = () => {
+        dismiss();
+        // The original control is visible again once the field unmounts.
+        requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+    };
+    const field = (
+        <div
+            className={inline ? "manual-copy" : "manual-copy notice"}
+            onBlur={(event) => {
+                if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) dismiss();
+            }}
+            onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    close();
+                }
+            }}
+        >
+            <label className="label" htmlFor="manual-text">Copy manually</label>
+            <textarea
+                id="manual-text"
+                readOnly
+                autoFocus
+                rows={text.includes("\n") ? 4 : 1}
+                wrap="off"
+                value={text}
+                onFocus={(event) => event.currentTarget.select()}
+            />
+            <button type="button" aria-label="Close copy instructions" onClick={close}>
+                <X size={19} aria-hidden="true" />
+            </button>
         </div>
     );
-    return modal ? createPortal(notice, modal.querySelector("[data-notice-slot]") ?? modal) : notice;
+    return group && inline ? createPortal(field, group) : field;
+}
+
+export function Toaster() {
+    const dialog = useSyncExternalStore(watchContext, openDialog, () => null);
+    const item = useSyncExternalStore(subscribe, () => current, () => null);
+    const slot = dialog?.querySelector("[data-notice-slot]");
+    const confirmation = !slot && item?.ok && item.trigger?.isConnected ? item.trigger : null;
+    const notice = (
+        <>
+            <div role="status" aria-atomic="true" className={item && !confirmation && !item.manual ? "notice" : "sr-only"}>
+                {item && (
+                    <div key={item.id}>
+                        {item.ok && <Check size={20} strokeWidth={2.3} aria-hidden="true" />}
+                        {item.message}
+                    </div>
+                )}
+            </div>
+            {item && confirmation && createPortal(
+                <span className="copy-confirmation" aria-hidden="true" key={item.id}>
+                    <span>Copied</span> <Check size={18} aria-hidden="true" />
+                </span>,
+                confirmation
+            )}
+            {item?.manual && <ManualCopy key={item.id} text={item.manual} trigger={item.trigger} />}
+        </>
+    );
+    return dialog ? createPortal(notice, slot ?? dialog) : notice;
 }
