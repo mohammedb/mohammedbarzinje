@@ -1,14 +1,14 @@
 "use client";
 
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Copy, X } from "lucide-react";
+import { ArrowDownRight, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ActionDock } from "@/components/ui/action-dock";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { ConfigSwitch } from "@/components/ui/config-switch";
+import { ChapterScale } from "@/components/ui/nav/chapter-scale";
+import { MenuTools } from "@/components/ui/nav/menu-tools";
 import { ProfileLink } from "@/components/ui/nav/profile-link";
-import { copyText } from "@/components/ui/toast";
 import { profile } from "@/lib/profile";
 
 const links = [
@@ -28,44 +28,78 @@ function SectionLink({
     return onHome ? <a href={`#${id}`} {...props} /> : <ProfileLink section={id} {...props} />;
 }
 
+function Wordmark({ onHome, onClick }: { onHome: boolean; onClick?: () => void }) {
+    return (
+        <SectionLink id="top" onHome={onHome} className="wordmark" aria-label={`${profile.name}, home`} onClick={onClick}>
+            <BrandMark />
+            <span>{profile.name}</span>
+        </SectionLink>
+    );
+}
+
+// showModal() makes the page inert. Include links even where the browser
+// skips them on Tab, and wrap without handing focus to the address bar.
+function cycleFocus(event: React.KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== "Tab" || event.altKey || event.metaKey || event.ctrlKey) return;
+    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("a[href], button, input"))
+        .filter((element) => element.tabIndex >= 0 && !element.matches(":disabled") && element.getClientRects().length);
+    const index = controls.findIndex((element) => element === event.target);
+    const next = controls[index + (event.shiftKey ? -1 : 1)];
+    event.preventDefault();
+    (next ?? (event.shiftKey ? controls.at(-1) : controls[0]))?.focus();
+}
+
 export function Navbar() {
-    const onHome = usePathname() === "/";
+    const path = usePathname();
+    const onHome = path === "/";
     const dialog = useRef<HTMLDialogElement>(null);
-    const [open, setOpen] = useState(false);
+    const closeButton = useRef<HTMLButtonElement>(null);
+    // Skip the offscreen dial and artwork on first paint. Once opened,
+    // keep them mounted through the exit transition and subsequent visits.
+    const [menuState, setMenuState] = useState<"idle" | "open" | "closed">("idle");
     const [current, setCurrent] = useState("");
     const [scrolled, setScrolled] = useState(false);
     const [showCV, setShowCV] = useState(!onHome);
 
     useEffect(() => {
         const menu = dialog.current;
-        const desktop = window.matchMedia("(min-width: 64rem)");
-        const closeOnDesktop = () => { if (desktop.matches) menu?.close(); };
-        const actions = document.getElementById("hero-actions");
-        const header = document.querySelector<HTMLElement>(".site-header");
+        const header = menu?.closest("header");
+        const trigger = header?.querySelector<HTMLButtonElement>(".main-nav .menu-trigger");
+        const downloads = Array.from(document.querySelectorAll("main a[download]"));
         const sections = links.map(({ id }) => document.getElementById(id)).filter((s) => s !== null);
         let frame = 0;
         const read = () => {
             frame = 0;
             const line = Math.min(window.innerHeight * 0.35, 300);
             const bottom = Math.ceil(window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2;
-            const section = sections.filter((s) => s.getBoundingClientRect().top <= line).at(-1);
+            const section = sections.findLast((s) => s.getBoundingClientRect().top <= line);
             const active = onHome && bottom ? "contact" : section?.id ?? "";
-            const inline = actions?.getBoundingClientRect();
-            const cvInView = inline && inline.bottom > (header?.offsetHeight ?? 0) && inline.top < window.innerHeight - 24;
+            const edge = header?.offsetHeight ?? 0;
+            const cvInView = downloads.some((link) => {
+                const { top, bottom, height } = link.getBoundingClientRect();
+                const exposed = Math.min(bottom, window.innerHeight) - Math.max(top, edge);
+                return height > 0 && exposed >= Math.min(height, 44);
+            });
             setScrolled(window.scrollY > 8);
             setCurrent(active);
-            setShowCV(!cvInView && active !== "contact");
+            setShowCV(!cvInView);
         };
         const update = () => { if (!frame) frame = requestAnimationFrame(read); };
-        const resize = new ResizeObserver(update);
+        const resize = new ResizeObserver(() => {
+            // Text size and available width both affect which layout fits.
+            if (menu?.open && !trigger?.getClientRects().length) {
+                menu.close();
+                header?.querySelector<HTMLElement>(".main-nav .wordmark")?.focus({ preventScroll: true });
+            }
+            update();
+        });
         resize.observe(document.body);
+        if (trigger) resize.observe(trigger);
         update();
-        desktop.addEventListener("change", closeOnDesktop);
         window.addEventListener("scroll", update, { passive: true });
         window.addEventListener("resize", update);
         return () => {
             resize.disconnect();
-            desktop.removeEventListener("change", closeOnDesktop);
             window.removeEventListener("scroll", update);
             window.removeEventListener("resize", update);
             cancelAnimationFrame(frame);
@@ -73,15 +107,21 @@ export function Navbar() {
     }, [onHome]);
 
     const close = () => dialog.current?.close();
+    const show = (event: React.MouseEvent<HTMLButtonElement>) => {
+        const menu = dialog.current;
+        if (!menu) return;
+        event.currentTarget.focus({ preventScroll: true });
+        menu.showModal();
+        menu.scrollTop = 0;
+        closeButton.current?.focus({ preventScroll: true });
+        setMenuState("open");
+    };
 
     return (
         <header className="site-header" data-scrolled={scrolled}>
-            <a href="#main" className="skip">Skip to content</a>
+            <a href="#main" className="skip btn btn-primary btn-sm">Skip to content</a>
             <nav className="wrap main-nav" aria-label="Main">
-                <SectionLink id="top" onHome={onHome} className="wordmark" aria-label={`${profile.name}, home`}>
-                    <BrandMark />
-                    {profile.name}
-                </SectionLink>
+                <Wordmark onHome={onHome} />
                 <ul className="nav-list">
                     {links.slice(0, -1).map(({ label, id }) => (
                         <li key={id}>
@@ -99,15 +139,13 @@ export function Navbar() {
                     <button
                         type="button"
                         aria-label="Open menu"
-                        aria-expanded={open}
+                        aria-expanded={menuState === "open"}
                         aria-haspopup="dialog"
                         aria-controls="mobile-menu"
                         className="menu-trigger"
-                        onClick={() => { dialog.current?.showModal(); setOpen(true); }}
+                        onClick={show}
                     >
-                        <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">
-                            <path d="M0 6h26M6 14h20" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                        </svg>
+                        <span className="menu-lines" aria-hidden="true" />
                     </button>
                 </div>
             </nav>
@@ -117,50 +155,45 @@ export function Navbar() {
                 className="nav-sheet"
                 aria-label="Site navigation"
                 data-lenis-prevent=""
-                onClose={() => setOpen(false)}
+                onKeyDown={cycleFocus}
+                onClose={(event) => { if (!event.currentTarget.open) setMenuState("closed"); }}
             >
                 <div className="wrap menu-content">
                     <div className="menu-top">
-                        <SectionLink id="top" onHome={onHome} className="wordmark" onClick={close}>
-                            <BrandMark />
-                            {profile.name}
-                        </SectionLink>
-                        <button className="menu-trigger" type="button" aria-label="Close menu" onClick={close}>
-                            <X size={30} strokeWidth={1.5} aria-hidden="true" />
+                        <Wordmark onHome={onHome} onClick={close} />
+                        <button ref={closeButton} className="menu-trigger" type="button" aria-label="Close menu" onClick={close}>
+                            <span className="menu-lines" aria-hidden="true" />
                         </button>
                     </div>
-                    <nav aria-label="Site sections">
-                        {links.map(({ label, id }, i) => (
-                            <SectionLink key={id} onHome={onHome} id={id} onClick={close} aria-current={id === current ? "location" : undefined}>
-                                <span className="label" aria-hidden="true">0{i + 1}</span>
-                                {label}
-                                <ArrowDownRight aria-hidden="true" />
-                            </SectionLink>
-                        ))}
-                        <Link href="/case-studies" onClick={close}>
-                            <span className="label" aria-hidden="true">07</span>
-                            Case studies
-                            <ArrowRight aria-hidden="true" />
-                        </Link>
-                    </nav>
-                    {onHome && (
-                        <div className="menu-role">
-                            <p className="label" id="menu-role-label">Show highlights for</p>
-                            <ConfigSwitch labelledBy="menu-role-label" size="sm" />
-                        </div>
+                    {menuState !== "idle" && (
+                        <>
+                            <nav className="menu-index" aria-label="Site sections">
+                                <span className="menu-wheel" aria-hidden="true"><span className="dial-face" /></span>
+                                {links.map(({ label, id }, i) => (
+                                    <SectionLink
+                                        key={id}
+                                        className="menu-chapter"
+                                        onHome={onHome}
+                                        id={id}
+                                        onClick={close}
+                                        aria-current={id === current ? "location" : undefined}
+                                    >
+                                        <span className="chapter-name">{label}</span>
+                                        <ChapterScale index={i} />
+                                    </SectionLink>
+                                ))}
+                                <Link
+                                    href="/case-studies"
+                                    className="menu-cases text-link"
+                                    onClick={close}
+                                    aria-current={path === "/case-studies" ? "page" : undefined}
+                                >
+                                    Case studies <ArrowRight aria-hidden="true" />
+                                </Link>
+                            </nav>
+                            <MenuTools close={close} chapter={onHome ? current : null} />
+                        </>
                     )}
-                    <div className="menu-bottom">
-                        <a href={profile.cv} download={profile.cvFileName} className="btn btn-primary">
-                            Download CV <ArrowDown size={18} aria-hidden="true" />
-                        </a>
-                        <a className="text-link" href={`mailto:${profile.email}`}>Email me <ArrowUpRight aria-hidden="true" /></a>
-                        <button type="button" className="text-link" onClick={() => copyText(profile.email, "Email copied")}>
-                            Copy email <Copy aria-hidden="true" />
-                        </button>
-                        <a className="text-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-                            LinkedIn <ArrowUpRight aria-hidden="true" />
-                        </a>
-                    </div>
                 </div>
             </dialog>
         </header>

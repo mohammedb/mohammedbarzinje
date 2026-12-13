@@ -10,22 +10,24 @@ interface ConfigSwitchProps {
     labelledBy: string;
     size?: "md" | "sm";
     className?: string;
+    anchorId?: string;
 }
 
 // CSS sets the selector's position from data-config before hydration.
-export function ConfigSwitch({ labelledBy, size = "md", className }: ConfigSwitchProps) {
+export function ConfigSwitch({ labelledBy, size = "md", className, anchorId }: ConfigSwitchProps) {
     const active = useConfig();
     const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
     const select = (id: ConfigId, focus = false) => {
         const button = buttons.current[CONFIGS.indexOf(id)];
         if (id !== active) {
-            // The gallery above the closing switch can change height. Keep this
-            // control under the pointer in browsers without scroll anchoring.
-            const top = button?.getBoundingClientRect().top;
+            // The gallery can change height. Keep the current chapter in place
+            // under the menu, or the inline switch under the pointer.
+            const anchor = anchorId ? document.getElementById(anchorId) : button;
+            const top = anchor?.getBoundingClientRect().top;
             setConfig(id);
-            if (button && top !== undefined) {
-                const delta = button.getBoundingClientRect().top - top;
+            if (anchor && top !== undefined) {
+                const delta = anchor.getBoundingClientRect().top - top;
                 if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
             }
         }
