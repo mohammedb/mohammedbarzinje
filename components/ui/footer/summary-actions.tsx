@@ -1,9 +1,64 @@
 import { Copy, Eye, X } from "lucide-react";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { copyText, toast } from "@/components/ui/toast";
 import { useConfig } from "@/lib/hooks/use-config";
 import { hiringSummary } from "@/lib/profile";
+
+function SummaryFields({ block }: { block: string }) {
+    return (
+        <span className="brief-fields">
+            {block.split("\n").map((line, index) => {
+                const split = line.indexOf(":") + 1;
+                // Narrow previews can wrap at the domain or query without
+                // inserting spaces or soft hyphens into a copied address.
+                const parts = line.slice(split).split(/(?<=www\.)|(?=\/\?|@)/);
+                return (
+                    <Fragment key={line}>
+                        {index > 0 && "\n"}
+                        <span className="brief-field">
+                            <span className="brief-key">{line.slice(0, split)}</span>
+                            {parts.map((part, i) => (
+                                <Fragment key={part}>{i > 0 && <wbr />}{part}</Fragment>
+                            ))}
+                        </span>
+                    </Fragment>
+                );
+            })}
+        </span>
+    );
+}
+
+// Set the note as one selectable paragraph. Its actual line breaks survive
+// native Copy, including in WebKit, which collapses gaps between paragraphs.
+function SummaryNote({ text }: { text: string }) {
+    const [identity, ...paragraphs] = text.split("\n\n");
+    const [name, byline] = identity.split("\n");
+    const [role, ...location] = byline.split(", ");
+
+    return (
+        <p className="brief-note">
+            <span className="brief-identity">
+                <svg className="brief-stamp" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="41" fill="var(--accent)" />
+                    <circle cx="50" cy="50" r="46" pathLength="30" fill="none" stroke="currentColor"
+                        strokeWidth="6" strokeDasharray=".16 .84" strokeDashoffset=".58" />
+                    <path d="M50 0v8" stroke="currentColor" strokeWidth="4" />
+                </svg>
+                <strong className="brief-name">{name}</strong>{"\n"}
+                <strong>{role}</strong>, <span className="brief-location">{location.join(", ")}</span>
+            </span>
+            {paragraphs.map((block) => (
+                <Fragment key={block}>
+                    {"\n\n"}
+                    {block.includes("\n")
+                        ? <SummaryFields block={block} />
+                        : <span className="brief-paragraph">{block}</span>}
+                </Fragment>
+            ))}
+        </p>
+    );
+}
 
 export function SummaryActions() {
     const preview = useRef<HTMLDialogElement>(null);
@@ -22,7 +77,7 @@ export function SummaryActions() {
         openPreview();
         const note = body.current?.querySelector("p");
         if (note) window.getSelection()?.selectAllChildren(note);
-        toast("Couldn't copy. Use Copy on the selection.", false);
+        toast("Text selected. Use Copy.", false);
     });
 
     return (
@@ -34,11 +89,11 @@ export function SummaryActions() {
                 <button
                     type="button"
                     className="text-link summary-preview"
-                    aria-label="Preview hiring summary"
                     aria-haspopup="dialog"
+                    title="Preview hiring summary"
                     onClick={openPreview}
                 >
-                    Preview <Eye aria-hidden="true" />
+                    <span>Preview<span className="preview-detail"> full note</span></span> <Eye aria-hidden="true" />
                 </button>
             </div>
             <dialog
@@ -46,6 +101,10 @@ export function SummaryActions() {
                 className="paper brief"
                 aria-labelledby="brief-title"
                 data-lenis-prevent=""
+                onClose={() => {
+                    const selection = window.getSelection();
+                    if (selection && body.current?.contains(selection.anchorNode)) selection.removeAllRanges();
+                }}
                 onClick={(event) => {
                     if (event.target === event.currentTarget) preview.current?.close();
                 }}
@@ -57,7 +116,7 @@ export function SummaryActions() {
                     </button>
                 </div>
                 <div className="brief-body" ref={body} tabIndex={0} role="region" aria-label="Summary text">
-                    <p>{text}</p>
+                    <SummaryNote text={text} />
                 </div>
                 <div className="brief-foot" data-notice-slot="">
                     <button type="button" onClick={copy} className="btn btn-dark btn-sm">
