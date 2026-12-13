@@ -10,11 +10,11 @@
   --surface: #20221f;
   --surface-hi: #2c2e2a;
   --ink: #f6f6ef;
-  --ink-soft: #c3c5bf;
-  --muted: #a0a49a;
-  --faint: #6d7068;
-  --line: rgb(246 246 239 / 18%);
-  --line-strong: rgb(246 246 239 / 40%);
+  --ink-soft: #ced0c8;
+  --muted: #b2b5ab;
+  --faint: #777b71;
+  --line: rgb(246 246 239 / 22%);
+  --line-strong: rgb(246 246 239 / 44%);
   --accent: var(--lime);
   --accent-ink: var(--carbon);
   --selection: var(--lime);
@@ -32,28 +32,55 @@ main:has(> .cover) {
   background-color: var(--canvas);
 }
 
-.nav-sheet { --canvas: var(--raised); }
+.featured, .nav-sheet { --canvas: var(--raised); }
 
 /* Keep the fluorescent indexes distinct from the fine metal divisions. */
 .portrait-dial .dial-rim { color: var(--muted); }
 
-/* Keep the case study prominent beside an external product link. */
-.feature-links .secondary-link:not(:hover, :focus-visible) { --accent: var(--ink-soft); }
+/* Keep the current tick visible while the next chapter takes the spotlight. */
+.menu-index:has(.menu-chapter:focus-visible) .menu-chapter:not(:focus-visible) { --accent: var(--ink); }
+@media (hover: hover) {
+  .menu-index:has(.menu-chapter:hover) .menu-chapter[aria-current]:not(:hover, :focus-visible) {
+    --accent: var(--ink);
+  }
+}
+
+/* The secondary destination underlines in white. Keep lime on the case study. */
+.feature-links .secondary-link { --link-ink: var(--ink); }
+
+/* The final match needs to read differently from the wins even in grayscale. */
+.match-tally { color: var(--faint); }
 
 /* Fade the rear rings into graphite. Older engines inherit the solid stroke. */
 .capability-drawing ellipse {
   color: color-mix(in srgb, var(--faint), var(--accent) calc(100% * sibling-index() / sibling-count()));
 }
 
+@media (forced-colors: none) {
+  /* Dark graduations on lime anticipate the closing dial. Only the top
+     plate of the stack receives the full accent. */
+  .ring-layer:first-of-type { --accent: color-mix(in srgb, var(--lime) 44%, var(--canvas)); }
+  .ring-layer:nth-of-type(2) { --accent: color-mix(in srgb, var(--lime) 70%, var(--canvas)); }
+  .capability-drawing ellipse[fill]:not([fill="none"]) {
+    fill: var(--accent);
+    color: var(--canvas);
+  }
+  .capability-drawing :is(path + ellipse, .ring-layer > ellipse:last-child) {
+    fill: var(--canvas);
+    color: var(--canvas);
+  }
+  .capability-drawing path:not([stroke-dasharray]) { color: var(--carbon); }
+}
+
 .paper, .highlighter {
   color-scheme: light;
   --canvas: var(--paper);
   --ink: var(--carbon);
-  --ink-soft: #41443e;
-  --muted: #595c55;
+  --ink-soft: #3b3e38;
+  --muted: #4d504a;
   --faint: #82847b;
-  --line: rgb(16 17 16 / 23%);
-  --line-strong: rgb(16 17 16 / 50%);
+  --line: rgb(16 17 16 / 26%);
+  --line-strong: rgb(16 17 16 / 54%);
   --selection: var(--carbon);
   --selection-ink: var(--paper);
   color: var(--ink);
@@ -65,8 +92,19 @@ main:has(> .cover) {
   --accent-ink: var(--paper);
 }
 
-/* Only the active date takes the highlighter. The dial prints in two inks. */
-.paper [data-reading="true"] .date::before { --accent: var(--lime); }
+/* Paper and lime are close in luminance. Mark the leading edge in carbon. */
+.paper [data-reading="true"] .date::before {
+  --accent: var(--lime);
+  box-shadow: inset 3px 0 var(--ink);
+}
+
+/* Swap ink and paper together. Interpolating both hides the arrow midway. */
+.paper .career-steps button { transition: transform var(--link-time) var(--out); }
+
+/* Keep the reading surface on paper. Tint just the copy action strip. */
+.brief-foot { background-color: color-mix(in srgb, var(--lime) 19%, var(--paper)); }
+.brief-foot .btn-dark:not(:focus-visible) { box-shadow: inset 0 0 0 2px var(--carbon); }
+.brief-head button { --accent: color-mix(in srgb, var(--carbon) 10%, var(--paper)); }
 
 @media screen and (forced-colors: none) {
   /* The dial is isolated. Reverse the ticks where the carbon arc passes under them. */
@@ -92,6 +130,17 @@ main:has(> .cover) {
     --line: var(--faint);
     --line-strong: var(--ink);
   }
+}
+
+@media (forced-colors: active) {
+  /* SVG text doesn't get the browser's automatic backing over photos. */
+  .record-figures {
+    background-color: Canvas;
+    --accent: CanvasText;
+    --faint: GrayText;
+  }
+  .capability-drawing { --canvas: Canvas; stroke: CanvasText; }
+  .contact-dial { --accent: Canvas; }
 }
 
 /* The independent Norwegian service page uses light surfaces. */
