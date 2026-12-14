@@ -66,6 +66,7 @@ Mohammed Barzinje's portfolio and recruiter landing page uses Next.js 16 (App Ro
 - American spelling ("personalized").
 - The FAQ section and the FAQPage JSON-LD both render `faqs` from `lib/profile.ts`, so edit it there.
 - Facts (titles, dates, education, languages, venture status) must match the CV and the candidate profile in the ai-job-search project (`.claude/skills/job-application-assistant/01-candidate-profile.md` there). It records corrections including no bachelor's degree, no Scrum or sprint experience, and ReddMaten never launched.
+- Enkelt.ai is now Orgside (https://orgside.com; enkelt.ai redirects there). Use Orgside in all copy, links and structured data. Only the CV PDF still says Enkelt.ai until it is rebuilt.
 
 ### Path Aliases
 
