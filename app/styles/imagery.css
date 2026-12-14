@@ -6,6 +6,10 @@
 }
 .clients img[alt="Esports World Cup"] { scale: 1.21; }
 
+/* Each placement selects its own size. Keep the same square dial in the
+   navigation, hiring note and sign-off. */
+.brand-mark { height: auto; color: var(--accent); }
+
 /* Square terminals echo the index marks. Scale the diagonals optically
    without changing the space reserved for the arrows or their hover travel. */
 .lucide:is([class*="lucide-arrow-"], .lucide-plus, .lucide-x) {
@@ -28,8 +32,10 @@
   letter-spacing: -.07em;
   font-kerning: none;
 }
-.skill-growth .capability-drawing text:first-of-type { font-size: 111px; }
-.skill-leadership .capability-drawing text:first-of-type { font-size: 122px; }
+.skill-growth .capability-drawing text:first-of-type {
+  font-size: 113px;
+  letter-spacing: -.048em;
+}
 .capability-drawing .skill-unit { font: 600 17px var(--mono); letter-spacing: .09em; }
 @media (min-width: 47rem) {
   .capability-drawing text:first-of-type { translate: 0 -10px; }
@@ -40,7 +46,15 @@
 /* On a phone the caption is directly beside the figure. */
 @media (width < 47rem) {
   .capability-drawing .skill-unit { display: none; }
-  .day-marks { stroke-dasharray: 2 2; }
+}
+
+/* At 51-70px there is room for the year boundaries alone. Keep the
+   inner edge of the selection just inside the ends of those strokes. */
+@media (max-width: 37.99rem), (max-width: 46.99rem) and (min-height: 31rem) {
+  .years-track path:not(.years-major) { display: none; }
+  .years-track .years-major { stroke-width: 17; }
+  .years-face .years-range { mask-image: radial-gradient(closest-side, transparent 60%, black 62%); }
+  .years-face .years-hand::before { width: 5%; left: 47.5%; height: 26%; }
 }
 
 .leader {
@@ -249,245 +263,293 @@
   filter: drop-shadow(.1cqw .53cqw .36cqw #361c0878)
     drop-shadow(.95cqw 1.35cqw 1.3cqw #502a1263);
 }
+
+/* Register the full-size cover to the sample at the eyes. A little room
+   above the hair keeps the silhouette intact at both slider endpoints. */
+.book-comparison .book-pair img { top: 45.5%; }
+.book-pair .book-illustration img { translate: -41.1% -39.88%; }
+/* On a stacked spread the pointer ends at the frame, clear of the grip
+   when the photo is slid all the way to the left. */
+@media (max-width: 37.99rem), (max-width: 55.99rem) and (min-height: 31rem) {
+  .feature-plate:has(.book-pair:not([hidden])) + .feature-body .leader {
+    width: 2.2rem;
+    top: calc(-1 * var(--credit-gap));
+  }
+}
+
 .art-dashboard {
   container-type: size;
-  background: linear-gradient(145deg, #98b6e7, #d8e8ff 58%, #98b4e5);
+  --match-paper: #bddaff;
+  background: var(--match-paper);
+  color: #0d2b55;
 }
-.match-dial { object-fit: cover; }
-/* The Product Lead spread shares one sheet of acrylic with the figures.
-   Keep its rim beside the interface and the quiet center under the type. */
-@container (aspect-ratio > 2) {
-  .match-dial {
-    transform: scaleX(-1);
-    object-position: center 46%;
-    mask-image: linear-gradient(90deg, black 35%, #0003 57%, transparent 88%);
-  }
+/* In the wide Product Lead print the ten paths have a separate column.
+   Measure the countdown and both source panels inside the remaining area. */
+.dashboard-scene {
+  container-type: size;
+  background: var(--match-paper);
+  --ink-on-blue: #0b2446;
+  --inspect: var(--art-time) var(--fluid);
+  --schedule-width: min(61cqw, 93cqh);
+  --timer-x: calc(97cqw - .495 * var(--schedule-width));
+  --timer-y: calc(40cqh - .166 * var(--schedule-width));
+  --clock-foot: 15.7cqh;
+  --closeup: var(--relief, 1);
 }
-@container (aspect-ratio < 1) {
-  .match-dial {
-    transform: scaleX(-1);
-    object-position: 13% center;
-    mask-image: linear-gradient(black 23%, #000a 41%, transparent 74%);
-  }
+.match-closeup, .dashboard-sheets {
+  position: absolute;
+  inset: 0;
+}
+/* Open the close-up over the countdown in the schedule. The source is
+   always there beneath it, including when the motion reverses mid-turn. */
+.match-closeup {
+  background: var(--match-paper);
+  clip-path: circle(calc(111% * var(--closeup)) at var(--timer-x) var(--timer-y));
+  transition: clip-path .7s var(--turn);
+}
+.match-pairing {
+  position: absolute;
+  top: 5.5%;
+  left: 4.25%;
+  width: 76%;
+  /* Keep the source white at white while darkening the time and map. */
+  filter: brightness(.8) contrast(1.67);
+  mix-blend-mode: multiply;
+  opacity: var(--closeup);
+  transition: opacity .18s ease calc(.27s * var(--closeup));
+}
+.match-clocks {
+  position: absolute;
+  inset: auto 3.1% var(--clock-foot);
+  display: flex;
+  gap: 1.8cqw;
+  background: var(--match-paper);
+  /* Each scale is 30.07% of the frame width. In the schedule, its
+     corresponding digit is just under a fifth of that size. */
+  transform: translate(
+    calc((var(--timer-x) - 50cqw) * (1 - var(--closeup))),
+    calc((var(--timer-y) - 100cqh + var(--clock-foot) + 15.03cqw) * (1 - var(--closeup)))
+  ) scale(calc(.19 + .81 * var(--closeup)));
+  transition: transform var(--art-time) var(--turn);
+}
+.match-clocks > div {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 1;
+}
+.match-scale { position: absolute; inset: 0; width: 100%; }
+.match-scale circle { stroke: #6793cf; }
+.match-scale circle + circle { stroke: currentColor; }
+.match-clocks img {
+  position: absolute;
+  width: 46%;
+  left: 27%;
+  top: 17%;
+  mix-blend-mode: multiply;
+  filter: brightness(1.045);
+}
+/* These legends are part of the scale. Keep them within the aperture
+   even when the browser increases the surrounding text size. */
+.match-clocks span {
+  position: absolute;
+  top: 60%;
+  width: 100%;
+  color: var(--ink-on-blue);
+  font: 590 min(3.65cqw, clamp(.625rem, 3.2cqw, 1.125rem))/1.18 var(--mono);
+  letter-spacing: .05em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.match-key {
+  display: flex;
+  position: absolute;
+  inset: auto 4.7% 5.25%;
+  align-items: center;
+  gap: 1em;
+  font-size: min(4.6cqw, clamp(.8125rem, 2.15cqw, 1rem));
+  line-height: 1.2;
+}
+.match-key span { color: var(--ink-on-blue); }
+.match-key span:first-child { flex: none; }
+.match-key span + span {
+  flex: auto;
+  display: flex;
+  gap: inherit;
+  align-items: center;
+  justify-content: end;
+  opacity: var(--closeup);
+  transition: opacity .18s ease calc(.36s * var(--closeup));
+}
+.match-key span + span::before {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: currentColor;
+  opacity: .6;
+}
+/* Pull back from the fixture to both full dashboard panels. Keep the
+   original performance gauge large enough to read through the change. */
+.match-screen, .team-screen, .result-lens {
+  --detail: none;
+  position: absolute;
+  transition: transform var(--inspect);
 }
 .match-screen, .team-screen {
-  position: absolute;
-  transition: transform var(--magnify);
+  width: min(61%, 93cqh);
+  right: 3%;
+  border-radius: 2cqw;
+  transform: scale(.94);
 }
-/* Keep the raised keys registered to the countdown in the full schedule.
-   Each origin is a point in the corresponding source screenshot. */
-.match-screen {
-  --detail: translate(4cqw, 4cqh);
-  --window: 44% 35% 26% 36%;
-  --shadow: translate(.5%, 9.8%) scale(.29, .307);
-  width: 80cqh;
-  transform-origin: 50.5% 59%;
-  transform: translate(calc(6cqw + 1.1cqh), 3.55cqh) rotate(-5.5deg) scale(3.125);
-}
-.match-screen .dashboard-detail {
-  top: 41.5%;
-  left: 34.4%;
-  width: 32%;
-}
-/* x100 y446 is the left center of row one on the 1956 × 1108 panel. */
-.team-screen {
-  --detail: translate(calc(96cqw - 100cqh), 39cqh);
-  --window: 24.6% 5.1% 44.1%;
-  --shadow: translate(0, -8.8%) scale(.898, .324);
-  width: 100cqh;
-  transform-origin: 5.1% 40.25%;
-  transform: translate(calc(25cqw - 5.1%), calc(66.5cqh - 40.25%))
-    rotate(-5.5deg) scale(2.7);
-}
-.team-screen .dashboard-detail {
-  top: 20.76%;
-  left: 3.99%;
-  width: 92.02%;
-}
-/* In the paired print, inspect the result before pulling back to the two
-   panels. The lens and the raised key share the original 1960 x 470 crop. */
-:where(:root:not([data-config="lead"])) .team-screen {
-  transform: translate(calc(21cqw - 5.1%), calc(58cqh - 40.25%))
-    rotate(-7deg) scale(var(--result-zoom, 3.68));
-}
-:where(:root:not([data-config="lead"])) .match-screen {
-  transform: translate(14cqw, -68cqh) rotate(-7deg) scale(1.75);
-}
-:root[data-config="lead"] .result-lens { display: none; }
+.match-screen { width: var(--schedule-width); bottom: 60%; }
+.team-screen { top: 42%; }
 .result-lens {
-  --detail: translate(-50%, -50%) scale(.54);
-  position: absolute;
-  width: 16%;
+  width: 33%;
   aspect-ratio: 1;
-  left: 11.45%;
-  top: 35.3%;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #ebf2ff;
-  box-shadow: 0 .09cqh .07cqh #fff, 0 .23cqh .12cqh #5578a4,
-    0 .4cqh #cfe1fa, -.1cqh .65cqh .12cqh #7492bc, .1cqh .9cqh .46cqh #15356761, .25cqh 1.5cqh 1.8cqh #213c6980;
-  transform: translate(-68%, -66%) rotate(7deg);
-  opacity: var(--relief, 1);
-  transition: transform var(--magnify), opacity .2s ease calc(.42s * (1 - var(--relief, 1)));
+  top: calc(45cqh - 16.5cqw);
+  left: 1.8%;
+  transform: scale(.87) rotate(-18deg);
 }
 .result-lens img {
   position: absolute;
-  max-width: none;
-  width: 886%;
-  left: 50%;
-  top: 50%;
-  translate: -8.06% -37.16%;
+  width: 64%;
+  inset: 18%;
+  border-radius: 50%;
 }
-.result-lens::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  border: .16cqh solid #ffffffba;
-  border-radius: inherit;
-  box-shadow: inset 0 0 .14cqh .08cqh #3754829c, inset 0 -.3cqh .4cqh .18cqh #42536966;
-  background: linear-gradient(135deg, #ffffff4d 1%, transparent 28% 56%, #fff1 58%, transparent 69%);
+.result-lens circle { stroke-width: 26; }
+@container (aspect-ratio < 1.43) {
+  .match-pairing { top: 7%; width: 75%; }
+  .match-closeup { --clock-foot: 17.5cqh; }
+  .match-key { bottom: 6%; }
 }
-@container (aspect-ratio < 1.42) {
-  .dashboard-scene { --result-zoom: 3.28; }
-}
-/* Open each crop as its sheet shrinks. Move the shadow with it, without a
-   filter that would resample the demo's small type on a 1x display. */
-.dashboard-scene {
-  --unfold: var(--art-time) var(--crop-ease, cubic-bezier(.17, 1, .2, 1));
-  --magnify: 1.08s var(--turn);
-}
-.dashboard-panel {
-  width: 100%;
-  border-radius: 3% / 6%;
-  clip-path: inset(var(--aperture, var(--window)) round 3% / 6%);
-  transition: clip-path var(--unfold);
-}
-.match-screen::before, .team-screen::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 3% / 6%;
-  box-shadow:
-    0 .18cqh #f7fcff, 0 .34cqh #94afd6, 0 .54cqh #d6e5ff, 0 .78cqh #778ebb,
-    0 1.35cqh 1.5cqh #0b265449, .35cqh 2.35cqh 3.6cqh #18366669;
-  transform: var(--projection, var(--shadow));
-  transition: transform var(--unfold);
-}
-/* The raised keys have tighter rows than the flat dashboard. Match the
-   baselines at the handoff, then bring the keys up to their resting angle. */
-.dashboard-detail {
-  position: absolute;
-  opacity: var(--relief, 1);
-  transform-origin: 50% 43%;
-  transform: scaleY(calc(1.1 - .1 * var(--relief, 1)));
-  transition: opacity .08s ease-in-out calc(.13s + .33s * var(--relief, 1)),
-    transform .34s var(--turn) calc(.46s * var(--relief, 1));
-}
-.dashboard-scene .label {
-  position: absolute;
-  left: 5%;
-  bottom: 7%;
-  color: #142644;
-  font-size: clamp(.8125rem, 2.1cqw, .875rem);
-}
-/* Allow for the approaching sheet as well as its resting position.
-   At large text sizes give the qualifier a line below both sheets. */
-@container (width < 36rem) {
-  .dashboard-scene .label { width: min-content; overflow-wrap: normal; }
-}
-@container (width < 17rem) {
-  .dashboard-scene { bottom: 1.5rem; container-type: size; }
-  .dashboard-scene .label { width: max-content; bottom: -1.2rem; color: var(--carbon); }
-}
-/* The side-by-side layout on short phones gives the art a taller crop.
-   Leave room for the demo label at both ends of the move. */
 @container (aspect-ratio < 1.28) {
-  .team-screen {
-    --detail: translate(calc(96cqw - 84.8cqh), 42.35cqh) rotate(0deg) scale(.84);
-    transform: translate(calc(29cqw - 5.1%), calc(67cqh - 40.25%))
-      rotate(-5.5deg) scale(2.38);
+  .match-pairing { top: 10%; }
+  .match-closeup { --clock-foot: 22cqh; }
+  .match-key { bottom: 9%; }
+}
+@container (width < 22rem) {
+  .match-key { gap: .6em; letter-spacing: .02em; }
+}
+@media (hover: none) {
+  .dashboard-scene {
+    --schedule-width: min(93cqh, 94cqw - 48px);
+    --timer-x: calc(3cqw + .505 * var(--schedule-width));
+  }
+  .match-pairing { max-width: calc(90% - 44px); }
+  .match-screen {
+    left: 3%;
+    right: auto;
+  }
+  .result-lens {
+    width: min(31%, 40cqh);
+    left: 4%;
+    top: 42.5%;
   }
 }
+
 .art-produce { background-color: #efac8c; }
 .produce-scene {
   --detail: scale(1.105) rotate(3deg);
   transform-origin: 40% 55%;
 }
-.art-broadcast { background: #101217; container-type: size; }
-/* Slice the 1440px monitor at the glass. The screen can change height
-   without stretching the knobs, tally light or meter. */
-.broadcast-scene {
-  border: solid transparent;
-  border-width: 5.28cqw 4.93cqw 12.99cqw;
-  border-image: url("/art/program-monitor.webp") 76 71 187 fill;
-}
-.broadcast-display {
-  position: absolute;
-  inset: 0;
-  border-radius: .5cqw;
-  overflow: hidden;
-  background: #101117;
-  mix-blend-mode: screen;
-}
-.broadcast-display::after {
-  position: absolute;
-  content: "";
-  inset: 0;
-  background: repeating-linear-gradient(#01030c12 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 0 1.4cqw .24cqw #020305;
-}
+.art-broadcast { background: #1d1e22; container-type: size; }
 .broadcast-controls {
-  --detail: none;
+  --detail: translateY(-50%);
   position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.06);
+  width: 94%;
+  left: 3%;
+  top: 50%;
+  transform: translateY(-50%) scale(1.06);
   transition: transform var(--art-time) var(--fluid);
 }
 .broadcast-program {
   position: absolute;
   inset: 0;
-  background: #03040f;
+  background: #0f1014;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
   clip-path: inset(0);
   transition: clip-path .72s var(--fluid);
 }
-/* A second lazy crop of the same 1280 × 720 frame. Inset the station
-   mark by four source pixels so downsampling can't pull in the backdrop. */
-.broadcast-ident {
-  position: absolute;
-  left: 5.7%;
-  top: 10.4%;
-  width: 29.5%;
-  aspect-ratio: 266 / 48;
+/* The score takes the entire lower third. Register the channels to the top
+   of its rule, even when the tablet layout changes the frame's proportions. */
+.broadcast-preview {
+  container-type: size;
+  position: relative;
   overflow: hidden;
-}
-.broadcast-ident img {
-  position: absolute;
-  left: -31.58%;
-  top: -100%;
-  width: 481.2%;
-  max-width: none;
-}
-.broadcast-caster {
-  position: absolute;
-  width: 132%;
-  max-width: none;
-  right: -5%;
-  bottom: -8.4%;
-  mask-image: linear-gradient(transparent 24%, black 31%);
+  background: #0f1014;
+  --meter-size: min(98cqw, 200cqh);
 }
 .broadcast-score {
-  position: absolute;
-  left: 5.7%;
-  bottom: 10.8%;
-  width: 49.6%;
-  box-shadow: 0 .3cqw var(--accent), 0 .85cqw 2cqw #07080a70;
+  max-width: none;
+  width: 108%;
+  margin-left: -5.8%;
+  border-top: 1px solid #46474d;
 }
-@container (aspect-ratio < 1.28) {
-  .broadcast-controls { object-fit: contain; background: #1d1e22; }
-  .broadcast-caster { width: 156%; right: -11%; bottom: -4.5%; }
-  .broadcast-ident { top: 9%; width: 34%; }
+.broadcast-meter {
+  position: absolute;
+  inset: auto 0 0;
+  width: var(--meter-size);
+  margin-inline: auto;
+  color: var(--lime);
+}
+.broadcast-meter text { fill: var(--ink); font: 550 12px var(--mono); }
+@media (prefers-reduced-motion: no-preference) {
+  .meter-signal { transition: stroke-dashoffset .56s var(--out) .46s; }
+  .reveal[data-reveal="ready"] .meter-signal { stroke-dashoffset: 62; transition: none; }
+}
+/* Center the headset at x961 in the 1280px frame. Anchor the shoulders
+   to the score and keep a gap between the headset and the inner channel. */
+.broadcast-caster {
+  position: absolute;
+  max-width: none;
+  width: calc(var(--meter-size) * .75);
+  bottom: calc(var(--meter-size) * -.019);
+  left: 50%;
+  translate: -75.08% 0;
+  mask: url("/art/caster-mask.svg") center / 100% 100% no-repeat;
+  filter: grayscale(1) contrast(1.06);
+}
+.broadcast-ident {
+  position: absolute;
+  left: 4%;
+  top: 9%;
+  width: 21%;
+  mix-blend-mode: lighten;
+  filter: contrast(1.23);
+}
+.broadcast-live {
+  position: absolute;
+  right: 4.5%;
+  top: 9%;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  color: var(--ink);
+  font: 600 max(12px, 2.14cqw)/1.78 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+}
+.broadcast-live::before {
+  content: "";
+  width: .62em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff6a5e;
+}
+@container (width < 31rem) {
+  .broadcast-meter text { display: none; }
+  .broadcast-ident { width: 27%; }
+}
+@media (hover: none) {
+  .broadcast-live {
+    right: auto;
+    left: 5%;
+    top: calc(9% + 5.6cqw);
+    font-size: clamp(10px, 3.1cqw, 14px);
+    line-height: 1.3;
+  }
+  .broadcast-controls { top: clamp(50%, 52px + 15.5cqw, 100% - 24.55cqw); }
 }
 
 /* On touch the small switch takes its own hit. Leave the larger surface
@@ -514,6 +576,8 @@
     color: var(--ink);
   }
   .feature-plate .art-toggle { right: auto; left: 3.5%; }
+  /* The direct homepage uses the PM artwork without a data-config attribute. */
+  :root:not([data-config]) .feature-spread[data-variant="pm"] .art-toggle { visibility: inherit; }
   .art-toggle::before {
     content: "";
     position: absolute;
@@ -532,11 +596,7 @@
   }
   .art-target:hover .embossed::after { opacity: .62; }
   .art-target:hover .dashboard-scene {
-    --magnify: var(--art-time) var(--fluid);
-    --aperture: 0%;
-    --projection: none;
     --relief: 0;
-    --crop-ease: cubic-bezier(.3, .2, .2, 1);
   }
   .art-target:hover .broadcast-program { clip-path: inset(0 100% 0 0); }
 }
@@ -553,11 +613,7 @@
   }
   & .embossed::after { background-image: var(--reflection); opacity: .62; }
   & .dashboard-scene {
-    --magnify: var(--art-time) var(--fluid);
-    --aperture: 0%;
-    --projection: none;
     --relief: 0;
-    --crop-ease: cubic-bezier(.3, .2, .2, 1);
   }
   & .broadcast-program { clip-path: inset(0 100% 0 0); }
 }

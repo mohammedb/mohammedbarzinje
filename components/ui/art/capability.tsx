@@ -3,101 +3,75 @@ import type { capabilities } from "@/lib/profile";
 
 type Skill = (typeof capabilities)[number];
 
-// The front of each week has seven long marks. Its edge and grooves refer
-// back to the gold festival dial. Put the figure inside the leading disc.
+// One disc per week. Cut seven day marks into a single broad rim so
+// the stack is still countable beside the narrowest phone caption.
 function Weeks({ count }: { count: number }) {
     return (
         <>
             <defs>
-                <linearGradient id="week-face" x1="0" y1=".25" x2=".9" y2=".72">
-                    <stop stopColor="#ffd891" />
-                    <stop offset=".18" stopColor="#fff2d9" />
-                    <stop offset=".48" stopColor="#daa34f" />
-                    <stop offset=".69" stopColor="#ffca69" />
-                    <stop offset=".86" stopColor="#fff1c9" />
-                    <stop offset="1" stopColor="#e6ac5d" />
+                <linearGradient id="week-gold" x1="0" y1=".35" x2=".85" y2="1">
+                    <stop stopColor="#ffdc91" />
+                    <stop offset="1" stopColor="#ffb34e" />
                 </linearGradient>
-                <linearGradient id="week-edge">
-                    <stop stopColor="#784114" />
-                    <stop offset=".25" stopColor="#f1b65d" />
-                    <stop offset=".33" stopColor="#ffe9ba" />
-                    <stop offset=".58" stopColor="#87400d" />
-                    <stop offset=".87" stopColor="#ebb868" />
-                    <stop offset="1" stopColor="#75400f" />
-                </linearGradient>
-                <g id="week" stroke="var(--canvas)" strokeWidth="1.5">
-                    <path d="M-100 0V17a100 100 0 0 0 200 0V0Z" fill="url(#week-edge)" />
-                    <path d="M-100 8a100 100 0 0 0 200 0" />
-                    <circle r="100" fill="url(#week-face)" />
-                    <circle r="95" fill="var(--canvas)" />
-                    <g stroke="url(#week-face)">
-                        <circle r="83" pathLength="168" strokeWidth="15" strokeDasharray="1 1" className="day-marks" />
-                        <circle r="82" pathLength="168" strokeWidth="24" strokeDasharray="1 23" />
-                        <circle r="69" />
-                    </g>
+                <g id="week">
+                    <circle r="105" fill="var(--canvas)" />
+                    <circle r="86" stroke="url(#week-gold)" strokeWidth="28" />
+                    <circle r="90" stroke="var(--canvas)" strokeWidth="22" pathLength="7" strokeDasharray=".12 .88" strokeDashoffset=".31" />
                 </g>
             </defs>
-            <g transform="translate(198 149) rotate(-22)">
+            <g transform="translate(198 150) rotate(-21) scale(.96 1.18)">
                 {Array.from({ length: count }, (_, i) => (
-                    <g key={i} transform={`translate(${50 * i - 75} 0) scale(.88 1.18) rotate(-90)`}>
+                    <g key={i} transform={`translate(${50 * (i - (count - 1) / 2)} 0) rotate(-90)`}>
                         <use href="#week" className="week-layer" />
                     </g>
                 ))}
             </g>
-            <text x="264" y="161">{count}</text>
-            <text x="271" y="178" className="skill-unit">WEEKS</text>
+            <text x="262" y="162">{count}</text>
+            <text x="266" y="179" className="skill-unit">WEEKS</text>
         </>
     );
 }
 
-// Thirty markers give the lower bound. The plus sign stays on the figure.
+// Thirty index pins mark the lower bound. The plus stays on the figure.
 function Stores({ count }: { count: number }) {
     return (
         <>
             <defs>
-                <linearGradient id="store-face" x1="0" y1=".2" x2=".8" y2=".9">
-                    <stop stopColor="#4c80d8" />
-                    <stop offset=".18" stopColor="#c6dfff" />
-                    <stop offset=".28" stopColor="#f4faff" />
-                    <stop offset=".64" stopColor="#6ea0f1" />
-                    <stop offset="1" stopColor="#a6ceff" />
-                </linearGradient>
                 <g id="store">
-                    <ellipse cy="3" rx="11.6" ry="25" fill="#385187" />
-                    <ellipse rx="11.6" ry="25" fill="url(#store-face)" />
-                    <ellipse rx="5.3" ry="12.8" fill="var(--canvas)" />
+                    <path d="M-9 -24H9V16L0 29L-9 16Z" fill="#91c3ff" stroke="var(--canvas)" strokeWidth="2" />
+                    <circle cy="-12" r="4.5" fill="var(--canvas)" />
                 </g>
             </defs>
-            <g transform="translate(198 150) scale(1.38 1)">
-                {Array.from({ length: count }, (_, i) => (
-                    <g key={i} transform={`rotate(${360 * i / count}) translate(0 -119) scale(.77 1) rotate(12)`}>
-                        <use href="#store" className="store-marker" style={{ "--marker": i } as CSSProperties} />
-                    </g>
-                ))}
+            <g transform="translate(198 150)">
+                {Array.from({ length: count }, (_, i) => {
+                    const angle = 360 * (i + .5) / count;
+                    const radians = angle * Math.PI / 180;
+                    const x = (175 * Math.sin(radians)).toFixed(2);
+                    const y = (-121 * Math.cos(radians)).toFixed(2);
+                    return (
+                        <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
+                            <use href="#store" className="store-marker" style={{ "--marker": i } as CSSProperties} />
+                        </g>
+                    );
+                })}
             </g>
-            <text x="194" y="189">{count}+</text>
-            <text x="198" y="206" className="skill-unit">STORES</text>
+            <text x="195" y="188">{count}+</text>
+            <text x="198" y="205" className="skill-unit">STORES</text>
         </>
     );
 }
 
-// Each year at Riddle adds one blade to the aperture.
+// Each year at Riddle opens one blade of the aperture.
 function Years({ count }: { count: number }) {
     return (
         <>
             <defs>
-                <linearGradient id="blade-face" x1=".1" y1=".15" x2=".25" y2="1">
-                    <stop stopColor="#efffbb" />
-                    <stop offset=".28" stopColor="var(--lime)" />
-                    <stop offset=".76" stopColor="#afd92b" />
-                    <stop offset="1" stopColor="#669015" />
-                </linearGradient>
                 <path
                     id="blade"
-                    d="M-58 -58C-103 -109 -46 -145 -26 -147A149 149 0 0 1 62 -135Q-55 -127 -23 -78A82 82 0 0 0 -58 -58Z"
-                    fill="url(#blade-face)"
+                    d="M-57 -62Q-84 -92 -56 -139A150 150 0 0 1 29 -147Q-33 -124 -12 -83Z"
+                    fill="var(--lime)"
                     stroke="var(--canvas)"
-                    strokeWidth="3"
+                    strokeWidth="5"
                 />
             </defs>
             <g transform="translate(198 150)">
@@ -105,8 +79,8 @@ function Years({ count }: { count: number }) {
                     <g key={i} transform={`rotate(${360 * i / count})`}><use href="#blade" className="year-blade" /></g>
                 ))}
             </g>
-            <text x="194" y="193">{count}</text>
-            <text x="198" y="210" className="skill-unit">YEARS</text>
+            <text x="194" y="188">{count}</text>
+            <text x="198" y="205" className="skill-unit">YEARS</text>
         </>
     );
 }

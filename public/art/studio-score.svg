@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="84" viewBox="0 0 380 84">
+  <title>GGWP Studio, FJG 1-1 NLE</title>
+  <!-- Traced at the original pixel coordinates of the result slate in studio-tie.webp. -->
+  <path fill="#0f1014" d="M0 0h380v84H0z"/>
+  <path fill="#4d84ff" d="M36.6 39.4h8v8h-8z"/>
+  <path fill="#ff506b" d="M348.6 39.4h8v8h-8z"/>
+  <g fill="#8e91a4">
+    <path d="M54.3 33.5h14.5v5H60.1v3.4H68v4.6h-7.9v6.9h-5.8zm16.2 0h14.2v12.1c0 5.4-3.3 8.2-8.2 8.2-4.1 0-7.1-2.2-8-6.2l5.4-1.4c.4 1.7 1.2 2.5 2.6 2.5 1.5 0 2.4-1.1 2.4-3.2v-7h-8.4zm25.7-.4c4.5 0 7.7 2.1 9 5.6l-5.4 1.7a3.9 3.9 0 0 0-3.6-2.2c-2.8 0-4.4 2.2-4.4 5.3s1.6 5.4 4.7 5.4c1.5 0 2.7-.4 3.6-1.2v-1.2h-5.4v-4.2h10.6v8.1c-2.3 2.2-5.2 3.4-9.2 3.4-6.3 0-10.1-4.4-10.1-10.3S90 33.1 96.2 33.1Z"/>
+    <path id="one" d="M145 57.8h13.8V35.6h-11.9v-7.1h5.1c5 0 7.1-2.5 7.1-8.4h8.1v37.7h10v7.6H145z"/>
+    <path d="M185.2 41.5h21.5v4.8h-21.5z"/>
+  </g>
+  <g fill="#f2f3f7">
+    <use href="#one" x="72.5"/>
+    <path d="M287.6 33.5h8.6l5.3 11.6-.2-11.6h5.8v19.9h-8.6l-5.3-11.6.2 11.6h-5.8zm21.6 0h5.9v14.9h9.2v5h-15.1zm16.5 0h15.1v4.8h-9.3v2.9h8v4.3h-8v3.1h9.5v4.8h-15.3z"/>
+  </g>
+</svg>

@@ -1,15 +1,11 @@
 import Image from "next/image";
 import { ArtToggle } from "@/components/ui/art/art-toggle";
+import { Broadcast } from "@/components/ui/art/broadcast";
+import { MatchPreview } from "@/components/ui/art/match-preview";
 import { LogoStage } from "@/components/ui/logo-stage";
 import type { ProductArt } from "@/lib/profile";
 import hardcover from "@/public/art/papriko-hardcover.webp";
-import matchDial from "@/public/art/match-dial.webp";
-import countdown from "@/public/art/match-countdown.webp";
-import teamForm from "@/public/art/match-form.webp";
-import team from "@/public/art/team.webp";
 import tomatoes from "@/public/art/tomatoes.webp";
-import caster from "@/public/art/studio-caster.webp";
-import scenes from "@/public/art/studio-scenes.webp";
 
 interface ArtProps {
     art: ProductArt;
@@ -33,7 +29,6 @@ export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) 
 
     return (
         <div className={`art art-${art}`}>
-            {art === "dashboard" && <Image className="match-dial" src={matchDial} alt="" fill unoptimized />}
             <div className="art-motion">
                 {(art === "world-cup" || art === "riddle") && <LogoStage art={art} sizes={sizes} />}
                 {art === "books" && (
@@ -42,8 +37,8 @@ export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) 
                             <Image
                                 src="/art/portrait-sample.webp"
                                 alt="Ditt Eventyr sample photo of a child in a striped shirt"
-                                width={360}
-                                height={450}
+                                width={1800}
+                                height={2250}
                                 unoptimized
                             />
                         </div>
@@ -56,34 +51,7 @@ export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) 
                         </div>
                     </div>
                 )}
-                {art === "dashboard" && (
-                    <div className="dashboard-scene">
-                        <div className="match-screen">
-                            <Image
-                                className="dashboard-panel"
-                                src="/art/matches.webp"
-                                alt="Orgside demo schedule showing a match countdown and a scrim"
-                                width={1450}
-                                height={588}
-                                unoptimized
-                            />
-                            <Image className="dashboard-detail" src={countdown} alt="" unoptimized />
-                        </div>
-                        <div className="team-screen">
-                            <Image
-                                className="dashboard-panel"
-                                src={team}
-                                alt="Sample results and recent form for Riddle Main and Riddle Academy in the Orgside demo"
-                                unoptimized
-                            />
-                            <Image className="dashboard-detail" src={teamForm} alt="" unoptimized />
-                            <span className="result-lens" aria-hidden="true">
-                                <Image src={teamForm} alt="" unoptimized />
-                            </span>
-                        </div>
-                        <span className="label">Demo data</span>
-                    </div>
-                )}
+                {art === "dashboard" && <MatchPreview />}
                 {art === "produce" && (
                     <div className="produce-scene">
                         <Image
@@ -94,37 +62,7 @@ export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) 
                         />
                     </div>
                 )}
-                {art === "broadcast" && (
-                    <div className="broadcast-scene">
-                        <div className="broadcast-display">
-                            <Image
-                                className="broadcast-controls"
-                                src={scenes}
-                                alt="GGWP Studio scene controls with the studio on air"
-                                unoptimized
-                            />
-                            <div className="broadcast-program">
-                                <Image
-                                    className="broadcast-caster"
-                                    src={caster}
-                                    alt="GGWP Studio’s virtual commentator on an illustrated broadcast monitor"
-                                    unoptimized
-                                />
-                                <span className="broadcast-ident">
-                                    <Image src={caster} alt="" unoptimized />
-                                </span>
-                                <Image
-                                    className="broadcast-score"
-                                    src="/art/studio-tie.webp"
-                                    alt="GGWP demo score showing FJG and NLE tied 1-1"
-                                    width={380}
-                                    height={84}
-                                    unoptimized
-                                />
-                            </div>
-                        </div>
-                    </div>
-                )}
+                {art === "broadcast" && <Broadcast />}
             </div>
             {alternate && <ArtToggle label={alternate} />}
         </div>
