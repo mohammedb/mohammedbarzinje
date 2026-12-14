@@ -2,16 +2,16 @@
 
 import { Plus } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
 import { Capability } from "@/components/ui/art/capability";
 import { Reveal } from "@/components/ui/reveal";
+import { useDisclosure } from "@/components/ui/sections/use-disclosure";
 import { clients, specGroups } from "@/lib/profile";
 
 const skills = specGroups.filter((group) => group.key);
 const details = specGroups.filter((group) => !group.key);
 
 export function Specs() {
-    const [open, setOpen] = useState(false);
+    const { open, toggle } = useDisclosure();
     return (
         <>
             <div className="paper clients">
@@ -64,7 +64,7 @@ export function Specs() {
                         id="spec-toggle"
                         aria-expanded={open}
                         aria-controls="full-specs"
-                        onClick={() => setOpen((value) => !value)}
+                        onClick={toggle}
                         className="disclosure"
                     >
                         <span>
@@ -75,9 +75,9 @@ export function Specs() {
                     </button>
                     <div className="panel" id="full-specs" role="region" aria-labelledby="spec-toggle" inert={!open}>
                         <div>
-                            <dl>
+                            <dl className="columns">
                                 {details.map((group) => (
-                                    <div key={group.label} className="spec-detail">
+                                    <div key={group.label} className="spec-detail" data-spec={group.label}>
                                         <dt className="label">{group.label}</dt>
                                         <dd>
                                             <ul>

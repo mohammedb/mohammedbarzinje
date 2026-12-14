@@ -4,9 +4,12 @@ import Link from "next/link";
 import { ProjectArt } from "@/components/ui/art/project-art";
 import { Footer } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
+import { ProfileLink } from "@/components/ui/nav/profile-link";
 import { Reveal } from "@/components/ui/reveal";
+import { ReleaseMark } from "@/components/ui/sections/career-dial";
 import { CaseResults } from "@/components/ui/sections/case-results";
 import { caseStudies, type CaseStudy } from "@/lib/case-studies";
+import { releases } from "@/lib/profile";
 
 interface CaseStudyContentProps {
   caseStudy: CaseStudy;
@@ -17,6 +20,13 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
   const others = caseStudies.filter((cs) => cs.slug !== currentSlug);
   const { title, art, category, tagline, timeline, role, externalLink, technologies, results } = caseStudy;
   const stage = results.find(({ metric }) => metric === "Stage")?.value;
+  const number = caseStudies.findIndex(({ slug }) => slug === currentSlug) + 1;
+  const release = releases.find(({ project }) => project === art);
+  // Both case studies close the solution with the result. Give that final
+  // sentence its own line of display type without duplicating the copy.
+  const stop = caseStudy.solution.lastIndexOf(". ");
+  const solution = stop < 0 ? caseStudy.solution : caseStudy.solution.slice(0, stop + 1);
+  const outcome = stop < 0 ? null : caseStudy.solution.slice(stop + 2);
   return (
     <>
       <Navbar />
@@ -35,12 +45,24 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
             </div>
             <div className="case-cover columns rise">
               <div className="case-title">
-                <p className="folio"><span>Case study</span>{[category, stage].filter(Boolean).join(" / ")}</p>
+                <p className="folio">
+                  <span><span className="sr-only">Case study </span>{String(number).padStart(2, "0")}</span>
+                  {[category, stage].filter(Boolean).join(" / ")}
+                </p>
                 <h1>{title}</h1>
                 <p className="intro">{tagline}</p>
                 <dl className="case-meta">
                   <div><dt className="label">Role</dt><dd>{role}</dd></div>
-                  <div><dt className="label">Timeline</dt><dd>{timeline}</dd></div>
+                  <div>
+                    <dt className="label">Timeline</dt>
+                    <dd>
+                      {release ? (
+                        <ProfileLink section={release.id} className="project-date" aria-label={`${timeline}, ${title} in the changelog`}>
+                          {timeline} <ReleaseMark entry={release} />
+                        </ProfileLink>
+                      ) : timeline}
+                    </dd>
+                  </div>
                   <div>
                     <dt className="label">Stack</dt>
                     <dd>
@@ -84,12 +106,20 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
                 <Reveal className="case-solution">
                   <section>
                     <ChapterHeading index="02" title="The solution" />
-                    <p>{caseStudy.solution}</p>
+                    <p>{solution}</p>
                   </section>
                 </Reveal>
               </div>
+              {outcome && (
+                <Reveal>
+                  <section className="case-outcome columns">
+                    <ChapterHeading index="03" title="The outcome" />
+                    <p>{outcome}</p>
+                  </section>
+                </Reveal>
+              )}
               <section className="case-tools columns" id="technologies">
-                <ChapterHeading index="03" title="Technologies" />
+                <ChapterHeading index={outcome ? "04" : "03"} title="Technologies" />
                 <ul>
                   {technologies.map((tech) => <li key={tech}>{tech}</li>)}
                 </ul>

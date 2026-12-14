@@ -1,8 +1,9 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { Reveal } from "@/components/ui/reveal";
+import { useDisclosure } from "@/components/ui/sections/use-disclosure";
 import { faqs, profile } from "@/lib/profile";
 
 // Link the two contact details without replacing the answer used in FAQPage.
@@ -17,7 +18,7 @@ function Answer({ text }: { text: string }) {
 // Each answer opens in place. Closing a previous answer above the viewport
 // would pull the question the reader just chose behind the fixed header.
 function Question({ question, answer, initialOpen }: (typeof faqs)[number] & { initialOpen: boolean }) {
-    const [open, setOpen] = useState(initialOpen);
+    const { open, toggle } = useDisclosure(initialOpen);
     const baseId = useId();
     const panelId = `${baseId}-panel`;
     const buttonId = `${baseId}-button`;
@@ -29,7 +30,7 @@ function Question({ question, answer, initialOpen }: (typeof faqs)[number] & { i
                     id={buttonId}
                     aria-expanded={open}
                     aria-controls={panelId}
-                    onClick={() => setOpen((value) => !value)}
+                    onClick={toggle}
                     className="disclosure"
                 >
                     <span>{question}</span>

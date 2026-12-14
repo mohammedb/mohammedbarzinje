@@ -9,7 +9,7 @@ export function RecordFigures() {
     return (
         <span className="record-figures" style={{ "--matches": matches } as CSSProperties}>
             <svg className="record-type" viewBox="0 0 280 122" role="img" aria-label={`${wins} wins, ${losses} loss`}>
-                <text x="-7" y="120" textLength="290" lengthAdjust="spacingAndGlyphs" fill="currentColor">
+                <text x="-7.7" y="120" dx="0 -7 -8 -10" dy="0 0 -10 10" textLength="292.5" lengthAdjust="spacingAndGlyphs" fill="currentColor">
                     {matchRecord}
                 </text>
             </svg>

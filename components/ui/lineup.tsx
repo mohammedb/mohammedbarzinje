@@ -57,12 +57,39 @@ function RecordPrint() {
     );
 }
 
+// In the Product Lead lineup this is the wide story. Follow the ten tools
+// into one platform, keeping the dashboard's sample data in its own frame.
+function PlatformPrint() {
+    const tools = 10;
+    return (
+        <figure className="platform-print">
+            <ProjectArt art="dashboard" />
+            <figcaption className="tool-count">
+                <span><b>{tools}</b><span className="label">Tools</span></span>
+                <svg viewBox="0 0 130 114" preserveAspectRatio="none" stroke="currentColor" strokeWidth="3" fill="none" aria-hidden="true">
+                    {Array.from({ length: tools }, (_, index) => {
+                        const y = 3 + index * 12;
+                        return <path key={index} d={`M0 ${y}H14C60 ${y} 61 57 108 57H130`} pathLength="1" />;
+                    })}
+                </svg>
+                <span><b>1</b><span className="label">Platform</span></span>
+            </figcaption>
+        </figure>
+    );
+}
+
+function LineupArt({ art }: Pick<Product, "art">) {
+    if (art === "riddle") return <RecordPrint />;
+    if (art === "dashboard") return <PlatformPrint />;
+    return <ProjectArt art={art} />;
+}
+
 function ProductCard({ product }: { product: Product }) {
     const release = releases.find((item) => item.project === product.art);
     return (
         <Reveal>
             <article className="art-target product">
-                {product.art === "riddle" ? <RecordPrint /> : <ProjectArt art={product.art} />}
+                <LineupArt art={product.art} />
                 <div className="product-caption">
                     <div className="product-heading">
                         <h3 className="subhead">

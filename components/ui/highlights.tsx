@@ -4,6 +4,7 @@ import { ProjectArt } from "@/components/ui/art/project-art";
 import { ConfigSwitch } from "@/components/ui/config-switch";
 import { SummaryActions } from "@/components/ui/footer/summary-actions";
 import { Reveal } from "@/components/ui/reveal";
+import { BookComparison } from "@/components/ui/sections/book-comparison";
 import { ReleaseMark } from "@/components/ui/sections/career-dial";
 import { RecordFigures } from "@/components/ui/sections/record-figures";
 import { CONFIGS, type ConfigId } from "@/lib/config";
@@ -51,6 +52,7 @@ function Feature({ id }: { id: ConfigId }) {
         <article className="variant feature-spread art-target columns" data-variant={id}>
             <div className="feature-plate">
                 <ProjectArt art={product.art} feature />
+                {product.art === "books" && <BookComparison />}
                 {item.stats && (
                     <dl className="scoreboard">
                         {item.stats.map((stat) => (
