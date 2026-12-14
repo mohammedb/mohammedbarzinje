@@ -48,18 +48,18 @@ export const configurations: Record<ConfigId, Configuration> = {
         summary:
             "Mohammed helped shape the roadmap for Gamers8, now the Esports World Cup. Within four weeks of joining ESL FACEIT Group, he was managing events in Riyadh.",
         background:
-            "His work as Senior Product Manager there included product requirements and workflows. He has spent 10+ years building products, teams and brands.\n\nHe founded Enkelt.ai, a live B2B SaaS product he built end to end with Claude Code. He is also technical co-founder of Ditt Eventyr, which makes AI-personalized children's books.",
+            "His work as Senior Product Manager there included product requirements and workflows. He has spent 10+ years building products, teams and brands.\n\nHe founded Orgside, a live B2B SaaS product he built end to end with Claude Code. He is also technical co-founder of Ditt Eventyr, which makes AI-personalized children's books.",
     },
     lead: {
         label: "Product Lead",
         role: "Product Lead",
-        pitch: "Product leader who builds from zero: ten years running Riddle Esports, now founder of Enkelt.ai and co-founder of Ditt Eventyr.",
+        pitch: "Product leader who builds from zero: ten years running Riddle Esports, now founder of Orgside and co-founder of Ditt Eventyr.",
         lookingFor: "Product Lead and Head of Product roles",
         highlightsIntro: "Organizations and products built from zero.",
         summary:
             "Mohammed founded and ran Riddle Esports for ten years, leading up to 30 players and staff. The team won five national titles and qualified for EU Masters.",
         background:
-            "Riddle went 27-1 across three seasons. As Senior Product Manager at ESL FACEIT Group, Mohammed worked on Gamers8 and the Esports World Cup.\n\nHe is founder and Product Manager of Enkelt.ai, a live B2B SaaS product, and technical co-founder of Ditt Eventyr. He also founded ReddMaten, a marketplace concept.",
+            "Riddle went 27-1 across three seasons. As Senior Product Manager at ESL FACEIT Group, Mohammed worked on Gamers8 and the Esports World Cup.\n\nHe is founder and Product Manager of Orgside, a live B2B SaaS product, and technical co-founder of Ditt Eventyr. He also founded ReddMaten, a marketplace concept.",
     },
     ai: {
         label: "AI product",
@@ -70,7 +70,7 @@ export const configurations: Record<ConfigId, Configuration> = {
         summary:
             "At Ditt Eventyr, one photo makes a child the hero of a hardcover book. As technical co-founder, Mohammed built the AI illustration pipeline.",
         background:
-            "The illustrations carry the child's face through a personalized story printed in Norway. With Claude Code, Mohammed also built GGWP Studio and Enkelt.ai, a live B2B SaaS product for esports teams.\n\nAt ThePitch AS, he put AI agents into daily operations and built internal tools including a contract builder. He was previously Senior Product Manager at ESL FACEIT Group.",
+            "The illustrations carry the child's face through a personalized story printed in Norway. With Claude Code, Mohammed also built GGWP Studio and Orgside, a live B2B SaaS product for esports teams.\n\nAt ThePitch AS, he put AI agents into daily operations and built internal tools including a contract builder. He was previously Senior Product Manager at ESL FACEIT Group.",
     },
 };
 
@@ -149,7 +149,7 @@ export const highlights: Record<ConfigId, Highlight> = {
             { value: matchRecord, label: "match record" },
             { value: "$48,904", label: "prize money" },
         ],
-        lineup: "Since 2015, I’ve founded or co-founded Riddle Esports, ReddMaten, Enkelt.ai and Ditt Eventyr.",
+        lineup: "Since 2015, I’ve founded or co-founded Riddle Esports, ReddMaten, Orgside and Ditt Eventyr.",
     },
     ai: {
         org: "Ditt Eventyr",
@@ -198,13 +198,13 @@ export const products: Product[] = [
         href: "https://esportsworldcup.com/en",
     },
     {
-        name: "Enkelt.ai",
+        name: "Orgside",
         art: "dashboard",
         role: "Founder & Product Manager",
         period: "2026-now",
         status: { label: "Live", live: true },
         description: "One platform replaces ten tools for esports teams, from rosters and scrims to finances, scouting, contracts and scheduling.",
-        href: "https://enkelt.ai",
+        href: "https://orgside.com",
         detail: "A Discord bot and AI chat handle the admin. Live since June 2026.",
     },
     {
@@ -257,12 +257,12 @@ export interface Release {
 
 export const currentReleases: Release[] = [
     {
-        org: "Enkelt.ai",
+        org: "Orgside",
         role: "Founder & Product Manager",
         period: "Since 2026",
         summary:
             "B2B SaaS that replaces around ten tools for esports teams. Built end to end with Claude Code, live since June 2026.",
-        href: "https://enkelt.ai",
+        href: "https://orgside.com",
     },
     {
         org: "Ditt Eventyr",
@@ -437,7 +437,7 @@ export const faqs: { question: string; answer: string }[] = [
     },
     {
         question: "Who is Mohammed Barzinje?",
-        answer: "Mohammed Barzinje is a Senior Product Manager based in Sarpsborg, Norway, with more than ten years of building products, teams and brands across esports, marketplaces and AI. Previously Senior Product Manager at ESL FACEIT Group; founder of Riddle Esports, ReddMaten and Enkelt.ai; technical co-founder of Ditt Eventyr.",
+        answer: "Mohammed Barzinje is a Senior Product Manager based in Sarpsborg, Norway, with more than ten years of building products, teams and brands across esports, marketplaces and AI. Previously Senior Product Manager at ESL FACEIT Group; founder of Riddle Esports, ReddMaten and Orgside; technical co-founder of Ditt Eventyr.",
     },
     {
         question: "What did Mohammed do at ESL FACEIT Group?",
@@ -445,11 +445,11 @@ export const faqs: { question: string; answer: string }[] = [
     },
     {
         question: "What companies has Mohammed Barzinje founded?",
-        answer: "Riddle Esports in 2015, run for ten years: five national titles, EU Masters qualification and a 27-1 record across three seasons. Mohammed also founded Enkelt.ai, a live B2B SaaS for esports teams, and ReddMaten, a marketplace concept for surplus produce, and is technical co-founder of Ditt Eventyr, a service for AI-personalized children's books.",
+        answer: "Riddle Esports in 2015, run for ten years: five national titles, EU Masters qualification and a 27-1 record across three seasons. Mohammed also founded Orgside, a live B2B SaaS for esports teams, and ReddMaten, a marketplace concept for surplus produce, and is technical co-founder of Ditt Eventyr, a service for AI-personalized children's books.",
     },
     {
         question: "What AI products has Mohammed built?",
-        answer: "As technical co-founder of Ditt Eventyr, Mohammed built and runs the AI illustration pipeline that puts a child's face into a personalized book. Mohammed also built Enkelt.ai and GGWP Studio with Claude Code, and at ThePitch AS put AI agents into daily operations and built internal tools, including a contract builder.",
+        answer: "As technical co-founder of Ditt Eventyr, Mohammed built and runs the AI illustration pipeline that puts a child's face into a personalized book. Mohammed also built Orgside and GGWP Studio with Claude Code, and at ThePitch AS put AI agents into daily operations and built internal tools, including a contract builder.",
     },
     {
         question: "Which languages does Mohammed speak?",

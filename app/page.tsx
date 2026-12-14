@@ -22,9 +22,9 @@ const ventures = [
     description: "Personalized children's books with AI illustrations of the child, printed in Norway.",
   },
   {
-    key: "enkelt",
-    name: "Enkelt.ai",
-    url: "https://enkelt.ai",
+    key: "orgside",
+    name: "Orgside",
+    url: "https://orgside.com",
     description: "Esports management platform for rosters, scrims, finances, scouting, contracts and scheduling.",
   },
   {
@@ -51,7 +51,7 @@ const person = {
   familyName: "Barzinje",
   jobTitle: profile.role,
   description:
-    "Senior Product Manager in Sarpsborg, Norway, with 10+ years building products, teams and brands across esports, marketplaces and AI. Previously Senior Product Manager at ESL FACEIT Group on Gamers8 and the Esports World Cup. Founder of Riddle Esports, ReddMaten and Enkelt.ai, technical co-founder of Ditt Eventyr.",
+    "Senior Product Manager in Sarpsborg, Norway, with 10+ years building products, teams and brands across esports, marketplaces and AI. Previously Senior Product Manager at ESL FACEIT Group on Gamers8 and the Esports World Cup. Founder of Riddle Esports, ReddMaten and Orgside, technical co-founder of Ditt Eventyr.",
   url: SITE_URL,
   image: `${SITE_URL}${profile.portrait}`,
   email: `mailto:${profile.email}`,
@@ -92,7 +92,7 @@ const person = {
     skills:
       "Product Strategy, Roadmapping, User Discovery, Stakeholder Management, Data Analysis, Cross-functional Leadership, AI Automation",
   },
-  worksFor: [{ "@id": ventureId("enkelt") }, { "@id": ventureId("ditteventyr") }],
+  worksFor: [{ "@id": ventureId("orgside") }, { "@id": ventureId("ditteventyr") }],
   alumniOf: [
     { "@type": "Organization", name: "ThePitch AS", url: "https://thepitch.no" },
     { "@type": "CollegeOrUniversity", name: "Østfold University College", url: "https://www.hiof.no" },

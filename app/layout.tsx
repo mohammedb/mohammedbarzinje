@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     "Esports World Cup",
     "ESL FACEIT Group",
     "Ditt Eventyr",
-    "Enkelt.ai",
+    "Orgside",
     "Riddle Esports",
     "ReddMaten",
     "Norway",

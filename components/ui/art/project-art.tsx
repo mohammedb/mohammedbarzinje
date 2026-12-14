@@ -19,7 +19,7 @@ interface ArtProps {
 
 const alternateViews: Partial<Record<ProductArt, string>> = {
     "world-cup": "Show the Gamers8 stage in Riyadh",
-    dashboard: "Show the Enkelt.ai demo dashboard",
+    dashboard: "Show the Orgside demo dashboard",
     broadcast: "Show the GGWP Studio controls",
 };
 
@@ -62,7 +62,7 @@ export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) 
                             <Image
                                 className="dashboard-panel"
                                 src="/art/matches.webp"
-                                alt="Enkelt.ai demo schedule showing a match countdown and a scrim"
+                                alt="Orgside demo schedule showing a match countdown and a scrim"
                                 width={1450}
                                 height={588}
                                 unoptimized
@@ -73,7 +73,7 @@ export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) 
                             <Image
                                 className="dashboard-panel"
                                 src={team}
-                                alt="Sample results and recent form for Riddle Main and Riddle Academy in the Enkelt.ai demo"
+                                alt="Sample results and recent form for Riddle Main and Riddle Academy in the Orgside demo"
                                 unoptimized
                             />
                             <Image className="dashboard-detail" src={teamForm} alt="" unoptimized />
