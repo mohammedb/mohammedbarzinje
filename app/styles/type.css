@@ -103,8 +103,6 @@
   .skills li, .answers .disclosure > span {
     text-wrap: balance;
   }
-  /* Leave “EU Masters” together where the full name fits the first line. */
-  .project-riddle .product-description { text-wrap: pretty; }
   /* Separate the founder's contribution from the book description.
      Both fonts then set five lines opposite Orgside on tablet. */
   .project-books .product-description > span { display: block; }

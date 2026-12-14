@@ -114,6 +114,14 @@ function RoleCredit({ role }: Pick<Product, "role">) {
 
 function ProductCard({ product }: { product: Product }) {
     const release = releases.find((item) => item.project === product.art);
+    const isRecord = product.art === "riddle";
+    // Keep the score and tournament name intact on short lines without
+    // changing the spaces in the original sentence for copying.
+    const description = isRecord
+        ? product.description.split(/(a \d+-\d+ run and|EU Masters)/).map((part, index) =>
+            index % 2 ? <span key={part} className="whitespace-nowrap">{part}</span> : part
+        )
+        : product.description;
     const status = product.status && (
         <span className="label" data-live={product.status.live}>{product.status.label}</span>
     );
@@ -143,8 +151,8 @@ function ProductCard({ product }: { product: Product }) {
                             ) : status}
                         </div>
                     </div>
-                    <p className="product-description">
-                        {product.description}
+                    <p className={isRecord ? "product-result subhead" : "product-description"}>
+                        {description}
                         {product.detail && <span> {product.detail}</span>}
                     </p>
                     {product.caseStudy && (

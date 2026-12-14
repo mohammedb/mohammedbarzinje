@@ -17,7 +17,7 @@
   :root[data-cookie-choice] .cover { --consent-space: 6.75rem; }
 }
 
-.cover .wrap { display: flex; flex-direction: column; }
+.cover .wrap { display: flex; flex-direction: column; container: cover-body / inline-size; }
 .cover-stage { position: relative; flex: auto; }
 .cover-stage > :not(.cover-art) { position: relative; z-index: 1; }
 .availability {
@@ -41,7 +41,7 @@
 .location { color: var(--muted); }
 .location::before { content: "/"; color: var(--faint); padding-right: .6rem; }
 .cover-title {
-  font-size: var(--size);
+  font-size: var(--size, var(--display-size));
   letter-spacing: var(--display-track);
   font-weight: 555;
   line-height: .91;
@@ -182,13 +182,17 @@
 .cover-data dl > :first-child dd span { min-width: 1.65em; }
 .cover-data .text-link { gap: .85rem; }
 
-/* The second track begins at the center of the period. The dial's nine
-   o'clock mark sits on that point even as the other three rows reflow. */
+/* Both lines measure 2.865em from the B to the far edge of the period.
+   Fit that ink to the same five columns as the record and career intro.
+   The dial opens across the gutter from the center of the period. */
 @container cover (width >= 45rem) {
   .cover-stage {
-    --size: calc(var(--display-size) * 1.144);
+    --title-measure: calc((100cqw + var(--gutter)) * 5 / 12 - var(--gutter));
+    --title-fit: calc(var(--title-measure) / 2.865);
+    --size: var(--title-fit);
     display: grid;
-    grid-template-columns: calc(2.807 * var(--size)) minmax(0, 1fr);
+    grid-template-columns: calc(2.865 * var(--size)) minmax(0, 1fr);
+    column-gap: var(--gutter);
     grid-template-rows: repeat(4, auto);
     align-content: center;
     padding-block: 1rem;
@@ -200,7 +204,11 @@
   .cover-intro { margin-top: .6rem; padding-top: calc(var(--size) * .25); line-height: 1.4; }
   .cover-actions { margin-top: clamp(1.5rem, 2vw, 2.15rem); }
   .cover-art { grid-area: 2 / 2; }
-  .portrait { top: calc(100% - .114 * var(--size)); margin-top: -50%; }
+  .portrait {
+    --origin: calc(-1 * var(--gutter) - .058 * var(--size)) 50%;
+    top: calc(100% - .114 * var(--size));
+    margin-top: -50%;
+  }
   .cover-data dl {
     width: calc(75% - var(--gutter) / 4);
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -209,13 +217,12 @@
 
 @container cover (45rem <= width < 64rem) {
   .cover-stage {
-    --size: min(15.9vw, 10.2rem);
+    --title-measure: calc((100cqw - var(--gutter)) / 2);
     min-height: clamp(32rem, var(--room) - 7.75rem, min(99.25vw, 55rem));
     padding-block: 1.25rem;
   }
   .cover-art { margin-right: -9.25vw; }
-  /* Keep the optical edge of the B and the period at the dial's origin
-     without shifting the heading box past the tablet margin. */
+  /* Keep the B on the tablet margin and the period at the end of column six. */
   @media (min-height: 36.01rem) {
     .cover-title { width: 2.945em; margin-left: 0; }
     .cover-built { text-indent: -.081em; }
@@ -269,7 +276,7 @@
   }
   @media (max-height: 53rem) {
     .cover-stage {
-      --size: min(var(--display-size) * 1.144, var(--room) * .28);
+      --size: min(var(--title-fit), var(--room) * .28);
       padding-block: .7rem;
     }
     .cover-title { margin-top: 1.45rem; }
@@ -278,7 +285,7 @@
     .portrait { --photo: min(108%, 800px, 92svh); }
   }
   @media (max-height: 43rem) {
-    .cover-stage { --size: min(13.84vw, var(--room) * .26); }
+    .cover-stage { --size: min(var(--title-fit), var(--room) * .26); }
     .cover-title, .cover-actions { margin-top: 1rem; }
     .cover-intro { font-size: clamp(1rem, 2.65svh, 1.25rem); }
     .portrait { --photo: min(108%, var(--room) * 1.07); }
@@ -288,7 +295,7 @@
 /* On a phone, put the face between the signature and the introduction.
    Let the shoulders take up spare height, keeping the eyes in one place. */
 @container cover (width < 45rem) {
-  .cover .wrap { container: cover-body / inline-size; min-height: min(var(--room), 67rem); }
+  .cover .wrap { min-height: min(var(--room), 67rem); }
   .cover-stage {
     --size: min(20.85cqw, 8.6rem);
     display: flex;
@@ -447,6 +454,7 @@
       --status-height: calc(1.25 * var(--status-size));
       display: grid;
       grid-template-columns: var(--copy-width) 1fr;
+      column-gap: 0;
       grid-template-rows: repeat(4, auto);
       align-content: center;
       padding: clamp(.62rem, 16svh - 2.65rem, 1.5rem) 0;

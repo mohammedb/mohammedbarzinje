@@ -527,12 +527,10 @@
 }
 @media (width <= 31rem) {
   .feature-plate :is(.art-toggle, .book-toggle) { left: var(--edge); top: 1rem; }
-  .art-broadcast .art-toggle,
-  :root[data-config="lead"] .art-dashboard .art-toggle { right: var(--edge); top: 1rem; }
+  .art-broadcast .art-toggle, .art-dashboard .art-toggle { right: var(--edge); top: 1rem; }
   .broadcast-ident, .broadcast-live { left: var(--edge); }
-  /* Product Lead gives the dashboard the full page width. Carry the
-     edge of its tool count into the demo and both inspection views. */
-  :root[data-config="lead"] .platform-print {
+  /* Carry the edge of the full-width tool count into both demo views. */
+  .platform-print {
     & .match-closeup > *, & .match-key { left: var(--edge); }
     & .match-form { width: 27%; }
     @media (hover: none) {

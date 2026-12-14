@@ -10,7 +10,7 @@
 /* A single feature, with the selector and copy sharing the same spine. */
 .featured {
   container: feature / inline-size;
-  --inset: var(--gutter);
+  --inset: 0px;
   background: var(--raised);
   padding-block: var(--group-space);
 }
@@ -34,8 +34,8 @@
   min-width: 0;
 }
 .feature-spread .feature-plate { grid-row: 1 / 3; }
-/* Take the leader's extra room from the print. The employer, role and
-   hiring note stay on a column line. Cap the crop to keep the desks visible. */
+/* Carry the seven-column print right up to the gutter. The leader
+   bridges it to the employer, role and hiring note on column eight. */
 .feature-plate {
   position: relative;
   container-type: inline-size;
@@ -471,13 +471,13 @@
 }
 
 /* Two pairs flank a single wide story. Each project appears once. */
-.lineup { padding-block: var(--project-space) var(--chapter-space); }
+.lineup { padding-block: var(--group-space) var(--chapter-space); }
 .lineup-top { align-items: end; margin-bottom: var(--group-space); }
 .lineup-top > div:first-child { grid-column: span 6; }
 .lineup-top h2 { margin-top: 1rem; }
 .lineup-intro { grid-column: span 6; align-items: end; color: var(--ink-soft); max-width: 24em; padding-bottom: .2rem; }
 .gallery { row-gap: var(--project-space); container: gallery / inline-size; }
-.gallery-item { grid-column: span 6; min-width: 0; scroll-margin-top: 2rem; }
+.gallery-item { grid-column: 1 / -1; min-width: 0; scroll-margin-top: 2rem; }
 .gallery .art { aspect-ratio: var(--plate-ratio, 1.54); }
 /* Each role promotes one item into the spread. The rest follow document order. */
 :root:not([data-config]) .project-world-cup,
@@ -486,7 +486,6 @@
 :root[data-config="ai"] .project-books { display: none; }
 @media (min-width: 47rem) {
   .gallery { --product-size: clamp(2rem, 3.18vw, 3.375rem); }
-  .project-riddle, :root[data-config="lead"] .project-dashboard { grid-column: 1 / -1; }
 }
 .lineup-index {
   display: flex;
@@ -514,7 +513,9 @@
   min-height: max(44px, 2.75rem);
   max-width: 100%;
 }
-.product-heading .stretched { gap: .32em; }
+/* At high text zoom allow whole words to wrap, keeping enough room
+   for the longest unbroken name and the external link arrow. */
+.product-heading .stretched { gap: .32em; font-size: min(1em, 15.9cqw); }
 .product-heading .stretched svg { width: .68em; height: .68em; stroke-width: 1.6; }
 .product-role { text-wrap: balance; }
 .product-role abbr { display: none; text-decoration: none; }
@@ -548,6 +549,7 @@
   text-underline-offset: .25em;
 }
 .product-description { max-width: 57ch; margin-top: .9rem; color: var(--ink-soft); }
+.product-result { margin: var(--caption-gap) 0 .625rem; color: var(--ink-soft); }
 .product .text-link.secondary-link { margin-top: .375rem; }
 .lineup-index {
   border-top: 1px solid var(--line-strong);
@@ -576,14 +578,17 @@
   .product-role span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .product-role abbr { display: inline; }
 }
+/* Move the status above the linked date before either breaks. */
+@container (width < 9rem) {
+  .product-meta .project-date:has(.label) { display: grid; grid-template-columns: auto auto; }
+  .project-date .label { grid-column: 1 / -1; }
+  .project-date .label::after { display: none; }
+}
 @media (max-width: 46.99rem) {
   .lineup-top { row-gap: 1rem; }
   .lineup-top > div:first-child, .lineup-intro { grid-column: 1 / -1; }
   .lineup-intro { max-width: 45ch; align-items: center; }
-  .gallery-item {
-    grid-column: 1 / -1;
-    --product-size: clamp(1.9rem, 8.8vw, 2.65rem);
-  }
+  .gallery-item { --product-size: clamp(1.9rem, 8.8vw, 2.65rem); }
   .gallery .art { aspect-ratio: var(--plate-ratio, 1.59); }
   .project-books, .project-world-cup { --plate-ratio: 1.36; }
   .project-produce .art img { object-position: 42% 52%; }
@@ -597,13 +602,6 @@
   .lineup-index p > span::before { display: none; }
 }
 
-/* The second pair reverses the opening spread. Its seam carries on into
-   the date column on paper. Match the height of the two different crops. */
-@media (min-width: 47rem) {
-  .project-produce { grid-column: span 5; }
-  .project-broadcast { grid-column: span 7; }
-  .gallery :is(.art-produce, .art-broadcast) { height: 36cqw; aspect-ratio: auto; }
-}
 @media (width < 64rem) {
   .product-heading h3 { margin-inline-start: 0; }
   /* Keep the full job title on its own line. The live indicator and
@@ -619,6 +617,9 @@
   .product-meta > .label { display: flex; align-items: center; min-height: max(44px, 2.75rem); }
   .product-caption .product-description { margin-top: .25rem; text-wrap: pretty; }
   .product .text-link.secondary-link { margin-top: .5rem; }
+}
+@container gallery (16rem <= width < 38rem) {
+  .project-riddle .product-meta { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gutter); }
 }
 @media (max-width: 31rem) {
   .project-broadcast { --plate-ratio: 1.48; }
@@ -655,15 +656,27 @@
   z-index: 1;
   pointer-events: none;
 }
-:root[data-config="lead"] .platform-print { aspect-ratio: 2.55; color: var(--carbon); }
+:root[data-config="lead"] .platform-print {
+  /* End the graphite field on column six. One gutter into the demo,
+     its labels line up with the right-hand copy below the print. */
+  --demo-start: calc((100% - var(--gutter)) / 2);
+  aspect-ratio: 2.55;
+  color: var(--carbon);
+}
 :root[data-config="lead"] .platform-print .art { height: 100%; aspect-ratio: auto; }
-:root[data-config="lead"] .platform-print .art-motion { left: 45%; container-type: size; }
+:root[data-config="lead"] .platform-print .art-motion { left: var(--demo-start); container-type: size; }
 :root[data-config="lead"] .tool-count {
   gap: 2cqw;
-  width: 37%;
-  left: 4%;
+  width: calc(var(--demo-start) - 2 * var(--gutter));
+  left: var(--gutter);
   top: 50%;
   translate: 0 -50%;
+}
+@media (min-width: 47rem) {
+  :root[data-config="lead"] .platform-print {
+    & .match-closeup > *, & .match-key { left: var(--gutter); }
+    & .match-form { width: min(29%, 33% - var(--gutter)); }
+  }
 }
 .tool-count > span { display: contents; }
 .tool-count > span:last-child .label { grid-area: 2 / 2 / 3 / -1; text-align: right; }
@@ -770,26 +783,34 @@
 .match-record .label:last-child { text-align: right; color: var(--ink-soft); }
 .match-tally { width: 100%; margin-bottom: 1.2cqw; }
 @media (min-width: 47rem) {
-  /* The score starts at the reading edge and ends over the first
-     five tracks of the next pair. */
   .match-record { left: 0; width: calc((100% + var(--gutter)) * 5 / 12 - var(--gutter)); }
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-caption {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: .4rem var(--gutter);
-    align-items: center;
-    padding-top: var(--caption-gap);
+
+  /* Match the first pair, then reverse the opening spread in the last.
+     Keep a single column when enlarged text needs more room for the names. */
+  @container gallery (width >= 38rem) {
+    .gallery-item { grid-column: span 6; }
+    .project-riddle, :root[data-config="lead"] .project-dashboard { grid-column: 1 / -1; }
+    .project-produce { grid-column: span 5; }
+    .project-broadcast { grid-column: span 7; }
+    .gallery :is(.art-produce, .art-broadcast) { height: 36cqw; aspect-ratio: auto; }
+
+    /* Keep the score on the first five tracks. Leave the sixth clear and
+       set the result and its link together on the center fold. */
+    :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-caption {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: .75rem var(--gutter);
+      align-items: start;
+      padding-top: var(--caption-gap);
+    }
+    :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { grid-area: 1 / 1 / 3 / 6; margin: 0; }
+    .product-result { grid-area: 1 / 7 / 2 / -1; margin: 0 0 0 -.035em; padding-top: .12em; }
+    .project-riddle .text-link.secondary-link { grid-area: 2 / 7 / 3 / -1; justify-self: start; margin: 0; }
+    :root[data-config="lead"] .project-dashboard .product-description { grid-area: 1 / 7 / 3 / -1; margin: 0; }
+    @media (width < 64rem) {
+      :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { grid-column-end: 7; }
+    }
   }
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { grid-area: 1 / 1 / 3 / 6; margin: 0; align-self: start; }
-  .project-riddle .product-description { grid-area: 1 / 7 / 3 / 11; margin: 0; }
-  .project-riddle .text-link.secondary-link { grid-area: 1 / 11 / 3 / -1; justify-self: end; margin: 0; }
-  :root[data-config="lead"] .project-dashboard .product-description { grid-area: 1 / 7 / 3 / -1; margin: 0; }
-}
-@media (min-width: 47rem) and (max-width: 63.99rem) {
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-caption { align-items: start; }
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { grid-column-end: 7; }
-  .project-riddle .product-description { grid-area: 1 / 7 / 2 / -1; }
-  .project-riddle .text-link.secondary-link { grid-area: 2 / 7 / 3 / -1; justify-self: start; margin-block: -.4rem; }
 }
 @media (min-width: 35rem) and (max-width: 42rem) and (max-height: 30.99rem) {
   .match-record { width: 38%; }
@@ -825,8 +846,20 @@
   :is(.project-riddle, .project-dashboard) .product-heading h3 { font-size: var(--product-size, clamp(1.9rem, 8.8vw, 2.65rem)); }
 }
 @media (max-width: 31rem) {
-  .record-print, :root[data-config="lead"] .platform-print { margin-inline: calc(-1 * var(--edge)); }
-  .record-print, :root[data-config="lead"] .platform-print .art { border-radius: 0; }
+  /* The two numeric results go to the edges. Set the figures, their units
+     and the controls on the same guides as the captions below. */
+  .record-print, .platform-print { margin-inline: calc(-1 * var(--edge)); }
+  .record-print, .platform-print .art { border-radius: 0; }
+  :root:not([data-config="lead"]) .platform-print {
+    grid-template-rows: 64% 36%;
+    aspect-ratio: 1;
+    border-radius: 0;
+  }
+  :root:not([data-config="lead"]) .tool-count {
+    padding-inline: var(--edge);
+    & b { font-size: 21cqw; }
+    & svg { height: 16cqw; }
+  }
   .match-record, :root[data-config="lead"] .platform-print .tool-count { inset-inline: var(--edge); }
   .match-record { bottom: var(--edge); }
   .match-record .label:last-child { margin-inline-end: 0; }
@@ -837,7 +870,8 @@
 }
 
 .feature-body, .lineup, .specs, .entry { overflow-wrap: anywhere; }
-.changelog { padding-top: var(--chapter-space); }
+.changelog { --timeline-space: var(--chapter-space); padding-top: var(--timeline-space); }
+.changelog .wrap { container: timeline / inline-size; }
 /* Snap to either end on a jump past the list. Only sweep while reading. */
 .changelog[data-tracking="true"] {
   --dial-time: .48s;
@@ -846,7 +880,7 @@
 .chronology {
   grid-column: span 5;
   position: sticky;
-  top: calc(var(--header) + 2.8rem);
+  top: calc(var(--reading-header) + min(var(--timeline-space), 2.8rem));
   align-self: start;
 }
 .chronology .chapter-title {
@@ -879,7 +913,7 @@
 }
 /* At the start of the list, leave room for the dial below the title. */
 @media (min-width: 47rem) {
-  .history { --reading-line: min(42dvh, var(--header) + var(--chapter-space) + 11rem); }
+  .history { --reading-line: min(42dvh, var(--header) + var(--timeline-space) + 11rem); }
   .history li:first-child .release-target { top: min(0px, 100% + var(--header) - var(--reading-line) - 1.25rem); }
 }
 .history li::before {
@@ -903,7 +937,7 @@
 }
 /* The pair above breaks at column six. The dates start there and the
    employer starts on column eight, under the feature's text. */
-@media (min-width: 64rem) {
+@container timeline (width >= 58rem) {
   .entry { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .entry-date { grid-column: span 2; }
   .entry-date + div { grid-column: span 5; }
@@ -975,8 +1009,14 @@
   initial-value: 0deg;
   inherits: true;
 }
+/* Resolve the 39rem landscape threshold in the reader's actual text
+   size, even when a media query still sees the default font size. */
+@property --dial-room {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
 .career-control {
-  width: min(85%, 26.25rem, 44svh);
   margin-top: clamp(2rem, 3.8vw, 4.125rem);
   position: relative;
 }
@@ -1063,30 +1103,55 @@
   .chronology .chapter-title { font-size: min(4.7vw, 3.75rem); }
   .career-control { margin-top: 1.8rem; }
 }
-@media (max-width: 63.99rem) {
-  .chronology { grid-column: span 4; }
-  .history { grid-column: span 8; }
+@container timeline (width < 58rem) {
   .entry { gap: 1rem; }
   .entry-date { flex-direction: row; justify-content: space-between; align-items: center; padding: 0; }
   .focus-flag, .work-flag { margin-block: -.75rem; }
   .entry .subhead { margin-left: 0; }
   .entry-summary { margin-top: 1rem; }
+}
+@media (max-width: 63.99rem) {
   .chronology .chapter-title { font-size: clamp(2.75rem, 5.1vw, 3rem); }
-  .career-control { width: 95%; }
   .years-org { font-size: .8rem; }
   .years-position { margin-bottom: .38rem; }
   .career-steps { bottom: -1.3rem; }
 }
-@media (min-width: 47rem) and (max-width: 63.99rem) and (min-height: 39.01rem) {
-  /* The end dates flank two fixed tap targets. Keep them separate at
-     both small tablet widths and large system text sizes. */
-  .career-control { container-type: inline-size; }
-  .career-steps { bottom: -20px; }
-  .years-start { right: calc(50% + 56px); }
-  .years-end { left: calc(50% + 56px); }
-  .years-start, .years-end, .years-position { font-size: min(.875rem, 7cqw); }
-  .years-org { font-size: min(.8rem, 6.5cqw); }
-  .years-caption b { font-size: min(2rem, 15.5cqw); }
+/* Leave the heading at its natural height. On a short screen reduce
+   the leading space first, then fit the dial in the remaining height. */
+@media (min-width: 47rem) and (min-height: 39.01rem) {
+  .changelog { --timeline-space: clamp(var(--group-space), 100svh - 48rem, var(--chapter-space)); }
+  .changelog .wrap { --dial-room: max(0px, 100svh - 39rem); }
+  .chronology {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-height: calc(100svh - var(--header) - var(--timeline-space) - 2rem);
+  }
+  .chronology > div:first-child { width: 100%; flex: none; }
+  .career-control {
+    --diameter: min(85cqw, 26.25rem, 44svh);
+    flex: 0 1 var(--diameter);
+    min-height: min(12.5rem, var(--diameter));
+    aspect-ratio: 1;
+  }
+  @container timeline (width < 58rem) {
+    /* The end dates flank two fixed tap targets. Keep them separate at
+       both small tablet widths and large system text sizes. */
+    .career-control { --diameter: min(90cqw, 40svh); container-type: inline-size; }
+    .career-steps { bottom: -20px; }
+    .years-start { right: calc(50% + 56px); }
+    .years-end { left: calc(50% + 56px); }
+    .years-start, .years-end, .years-position { font-size: min(.875rem, 7cqw); }
+    .years-org { max-width: 54%; font-size: min(.8rem, 6cqw); }
+    .years-caption b { font-size: min(2rem, 14.5cqw); }
+  }
+  /* With enlarged type the introduction can be taller than the screen.
+     Let it scroll away and keep just the controls beside the entries. */
+  @container timeline (max-width: 40rem) or style(--dial-room: 0px) {
+    .chronology { display: block; position: static; align-self: stretch; max-height: none; }
+    .career-control { position: sticky; top: calc(var(--reading-header) + 1.25rem); width: var(--diameter); }
+  }
 }
 @media (max-width: 37.99rem), (max-width: 46.99rem) and (min-height: 31rem) {
   /* Keep one sticky row on a phone. The dial takes the masthead's place
@@ -1215,7 +1280,10 @@
     width: min(94%, clamp(10rem, 100svh - var(--header) - 10.75rem, 20rem));
     margin-block: 0 2.5rem;
   }
-  @media (width < 64rem) { .career-control { grid-column: span 4; } }
+  @media (width < 64rem) {
+    .career-control { grid-column: span 4; }
+    .history { grid-column: span 8; }
+  }
   .years-position { display: none; }
   .years-caption b { font-size: clamp(1.35rem, 6.2svh, 2rem); }
   .years-org { font-size: .75rem; }
@@ -1320,25 +1388,43 @@
 @media (min-width: 64rem) {
   .full-specs .disclosure > span {
     display: grid;
-    grid-template-columns: calc((100cqw + var(--gutter)) / 4) minmax(0, 1fr);
+    grid-template-columns: calc((100cqw + var(--gutter)) / 3) minmax(0, 1fr);
     align-items: baseline;
   }
   .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) dt { grid-column: span 2; }
   .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) dd { grid-column: span 10; }
 }
 
-/* Each question gets a full rule. On opening, the answer takes the second
-   half of that same row. Keep the controls on a single vertical axis. */
-.questions { container-type: inline-size; padding-block: var(--chapter-space); }
-.question-intro { margin-bottom: var(--group-space); }
-.question-intro .chapter-title { grid-column: span 7; overflow-wrap: anywhere; }
-.question-intro p:not(.folio) { grid-column: span 3; }
-.question-intro .folio { grid-column: span 2; }
-.answers { container-type: inline-size; }
+/* End the full-width rules at Specs. The questions pick up the edge
+   of the career list, with the same compact introduction as on a phone. */
+.questions {
+  container: questions / inline-size;
+  padding-block: var(--chapter-space);
+  row-gap: var(--group-space);
+  align-items: start;
+}
+.question-intro, .answers { grid-column: 1 / -1; }
+.question-intro .chapter-title { overflow-wrap: anywhere; }
+.question-intro .chapter-title span { display: block; }
+@container questions (width >= 41.25rem) {
+  .question-intro {
+    grid-column: span 5;
+    grid-template-columns: subgrid;
+    row-gap: var(--caption-gap);
+  }
+  .question-intro .chapter-title { grid-area: 1 / 1 / 2 / -1; }
+  .question-intro .folio { grid-area: 1 / 1 / 2 / -1; align-self: start; margin-top: .75em; }
+  .question-intro p:not(.folio) { grid-column: 1 / -1; max-width: 30ch; }
+  @media (min-height: 26rem) {
+    /* Keep the chapter in view when several answers are open. */
+    .question-intro { position: sticky; top: calc(var(--reading-header) + var(--group-space)); }
+  }
+  .answers { grid-column: span 7; }
+}
+.answers { container-type: inline-size; min-width: 0; }
 .answers ul { border-bottom: 1px solid var(--line); }
 .answers li {
-  --switch-column: min(16cqw, max(3.25rem, (100cqw + var(--gutter)) / 12));
-  --row-space: clamp(1.15rem, 1.75vw, 1.875rem);
+  --row-space: clamp(1.15rem, 1.5vw, 1.5rem);
   position: relative;
   border-top: 1px solid var(--line);
 }
@@ -1359,17 +1445,17 @@
 .answers .disclosure {
   --action-ink: var(--ink-soft);
   display: grid;
-  grid-template-columns: var(--switch-column) minmax(0, 1fr);
-  gap: 0;
-  align-items: start;
-  font-size: clamp(1.3125rem, 2.6vw, 2.625rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--gutter);
+  align-items: center;
+  font-size: clamp(1.3125rem, 2.25vw, var(--title-size));
   line-height: 1.15;
   letter-spacing: var(--title-track);
   padding-block: var(--row-space);
 }
 .answers .disclosure > span { padding-block: .15em; }
 .answers .disclosure svg {
-  grid-area: 1 / 1;
+  grid-area: 1 / 2;
   width: min(12cqw, clamp(2.125rem, 3.7vw, 3.75rem));
   height: auto;
   aspect-ratio: 1;
@@ -1392,18 +1478,24 @@
   overflow-wrap: anywhere;
 }
 @container (width >= 42rem) {
-  .answers h3 { grid-row: 1; align-self: start; }
-  .answers h3:has([aria-expanded="true"]) { grid-column-end: 7; }
-  .answers .panel { grid-area: 1 / 7 / 2 / -1; align-self: start; }
-  .answers .panel p {
-    padding-top: calc(var(--row-space) + .4rem);
-    font-size: clamp(1rem, 1.4vw, 1.3125rem);
-    line-height: 1.5;
-  }
-  .answers .panel[inert] { transition: grid-template-rows .42s var(--fluid); }
+  .answers .panel p { font-size: clamp(1rem, 1.4vw, 1.3125rem); line-height: 1.5; }
 }
-@container (21rem <= width < 42rem) {
-  .answers .panel p { margin-left: var(--switch-column); inline-size: auto; }
+/* At the widest setting use the last four of the seven columns for
+   the answer. Smaller spreads open below the question. */
+@container (width >= 50rem) {
+  .answers li { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .answers h3 { grid-row: 1; align-self: start; }
+  .answers h3:has([aria-expanded="true"]) { grid-column-end: 4; }
+  .answers .disclosure {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 1.125rem;
+    font-size: min(4cqw, var(--title-size));
+  }
+  .answers .disclosure svg { grid-area: 1 / 1; }
+  .answers .panel { grid-area: 1 / 4 / 2 / -1; align-self: start; }
+  .answers .panel p { padding-top: calc(var(--row-space) + .4rem); }
+  .answers .panel[inert] { transition: grid-template-rows .42s var(--fluid); }
 }
 .answers .panel a {
   color: var(--ink);
@@ -1444,7 +1536,6 @@
   .full-specs .note { display: block; margin: .35rem 0 0; }
   /* Match the diameter of the timeline buttons. Center the circle on
      the question, including the ones that wrap to two or three lines. */
-  .answers .disclosure { align-items: center; }
   .answers .disclosure svg, .full-specs .disclosure svg {
     width: 44px;
     height: 44px;
@@ -1464,10 +1555,8 @@
   .spec-head .folio { font-size: .8125rem; letter-spacing: .04em; --folio-gap: .45rem; }
   .question-intro { align-items: baseline; }
   .question-intro .chapter-title { flex: 1; min-width: min(100%, 6em); }
-  .question-intro .chapter-title span { display: block; }
-  .answers .disclosure { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; line-height: 1.22; }
-  .answers .disclosure svg { grid-area: 1 / 2; }
-  .answers .panel p { margin-left: 0; inline-size: 100%; text-wrap: pretty; }
+  .answers .disclosure { column-gap: 1rem; line-height: 1.22; }
+  .answers .panel p { inline-size: 100%; text-wrap: pretty; }
 }
 @container specs (width < 41.25rem) {
   /* Pair each number with the title and source. Let the inventory use
@@ -1520,8 +1609,8 @@
   }
 }
 @media (min-width: 38rem) and (max-width: 46.99rem) and (max-height: 30.99rem) {
-  .questions { padding-block: 2rem; }
-  .question-intro { row-gap: .7rem; margin-bottom: 1.5rem; }
+  .questions { padding-block: 2rem; row-gap: 1.5rem; }
+  .question-intro { row-gap: .7rem; }
 }
 
 /* A short column at large text sizes needs its own line for the artwork. */
