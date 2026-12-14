@@ -34,6 +34,7 @@
 
 :root {
   --header: min(4rem, 88px);
+  --reading-header: var(--header);
   --edge: clamp(18px, 4.65vw, 5.5rem);
   --measure: 88rem;
   --gutter: clamp(1rem, 1.7vw, 1.875rem);
@@ -50,6 +51,9 @@
    bleed past it, but the copy on top of the print uses the same inset. */
 @media (width < 64rem) {
   :root {
+    /* Keep the cover and in-flow cookie choice at their opening height.
+       Anchors and sticky controls meet the smaller bar used while reading. */
+    --reading-header: clamp(52px, max(3.25rem, min(6.75vw, 56px)), 76px);
     --edge: clamp(20px, 6.15vw, 3rem);
     --chapter-space: clamp(4.5rem, 11.5vw, 6rem);
     --group-space: calc(var(--chapter-space) / 2);
@@ -65,7 +69,7 @@
 @layer base {
   html {
     background: var(--canvas);
-    scroll-padding-top: var(--header);
+    scroll-padding-top: var(--reading-header);
     -webkit-tap-highlight-color: transparent;
     scrollbar-color: var(--faint) var(--canvas);
   }

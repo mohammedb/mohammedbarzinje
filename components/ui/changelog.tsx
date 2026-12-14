@@ -9,7 +9,7 @@ import { configurations, currentReleases, releases, type Release } from "@/lib/p
 
 export function Changelog() {
     const list = useRef<HTMLOListElement>(null);
-    const [reading, setReading] = useState({ index: 0, tracking: false });
+    const [reading, setReading] = useState({ index: 0, tracking: false, pinned: "none" });
     const [preview, setPreview] = useState<number | null>(null);
     const selected = preview ?? reading.index;
 
@@ -52,21 +52,40 @@ export function Changelog() {
         const timeline = list.current;
         if (!timeline?.children.length || !("IntersectionObserver" in window)) return;
         const rows = Array.from(timeline.children);
+        const dates = timeline.querySelectorAll(".entry-date .date");
+        const names = timeline.querySelectorAll("h3");
         // Read the exact same line as the incoming links. A registered CSS
         // length resolves to pixels, including the cap on taller screens.
         let observer: IntersectionObserver;
         const watch = () => {
             observer?.disconnect();
             const height = window.innerHeight;
-            const readingLine = getComputedStyle(timeline).getPropertyValue("--reading-line");
+            const style = getComputedStyle(timeline);
+            const readingLine = style.getPropertyValue("--reading-line");
             const line = Math.round(readingLine.endsWith("px") ? parseFloat(readingLine) : height * 0.42);
+            // On a phone, watch the strip between the sticky controls and
+            // the reading line. Pick up each date and name as it leaves.
+            const edge = parseFloat(style.getPropertyValue("--reading-edge")) || 0;
+            const top = edge || line;
+            const bottom = Math.max(line, top + 1);
             observer = new IntersectionObserver(() => {
                 const bounds = rows.map((row) => row.getBoundingClientRect());
                 const index = bounds.findLastIndex((row) => row.top <= line);
                 const tracking = index >= 0 && bounds[index].bottom >= line;
-                setReading({ index: Math.max(0, index), tracking });
-            }, { rootMargin: `-${line}px 0px ${line + 1 - height}px 0px` });
+                let pinned = "none";
+                if (edge && index >= 0 && dates[index].getBoundingClientRect().top < edge) {
+                    pinned = names[index].getBoundingClientRect().bottom <= edge ? "role" : "date";
+                }
+                setReading({ index: Math.max(0, index), tracking, pinned });
+            }, {
+                rootMargin: `-${top}px 0px ${bottom - height}px 0px`,
+                threshold: edge ? [0, 1] : 0,
+            });
             rows.forEach((row) => observer.observe(row));
+            if (edge) {
+                dates.forEach((date) => observer.observe(date));
+                names.forEach((name) => observer.observe(name));
+            }
         };
         watch();
         window.addEventListener("resize", watch);
@@ -106,6 +125,7 @@ export function Changelog() {
             aria-labelledby="experience-title"
             className="paper changelog"
             data-tracking={reading.tracking || preview !== null}
+            data-pinned={selected === reading.index ? reading.pinned : "none"}
         >
             <div className="wrap columns">
                 <div className="chronology">

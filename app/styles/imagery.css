@@ -42,15 +42,16 @@
 @media (47rem <= width < 64rem) {
   .capability-drawing .skill-unit { font-size: 21px; }
 }
-/* On phones set a larger dial beside the caption, which supplies the unit. */
-@media (width < 47rem) {
-  .capability-drawing { width: 118%; margin-inline: -9%; }
-  .capability-drawing text:first-of-type { translate: 0 18px; }
-  .skill-growth .capability-drawing text:first-of-type { translate: 0 9px; }
-  .capability-drawing .skill-unit { display: none; }
+/* Fit both lines inside the central opening. The outer ring occupies
+   318 of the drawing's 396 units, so trim its empty sides on phones. */
+@container specs (width < 41.25rem) {
+  .capability-drawing { width: 122%; margin-inline: -11%; }
+  .skills .capability-drawing text:first-of-type { font-size: 101px; translate: 0 -13px; }
+  .skill-growth .capability-drawing text:first-of-type { font-size: 76px; translate: 0 -14px; }
+  .capability-drawing .skill-unit { font-size: 28px; letter-spacing: 0; translate: 0 -5px; }
 }
 
-/* At 51-70px there is room for the year boundaries alone. Keep the
+/* At 44px there is room for the year boundaries alone. Keep the
    inner edge of the selection just inside the ends of those strokes. */
 @media (max-width: 37.99rem), (max-width: 46.99rem) and (min-height: 31rem) {
   .years-track path:not(.years-major) { display: none; }
@@ -529,8 +530,20 @@
 }
 @media (width <= 31rem) {
   .feature-plate :is(.art-toggle, .book-toggle) { left: var(--edge); top: 1rem; }
-  .art-broadcast .art-toggle { right: var(--edge); top: 1rem; }
+  .art-broadcast .art-toggle,
+  :root[data-config="lead"] .art-dashboard .art-toggle { right: var(--edge); top: 1rem; }
   .broadcast-ident, .broadcast-live { left: var(--edge); }
+  /* Product Lead gives the dashboard the full page width. Carry the
+     edge of its tool count into the demo and both inspection views. */
+  :root[data-config="lead"] .platform-print {
+    & .match-closeup > *, & .match-key { left: var(--edge); }
+    & .match-form { width: 27%; }
+    @media (hover: none) {
+      & .match-screen { left: var(--edge); top: 6%; bottom: auto; width: 88cqh; }
+      & .team-screen { right: var(--edge); top: auto; bottom: 6%; width: 58%; }
+      & .result-lens { --detail: translate(-52cqw, 14.5cqh) scale(.36); }
+    }
+  }
 }
 @media (hover: hover) {
   .embossed::after { background-image: var(--reflection); }

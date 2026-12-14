@@ -57,6 +57,16 @@
   height: var(--header);
   container-type: inline-size;
 }
+@media (width < 64rem) {
+  /* The controls keep a fixed layout. Only the backing and the vertical
+     offset change, including when reduced motion skips the transition. */
+  .site-header { height: var(--header); transition: height var(--link-time) var(--out), box-shadow .3s; }
+  .site-header[data-scrolled="true"] { height: var(--reading-header); }
+  .main-nav { height: var(--reading-header); transition: translate var(--link-time) var(--out); }
+  .site-header[data-scrolled="false"] .main-nav { translate: 0 calc((var(--header) - var(--reading-header)) / 2); }
+  .site-header[data-scrolled="true"] .nav-sheet { --header: var(--reading-header); }
+  .main-nav :focus-visible { outline-offset: 1px; }
+}
 .wordmark, .nav-actions, .nav-list { display: flex; align-items: center; }
 .wordmark {
   justify-self: start;
@@ -282,7 +292,7 @@
   .nav-actions {
     container: dock / inline-size;
     flex: 1;
-    max-width: 12.875rem;
+    max-width: 12.625rem;
     justify-content: space-between;
     --disc-gap: .42em;
     gap: 2px;
@@ -294,7 +304,7 @@
   .quick-cv[data-visible="true"] + .nav-contact[aria-current]::before { transform: scaleX(1); }
   .quick-cv { gap: .2em; }
 }
-@container dock (width < 11.5rem) {
+@container dock (width < 12.375rem) {
   .nav-contact { color: var(--accent); font-size: min(1rem, 9cqw); }
   .nav-contact .nav-arrow { display: none; }
   .nav-contact::before { right: 0; }
@@ -653,6 +663,41 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
 }
 @media (min-width: 31.25rem) and (max-height: 22.49rem) {
   .menu-feature .note { display: none; }
+}
+/* Safari's expanded landscape toolbar can leave less than 300px.
+   Pair chapters in reading order to keep all six links and the tools
+   above the home indicator, with the same 44px minimum as portrait. */
+@media (min-width: 31.25rem) and (max-height: 21rem) {
+  @container header (width >= 30rem) {
+    .menu-content { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+    .menu-index {
+      align-self: stretch;
+      margin-block: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(44px, 1fr);
+      gap: 0 var(--gutter);
+    }
+    .menu-chapter {
+      grid-column: auto;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: center;
+      align-items: start;
+      gap: .25rem;
+      font-size: min(3.15vw, 1.625rem);
+      border-top: 1px solid var(--line);
+    }
+    .chapter-scale { container-type: normal; margin: 0; width: auto; height: auto; }
+    .chapter-scale svg { display: none; }
+    .chapter-scale .label { position: static; translate: none; padding: 0; font-size: .75rem; }
+    .menu-role { margin-bottom: .5rem; }
+    .menu-feature { grid-template-columns: min(25%, 3.875rem) 1fr auto; margin-top: .375rem; }
+    .menu-bottom { --foot: 0px; }
+    .menu-bottom .btn { min-height: 3rem; }
+    @media (height < 18.5rem) {
+      .menu-role .label { position: absolute; clip-path: inset(50%); }
+    }
+  }
 }
 @container tools (width < 13rem) {
   .menu-bottom { flex-direction: column; }
