@@ -65,6 +65,9 @@
   --note-track: -.008em;
   --label-track: .065em;
   --status-track: .03em;
+  --chapter-light: 360;
+  --chapter-weight: 565;
+  --role-weight: 555;
   --body-measure: 29em;
 }
 
@@ -100,6 +103,31 @@
   .skills li, .answers .disclosure > span {
     text-wrap: balance;
   }
+  /* Leave “EU Masters” together where the full name fits the first line. */
+  .project-riddle .product-description { text-wrap: pretty; }
+  /* Separate the founder's contribution from the book description.
+     Both fonts then set five lines opposite Enkelt.ai on tablet. */
+  .project-books .product-description > span { display: block; }
+  @media (min-width: 76rem) {
+    /* At this measure each implementation detail fits on a line of its own. */
+    .product-description { --body-measure: 30em; }
+    .product-description > span { display: block; }
+  }
+  /* Keep the open answer at the same line count through the font swap.
+     Below 52rem, balance the shorter lines around the email address. */
+  .answers .panel p { --body-measure: 29.5em; }
+  @media (width < 52rem) {
+    .question-intro .note { inline-size: min(100%, 22em); }
+    /* Leave the plus and its gap clear. Fit questions in two-em steps
+       so the longer names break at the same point in the fallback. */
+    .answers .disclosure > span { max-inline-size: max(12em, round(down, 100% - 3.25rem, 2em)); }
+    .answers .panel p { --body-measure: 28em; text-wrap: balance; }
+  }
+  @media (width < 47rem) {
+    /* Set whole ems of text inside the panel's .55rem end padding. */
+    .answers .panel p { inline-size: min(28em, round(down, 100% - .55rem, 1em) + .55rem); }
+  }
+
   /* Both Geist and the fallback can set three lines above 22rem.
      Ease the tracking back once the full event name fits comfortably. */
   @container cover (22rem < width < 24rem) {
@@ -123,16 +151,57 @@
      the first line can have a wider left bearing than the lines below. */
   .chapter-title {
     font-size: var(--chapter-size);
-    font-weight: 560;
+    font-weight: var(--chapter-weight);
     letter-spacing: var(--chapter-track);
     line-height: 1.02;
     margin-inline-start: -.04em;
   }
-  :where(#work-title, #specs-title).chapter-title {
-    margin-inline-start: -.016em;
-    letter-spacing: -.047em;
+
+  /* Set “The lineup.” to the width of the first print. The T and period
+     span 4.585em with the default Th pair opened up. Allow the fallback
+     period to hang into the gutter. */
+  .lineup-top { container-type: inline-size; }
+  #work-title {
+    margin-inline: -.011em -.065em;
+    font-size: min(8rem, 21.8cqw);
+    font-weight: 555;
+    font-kerning: none;
+    letter-spacing: -.052em;
+    line-height: .97;
   }
-  :where(#experience-title).chapter-title { text-indent: -.038em; }
+  @media (min-width: 47rem) {
+    #work-title {
+      font-size: calc((100cqw - var(--gutter)) * .109);
+      /* Match the intro's last baseline, including its .2rem inset. */
+      line-height: calc(.71em + .65 * var(--intro-size) + .4rem);
+    }
+  }
+
+  /* Each two-line heading has a light opening and a firmer second line.
+     Match their ink widths and reserve both lines in the local fallback. */
+  #experience-title, #faq-title { letter-spacing: -.044em; }
+  #experience-title { min-inline-size: min(100%, 5.42em); text-indent: -.044em; }
+  #experience-title::first-line {
+    font-size: .906em;
+    font-weight: var(--chapter-light);
+    letter-spacing: -.048em;
+    line-height: 1;
+  }
+  #faq-title {
+    min-inline-size: min(100%, 6.5em);
+    margin-inline-start: -.064em;
+  }
+  #faq-title::first-line {
+    font-size: 1.46em;
+    font-weight: var(--chapter-light);
+    letter-spacing: -.044em;
+    line-height: .96;
+  }
+  #specs-title {
+    margin-inline-start: -.012em;
+    font-weight: var(--chapter-light);
+    letter-spacing: -.048em;
+  }
 
   .subhead {
     font-size: var(--title-size);
@@ -151,11 +220,19 @@
   }
 
   .date { font-size: var(--caption-size); letter-spacing: .015em; }
-  :where(.product-heading, .feature-org) .label {
+  .feature-org .label {
     font-size: clamp(var(--label-size), .5rem + 1.25vw, var(--caption-size));
     font-weight: 590;
     letter-spacing: var(--status-track);
   }
+  .product-heading :is(.date, .label) {
+    font-size: var(--caption-size);
+    font-weight: 525;
+    letter-spacing: .015em;
+  }
+  /* A standalone status shares the date link's 2.75rem less two .55rem
+     margins, so the captions across the gutter start on the same line. */
+  .product-heading > .label { line-height: 1.65rem; }
   .folio {
     --folio-gap: clamp(.5rem, 1vw, .75rem);
     display: inline-flex;
@@ -170,8 +247,14 @@
     align-items: center;
     gap: var(--folio-gap);
     white-space: nowrap;
-    font-weight: 650;
+    font-size: 1.35em;
+    line-height: 1;
+    font-weight: 545;
+    letter-spacing: -.024em;
     color: var(--accent);
+  }
+  @media (min-width: 64rem) {
+    .folio { font-size: max(.875rem, var(--label-size)); }
   }
   .folio > span::after {
     content: "";
@@ -197,8 +280,8 @@
      in both mono faces, even when the caption is aligned to the right. */
   .cover-data dl > :last-child dt {
     font-family: var(--mono);
-    letter-spacing: -.018em;
-    word-spacing: -.38em;
+    letter-spacing: -.021em;
+    word-spacing: -.41em;
   }
 
   /* At large text settings a phone can have room for fewer than 16rem. */
@@ -210,6 +293,56 @@
   @media (max-width: 16rem) {
     .subhead > .label { display: block; margin-block-end: .4em; }
   }
+}
+
+/* The two-line settings need 6.45em and 5.4em respectively. Follow the
+   column when it cannot hold the section's usual minimum type size,
+   including at enlarged text settings. */
+.question-intro { container-type: inline-size; }
+@container (width < 19.5rem) {
+  #faq-title { font-size: min(15.5cqw, var(--chapter-size)); }
+}
+@media (min-width: 47rem) and (min-height: 39.01rem) {
+  .chronology > div:first-child { container-type: inline-size; }
+  @container (width < 18rem) {
+    #experience-title { font-size: min(18.5cqw, 3rem); }
+  }
+}
+
+/* Raise the figures above the units without taking space from the face.
+   The compact portrait layout puts each unit on its own baseline. */
+.cover-data dl dd { font-weight: 500; letter-spacing: -.03em; }
+.cover-data dl dd span { font-weight: 585; text-indent: -.038em; }
+@container cover (width >= 45rem) {
+  .cover-data dl dd span { font-size: 1.5em; line-height: .97; }
+}
+@media (orientation: portrait) {
+  @container cover-body (20rem <= width < 30rem) {
+    .cover-data dl dd span { font-size: 2.26em; line-height: .82; }
+  }
+}
+
+/* Give the role the same weight it carries in the changelog. A status
+   inside the date reads as part of a single monospaced reference. */
+.feature-credit .note { font-weight: 510; letter-spacing: var(--body-track); }
+.product-heading .product-role {
+  color: var(--ink);
+  font-size: clamp(.9375rem, 4.15cqw, var(--body-size));
+  font-weight: var(--role-weight);
+  line-height: 1.35;
+  letter-spacing: var(--body-track);
+}
+@container (width < 24rem) {
+  .product .product-heading :is(.date, .label) {
+    font-size: clamp(.75rem, 3.52cqw, .8125rem);
+    letter-spacing: .005em;
+  }
+}
+@container (width < 22rem) {
+  .product .product-heading .product-role { letter-spacing: -.03em; }
+}
+@container (17rem <= width < 20.8rem) {
+  .project-dashboard .product-role { max-inline-size: 8.6em; text-wrap: balance; }
 }
 
 @media (20rem <= width < 38rem) {
@@ -229,6 +362,10 @@
 }
 .match-record .record-type { margin-block-end: 6%; }
 .match-record .label:last-child { margin-inline-end: 2.4%; }
+
+/* Align the 10 and 1 with the outer edges of their mono captions. */
+.tool-count > span > b { font-weight: 610; letter-spacing: -.055em; margin-inline-start: -.035em; }
+.tool-count > span:last-child b { margin-inline-end: -.035em; }
 
 /* At display tracking the default ex and xt kerns close the space at
    the top of the x. Keep the italic's own spacing through the reveal. */
