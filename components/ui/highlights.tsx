@@ -7,12 +7,20 @@ import { Reveal } from "@/components/ui/reveal";
 import { BookComparison } from "@/components/ui/sections/book-comparison";
 import { RecordFigures } from "@/components/ui/sections/record-figures";
 import { CONFIGS, type ConfigId } from "@/lib/config";
-import { configurations, featuredProduct, highlights, matchRecord, releases } from "@/lib/profile";
+import { careerTotals, configurations, featuredProduct, highlights, matchRecord, releases } from "@/lib/profile";
 
 export function Highlights() {
     return (
         <section id="highlights" aria-labelledby="highlights-title" className="featured">
             <div className="wrap">
+                <dl className="career-totals">
+                    {careerTotals.map(({ value, unit, label }) => (
+                        <div key={unit}>
+                            <dt>{unit} <span>{label}</span></dt>
+                            <dd>{value}</dd>
+                        </div>
+                    ))}
+                </dl>
                 <div className="feature-heading columns">
                     <div>
                         <h2 id="highlights-title" className="folio"><span aria-hidden="true">01</span>Highlights by role</h2>

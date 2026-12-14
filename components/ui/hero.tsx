@@ -1,7 +1,7 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { Portrait } from "@/components/ui/portrait";
 import { CONFIGS } from "@/lib/config";
-import { configurations, heroCallouts, profile } from "@/lib/profile";
+import { configurations, profile } from "@/lib/profile";
 
 export function Hero() {
     return (
@@ -30,26 +30,10 @@ export function Hero() {
                         <a href={profile.cv} download={profile.cvFileName} className="btn btn-ghost">
                             Download CV <ArrowDown size={19} aria-hidden="true" />
                         </a>
-                        <a href={`mailto:${profile.email}`} className="text-link">
-                            Email me <ArrowUpRight size={18} aria-hidden="true" />
+                        <a href="#highlights" className="text-link">
+                            View work <ArrowDown size={18} aria-hidden="true" />
                         </a>
                     </div>
-                </div>
-                <div className="cover-data">
-                    <dl>
-                        {heroCallouts.map(({ value, label }) => {
-                            const [number, ...unit] = value.split(" ");
-                            return (
-                                <div key={value}>
-                                    <dt>{label}</dt>
-                                    <dd><span>{number}</span> {unit.join(" ")}</dd>
-                                </div>
-                            );
-                        })}
-                    </dl>
-                    <a className="text-link" href="#highlights">
-                        Explore work <ArrowDown aria-hidden="true" />
-                    </a>
                 </div>
             </div>
         </section>

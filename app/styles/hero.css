@@ -78,6 +78,8 @@
   border-color: var(--action-ink, var(--line-strong));
 }
 .cover-actions .btn svg { color: var(--accent); }
+/* The local fallback sets "View work" a little narrower than Geist. */
+.cover-actions .text-link { min-width: calc(6em + .5rem); justify-content: space-between; }
 
 /* The photograph, graduated ring and light all share a square. Register
    the bridge of the glasses at x=397 in the original 800px photograph. */
@@ -140,52 +142,13 @@
   height: clamp(8rem, 13vw, 14rem);
   background: linear-gradient(transparent, var(--canvas) calc(100% - 7px));
 }
-.cover-data {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gutter);
-  position: relative;
-  background-color: var(--canvas);
-  border-block: 1px solid var(--line);
-  padding-block: clamp(1.3rem, 1.55vw, 1.875rem);
-}
-.cover-data dl {
-  display: grid;
-  align-items: start;
-  gap: var(--gutter);
-  font-variant-numeric: tabular-nums;
-}
-.cover-data dl > div { display: flex; flex-direction: column-reverse; }
-.cover-data dt {
-  color: var(--muted);
-  margin-top: .3rem;
-  font-size: var(--note-size);
-  line-height: 1.28;
-  text-wrap: balance;
-}
-.cover-data dd {
-  font-size: clamp(1.25rem, 1.85vw, 2.15rem);
-  font-weight: 520;
-  line-height: 1.12;
-  letter-spacing: -.035em;
-}
-.cover-data dd span {
-  display: inline-block;
-  min-width: .57em;
-  margin-right: .04em;
-  font-size: 1.45em;
-  letter-spacing: -.05em;
-  font-weight: 545;
-}
-.cover-data dl > :first-child dd span { min-width: 1.65em; }
-.cover-data .text-link { gap: .85rem; }
 
-/* Both lines measure 2.865em from the B to the far edge of the period.
+/* Switch to two columns once the cover is about 5:6 or wider. Bound that
+   switch so a phone always stacks and a wide display always uses the split.
+   Both lines measure 2.865em from the B to the far edge of the period.
    Fit that ink to the same five columns as the record and career intro.
    The dial opens across the gutter from the center of the period. */
-@container cover (width >= 45rem) {
+@container cover (width >= clamp(45rem, 83svh, 75rem)) {
   .cover-stage {
     --title-measure: calc((100cqw + var(--gutter)) * 5 / 12 - var(--gutter));
     --title-fit: calc(var(--title-measure) / 2.865);
@@ -209,16 +172,12 @@
     top: calc(100% - .114 * var(--size));
     margin-top: -50%;
   }
-  .cover-data dl {
-    width: calc(75% - var(--gutter) / 4);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
-@container cover (45rem <= width < 64rem) {
+@container cover (45rem <= width < 64rem) and (width >= 83svh) {
   .cover-stage {
     --title-measure: calc((100cqw - var(--gutter)) / 2);
-    min-height: clamp(32rem, var(--room) - 7.75rem, min(99.25vw, 55rem));
+    min-height: clamp(32rem, var(--room), min(112vw, 61rem));
     padding-block: 1.25rem;
   }
   .cover-art { margin-right: -9.25vw; }
@@ -233,15 +192,11 @@
     mask-image: var(--portrait-mask), linear-gradient(90deg, transparent 6%, black 19%);
   }
   .portrait-dial { mask-image: linear-gradient(black 75%, transparent 91%); }
-  /* Four balanced lines in Geist and its fallback keep the contact row still. */
+  /* Four balanced lines in Geist and its fallback keep the actions still. */
   .cover-intro { font-size: clamp(1rem, 2.3vw, 1.2rem); max-width: min(100%, 15.8em); }
   .cover-intro p.variant { text-wrap: balance; }
   .cover-actions { column-gap: 1.125rem; }
   .cover-actions .btn { padding-inline: 1.1rem; gap: .75rem; }
-  .cover-data dl {
-    width: min(78%, 100% - var(--gutter) - 8.4rem);
-    grid-template-columns: 1fr 1.3fr 1.16fr;
-  }
   @media (max-height: 45rem) {
     .cover-stage { min-height: var(--room); padding-block: .9rem; }
     .cover-title { margin-top: 1.25rem; }
@@ -256,24 +211,13 @@
       margin-top: 1.5rem;
     }
     .cover-actions { margin-top: 2.25rem; }
-    .cover-data { padding-block: 1.7rem; }
-    .cover-data dd { font-size: 1.4rem; }
-    .cover-data dd span { font-size: 1.65em; }
   }
 }
 
-/* Short desktop frames keep the statistics together below the fold. */
-@container cover (width >= 64rem) {
+/* Give the portrait a complete frame, up to the resolution of the print. */
+@container cover (width >= clamp(64rem, 83svh, 75rem)) {
   .cover .wrap { min-height: min(var(--room), 70vw, 63rem); }
   .cover-art { max-width: max(30rem, var(--room) * 1.1); }
-  @media (max-height: 65rem) {
-    :root[data-cookie-choice] .cover-stage { min-height: var(--room); }
-  }
-  @media (max-height: 45rem),
-         (max-height: 49rem) and (min-aspect-ratio: 3/2),
-         (max-height: 60rem) and (min-aspect-ratio: 13/8) {
-    .cover-stage { min-height: var(--room); }
-  }
   @media (max-height: 53rem) {
     .cover-stage {
       --size: min(var(--title-fit), var(--room) * .28);
@@ -292,12 +236,12 @@
   }
 }
 
-/* On a phone, put the face between the signature and the introduction.
+/* Phones and upright tablets share a single line and a central portrait.
    Let the shoulders take up spare height, keeping the eyes in one place. */
-@container cover (width < 45rem) {
+@container cover (width < clamp(45rem, 83svh, 75rem)) {
   .cover .wrap { min-height: min(var(--room), 67rem); }
   .cover-stage {
-    --size: min(20.85cqw, 8.6rem);
+    --size: 20.85cqw;
     display: flex;
     flex-direction: column;
     padding: 1.5rem 0;
@@ -361,30 +305,10 @@
   .cover-intro { margin-top: 1.25rem; font-size: clamp(1rem, 4.2vw, 1.3rem); line-height: 1.44; }
   .cover-actions { margin-top: 1.25rem; max-width: 25rem; justify-content: space-between; }
   .cover-actions .btn { min-width: 54%; min-height: 3rem; padding-inline: 1.15rem; gap: 1.15rem; justify-content: space-between; }
-  .cover-data { padding-block: 1.25rem; }
-  .cover-data dl {
-    width: 100%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .5rem;
-  }
-  /* Keep the full definition available to assistive technology. */
-  .cover-data dt { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .cover-data dd {
-    font-size: clamp(.9375rem, 4.5cqw, 1.25rem);
-    line-height: 1.15;
-    font-weight: 475;
-  }
-  @container cover-body (width >= 17.5rem) {
-    .cover-data dl > :nth-child(2) dd { text-align: center; }
-    .cover-data dl > :last-child dd { text-align: right; }
-  }
-  .cover-data dd span { display: block; font-size: 2.4em; line-height: 1; margin: 0 0 .14em; }
-  .cover-data .text-link { display: none; }
-  @media (max-height: 68rem) {
-    :root[data-cookie-choice] .cover-stage { min-height: var(--room); }
-  }
-  @media (min-aspect-ratio: 1/2) and (max-height: 68rem) {
-    .cover-stage { min-height: var(--room); }
+  @media (height >= 49rem) and (max-width: 44.99rem) {
+    .cover-art { --art-gap: 1.65rem; }
+    .cover-actions { margin-top: 1.65rem; }
+    :root:not([data-cookie-choice]) .cover-stage { padding-block: 1.75rem 2.25rem; }
   }
   @media (max-height: 47rem) {
     .cover-stage { padding-block: .68rem 1rem; min-height: var(--room); }
@@ -403,8 +327,11 @@
   @container cover-body (width < 20.125rem) {
     /* A shorter pitch shares the spare line between portrait and actions. */
     .cover-intro { min-height: 4lh; align-items: center; }
-    .cover-intro [data-variant="pm"] { text-wrap: pretty; }
+    .cover-intro [data-variant="pm"] { max-inline-size: 19.25em; text-wrap: pretty; }
     .cover-actions { column-gap: .9rem; }
+  }
+  @container cover-body (width <= 18.5rem) {
+    .cover-actions .btn { padding-inline: .875rem; gap: .65rem; }
   }
   @container cover-body (width < 17.5rem) {
     .availability { gap: .2rem .5rem; }
@@ -413,8 +340,6 @@
     .cover-actions { column-gap: .5rem; }
     .cover-actions a { font-size: .91rem; }
     .cover-actions .btn { padding-inline: .65rem; gap: .45rem; }
-    .cover-data dl { grid-template-columns: 1fr; }
-    .cover-data dd span { display: inline-block; font-size: 1.5em; min-width: 1.65em; }
   }
   @container cover-body (width < 15.6rem) {
     .cover-intro { min-height: 5lh; }
@@ -422,12 +347,9 @@
   @container cover-body (width < 13rem) {
     .cover-intro { min-height: 6lh; }
   }
-}
 
-/* A narrow tablet has room for two columns beneath the portrait.
-   Keep both actions on the opening page while the arc fills the frame. */
-@container cover (33rem <= width < 45rem) {
-  @media (min-height: 41rem) and (min-aspect-ratio: 1/2) {
+  /* The tablet sets the introduction and the actions side by side. */
+  @media (min-width: 33rem) and (min-height: 41rem) and (min-aspect-ratio: 1/2) {
     .cover-stage {
       display: grid;
       grid-template-columns: minmax(0, 1fr) max-content;
@@ -440,6 +362,21 @@
     .cover-intro { margin-top: 1rem; font-size: clamp(1.05rem, 3vw, 1.22rem); align-self: center; }
     .cover-intro p.variant { text-wrap: balance; }
     .cover-actions { margin-top: 1rem; flex-direction: column; gap: .25rem; align-self: center; }
+  }
+  @container cover (width >= 45rem) {
+    .cover .wrap { min-height: min(var(--room), 150vw, 82rem); }
+    .cover-stage {
+      padding-block: clamp(1.2rem, 3svh, 2.5rem) clamp(2rem, 5.5svh, 4.5rem);
+    }
+    .availability { font-size: clamp(.94rem, 1.85vw, 1.05rem); }
+    .cover-title { margin-top: 1.75rem; }
+    .cover-art { --art-gap: 2.4rem; min-height: 45cqw; max-height: 49rem; }
+    .cover-art::after { height: 22%; }
+    .portrait { width: min(120cqw, 152cqh, 55rem); --photo: min(112%, 136cqh, 800px); }
+    .portrait-dial { mask-image: linear-gradient(black 66%, transparent 85%); }
+    .cover-intro { font-size: clamp(1.2rem, 2.8vw, 1.55rem); max-width: 21em; }
+    .cover-intro p.variant { text-wrap: pretty; }
+    .cover-actions .btn { min-height: 3.5rem; padding-inline: 1.5rem; }
   }
 }
 

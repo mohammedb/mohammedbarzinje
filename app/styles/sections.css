@@ -11,8 +11,59 @@
 .featured {
   container: feature / inline-size;
   --inset: 0px;
+  --totals-space: calc(var(--group-space) / 2);
   background: var(--raised);
-  padding-block: var(--group-space);
+  padding-block: var(--totals-space) var(--group-space);
+}
+/* The numbers open Highlights on the three columns of the skills sheet.
+   On phones read each one down, with its full definition still available. */
+.career-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gutter);
+  padding-bottom: var(--totals-space);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--totals-space);
+}
+.career-totals > div {
+  display: flex;
+  align-items: center;
+  gap: clamp(.75rem, 1.25vw, 1.25rem);
+}
+.career-totals dd {
+  order: -1;
+  font-size: clamp(3rem, 4.65vw, 4.5rem);
+  line-height: .9;
+  font-weight: 565;
+  letter-spacing: var(--display-track);
+  text-indent: -.04em;
+}
+.career-totals dt {
+  font-size: clamp(1.25rem, 1.8vw, 1.875rem);
+  letter-spacing: var(--intro-track);
+  line-height: 1.12;
+}
+.career-totals dt span {
+  display: block;
+  margin-top: .35rem;
+  font-size: var(--note-size);
+  font-weight: 460;
+  color: var(--muted);
+  line-height: 1.25;
+  letter-spacing: var(--body-track);
+}
+.career-totals > :last-child dt span { font-family: var(--mono); word-spacing: -.4em; }
+@container feature (47rem <= width < 56rem) {
+  .career-totals dt span { font-size: clamp(.875rem, 1.85vw, 1rem); }
+}
+@container feature (width < 47rem) {
+  .career-totals { gap: .5rem; }
+  .career-totals > div { align-items: start; flex-direction: column; gap: .5rem; }
+  .career-totals > :nth-child(2) { align-items: center; }
+  .career-totals > :last-child { align-items: end; }
+  .career-totals dd { font-size: min(12cqw, 4rem); }
+  .career-totals dt { font-size: min(4.25cqw, 1.4rem); }
+  .career-totals dt span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .feature-heading {
   align-items: end;
@@ -130,7 +181,7 @@
 .feature-plate .art-riddle:has(+ .scoreboard) .embossed { --crop: 85.5%; }
 
 @media (width < 56rem) {
-  .featured { padding-block: var(--chapter-space) var(--group-space); }
+  .featured { --totals-space: var(--group-space); }
 }
 
 /* The closed book lets the surrounding link take the click. The open
@@ -673,10 +724,7 @@
   translate: 0 -50%;
 }
 @media (min-width: 47rem) {
-  :root[data-config="lead"] .platform-print {
-    & .match-closeup > *, & .match-key { left: var(--gutter); }
-    & .match-form { width: min(29%, 33% - var(--gutter)); }
-  }
+  :root[data-config="lead"] .dashboard-scene { --demo-inset: var(--gutter); }
 }
 .tool-count > span { display: contents; }
 .tool-count > span:last-child .label { grid-area: 2 / 2 / 3 / -1; text-align: right; }
@@ -1300,7 +1348,7 @@
 .clients ul { flex: 1; gap: 1.8rem; }
 .clients img { object-fit: contain; filter: brightness(0); max-width: 100%; }
 
-/* One line introduces the instruments. Each reads back to a real role. */
+/* Each measurement links back to the role that substantiates it. */
 .specs { container: specs / inline-size; padding-top: var(--chapter-space); }
 .spec-head { align-items: center; row-gap: .8rem; }
 .spec-head .chapter-title { grid-column: span 4; font-size: clamp(2rem, 4.6vw, 4.65rem); }
@@ -1319,7 +1367,7 @@
   grid-template-rows: subgrid;
 }
 .skills dt, .skills dd { display: contents; }
-.skills .subhead { display: block; margin-top: clamp(1.25rem, 2.35vw, 2.6rem); font-size: clamp(1.78rem, 3.1vw, 3.125rem); }
+.skills .subhead { display: block; margin-top: var(--caption-gap); font-size: clamp(1.78rem, 3.1vw, 3.125rem); }
 .skill-source {
   display: flex;
   justify-content: space-between;
@@ -1395,8 +1443,7 @@
   .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) dd { grid-column: span 10; }
 }
 
-/* End the full-width rules at Specs. The questions pick up the edge
-   of the career list, with the same compact introduction as on a phone. */
+/* On phones, keep each open answer beside its own control. */
 .questions {
   container: questions / inline-size;
   padding-block: var(--chapter-space);
@@ -1406,29 +1453,14 @@
 .question-intro, .answers { grid-column: 1 / -1; }
 .question-intro .chapter-title { overflow-wrap: anywhere; }
 .question-intro .chapter-title span { display: block; }
-@container questions (width >= 41.25rem) {
-  .question-intro {
-    grid-column: span 5;
-    grid-template-columns: subgrid;
-    row-gap: var(--caption-gap);
-  }
-  .question-intro .chapter-title { grid-area: 1 / 1 / 2 / -1; }
-  .question-intro .folio { grid-area: 1 / 1 / 2 / -1; align-self: start; margin-top: .75em; }
-  .question-intro p:not(.folio) { grid-column: 1 / -1; max-width: 30ch; }
-  @media (min-height: 26rem) {
-    /* Keep the chapter in view when several answers are open. */
-    .question-intro { position: sticky; top: calc(var(--reading-header) + var(--group-space)); }
-  }
-  .answers { grid-column: span 7; }
-}
-.answers { container-type: inline-size; min-width: 0; }
-.answers ul { border-bottom: 1px solid var(--line); }
-.answers li {
+.topic-index { display: none; }
+.answers { container-type: inline-size; min-width: 0; border-bottom: 1px solid var(--line); }
+.answer {
   --row-space: clamp(1.15rem, 1.5vw, 1.5rem);
   position: relative;
   border-top: 1px solid var(--line);
 }
-.answers li::before {
+.answer::before {
   content: "";
   position: absolute;
   inset: -1px 0 auto;
@@ -1437,11 +1469,11 @@
   transform: scaleX(0);
   transform-origin: left;
 }
-.answers li:has([aria-expanded="true"])::before {
+.answer:has([aria-expanded="true"])::before {
   transform: scaleX(1);
   transition: transform .52s var(--fluid);
 }
-.answers h3 { grid-column: 1 / -1; text-wrap: pretty; }
+.answer h3 { text-wrap: pretty; }
 .answers .disclosure {
   --action-ink: var(--ink-soft);
   display: grid;
@@ -1468,8 +1500,7 @@
   .answers .disclosure[aria-expanded="false"]:hover { --action-ink: var(--accent); }
   .answers .disclosure[aria-expanded="false"]:hover svg { border-color: currentColor; background: var(--surface); }
 }
-.answers .panel { grid-column: 1 / -1; }
-.answers .panel > div { margin-inline: -.5rem; padding-inline: .5rem; }
+.answers .panel:focus-within > div { overflow: visible; }
 .answers .panel p {
   padding-bottom: calc(var(--row-space) + .4rem);
   color: var(--ink-soft);
@@ -1477,25 +1508,134 @@
   line-height: 1.58;
   overflow-wrap: anywhere;
 }
-@container (width >= 42rem) {
-  .answers .panel p { font-size: clamp(1rem, 1.4vw, 1.3125rem); line-height: 1.5; }
-}
-/* At the widest setting use the last four of the seven columns for
-   the answer. Smaller spreads open below the question. */
-@container (width >= 50rem) {
-  .answers li { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .answers h3 { grid-row: 1; align-self: start; }
-  .answers h3:has([aria-expanded="true"]) { grid-column-end: 4; }
-  .answers .disclosure {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 1.125rem;
-    font-size: min(4cqw, var(--title-size));
+/* Unroll the dial into a vertical scale. Each division is one question.
+   Stack the panels in the same cell so the invitation stays put. */
+@media (min-height: 35rem) {
+  @container questions (width >= 42rem) {
+    .question-intro { grid-template-columns: subgrid; }
+    .question-intro .chapter-title { grid-column: span 7; }
+    .question-intro .chapter-title span { display: inline; }
+    .question-intro p:not(.folio) { grid-column: span 3; }
+    .question-intro .folio { grid-column: span 2; }
+    .topic-index {
+      --scale-inset: var(--gutter);
+      --hand-width: 3.2rem;
+      position: relative;
+      display: grid;
+      grid-area: 2 / 1 / 3 / 6;
+      grid-auto-rows: 1fr;
+      scroll-margin-block: 1rem;
+      align-self: stretch;
+    }
+    .topic-index button {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 1.65rem;
+      min-height: clamp(44px, min(3.66vw, 6.6svh), 60px);
+      padding: .18em calc(var(--scale-inset) + var(--hand-width) + .6rem) .18em 0;
+      text-align: left;
+      color: var(--action-ink, var(--ink-soft));
+      font: 515 clamp(1.2rem, 2.05vw, 2rem)/1.18 var(--sans);
+      letter-spacing: -.038em;
+      transition: color var(--link-time);
+    }
+    .topic-number {
+      flex: none;
+      font: 550 var(--label-size)/1 var(--mono);
+      color: var(--action-ink, var(--muted));
+    }
+    .topic-index button[aria-selected="true"] { --action-ink: var(--accent); }
+    .topic-index button::after {
+      --tick: linear-gradient(currentColor, currentColor);
+      content: "";
+      position: absolute;
+      right: var(--scale-inset);
+      width: calc(.85 * var(--hand-width));
+      height: 100%;
+      color: var(--faint);
+      background:
+        var(--tick) right 10% / 42% 1px no-repeat,
+        var(--tick) right 30% / 42% 1px no-repeat,
+        var(--tick) right 50% / 95% 1px no-repeat,
+        var(--tick) right 70% / 42% 1px no-repeat,
+        var(--tick) right 90% / 42% 1px no-repeat;
+    }
+    .topic-hand {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: var(--scale-inset);
+      display: grid;
+      align-items: center;
+      width: var(--hand-width);
+      height: calc(100% / var(--topics));
+      pointer-events: none;
+      transform: translateY(calc(var(--topic) * 100%));
+    }
+    .topic-hand::after {
+      content: "";
+      height: calc(.24 * var(--hand-width));
+      background: radial-gradient(circle at 21% 50%, var(--carbon) 6%, transparent 8%), var(--accent);
+      clip-path: polygon(0 0, 80% 0, 100% 50%, 80% 100%, 0 100%);
+    }
+    .answers {
+      display: grid;
+      grid-area: 2 / 6 / 3 / -1;
+      align-self: stretch;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: center;
+      border: none;
+    }
+    .answer {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      border: none;
+    }
+    .answer[data-selected="true"] { visibility: visible; }
+    .answer::before { content: none; }
+    .answer h3 {
+      font-size: clamp(2rem, 7.4cqw, 3.875rem);
+      font-weight: 545;
+      letter-spacing: var(--chapter-track);
+      line-height: 1.04;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      margin-left: -.04em;
+    }
+    /* The server's heading has the same measure before hydration. */
+    .answers .disclosure { display: contents; font: inherit; letter-spacing: inherit; color: inherit; }
+    .answers .disclosure > span { padding: 0; max-inline-size: none; }
+    .answers .disclosure svg { display: none; }
+    .answers .panel, .answers .panel[inert] {
+      grid-template-rows: 1fr;
+      transition: none;
+    }
+    .answers .panel p {
+      font-size: clamp(1.15rem, 3.4cqw, 1.625rem);
+      padding-block: 1.15em 0;
+      line-height: 1.45;
+      letter-spacing: -.016em;
+      text-wrap: pretty;
+    }
+    @container questions (width < 62rem) {
+      .topic-index { --scale-inset: .5rem; --hand-width: 2rem; }
+      .topic-index button { gap: .9rem; font-size: clamp(1.02rem, 2.1vw, 1.42rem); }
+    }
+    @container questions (width < 50rem) {
+      .question-intro .chapter-title { grid-column: span 5; }
+      .question-intro .chapter-title span { display: block; }
+      .question-intro p:not(.folio) { grid-column: span 4; max-width: 25ch; }
+      .question-intro .folio { grid-column: span 3; }
+    }
+    @media (forced-colors: active) {
+      .topic-index button[aria-selected="true"] { text-decoration: underline; }
+    }
   }
-  .answers .disclosure svg { grid-area: 1 / 1; }
-  .answers .panel { grid-area: 1 / 4 / 2 / -1; align-self: start; }
-  .answers .panel p { padding-top: calc(var(--row-space) + .4rem); }
-  .answers .panel[inert] { transition: grid-template-rows .42s var(--fluid); }
+}
+@media (hover: hover) {
+  .topic-index button[aria-selected="false"]:hover { --action-ink: var(--ink); }
+  .topic-index button:hover::after { color: var(--ink); }
 }
 .answers .panel a {
   color: var(--ink);
@@ -1505,28 +1645,28 @@
   transition: color .22s;
 }
 .answers .panel a:is(:hover, :focus-visible) { color: var(--accent); text-decoration-color: currentColor; }
-.answer-links svg, .answer-links wbr { display: none; }
-@media (width < 64rem), (pointer: coarse) {
-  /* Let the text set the minimum width of the pair. At large text sizes
-     the second action moves to a new line before either label wraps. */
-  .answer-links {
-    container-type: inline-size;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: .25rem 1rem;
-    margin-top: .75rem;
-  }
-  .answer-links > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .answer-links a {
-    gap: .32em;
-    font-size: clamp(.9375rem, 4.7cqw, 1rem);
-    font-weight: 550;
-    letter-spacing: -.02em;
-    line-height: 1.35;
-  }
-  .answer-links wbr { display: inline; }
-  .answer-links svg { display: block; width: 1.1em; height: 1.1em; }
+/* Keep both links at full hit height and allow them to break onto
+   separate lines when the reader enlarges the text. */
+.answer-links {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  margin-top: .75rem;
+}
+.answer-links > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.answer-links a {
+  gap: .32em;
+  font-size: clamp(.9375rem, 4.7cqw, 1rem);
+  font-weight: 550;
+  letter-spacing: -.02em;
+  line-height: 1.35;
+}
+.answer-links svg { width: 1.1em; height: 1.1em; }
+@media (min-width: 64rem) {
+  .answer-links { justify-content: start; column-gap: 2rem; margin-top: 1.4rem; }
+  .answer-links a { font-size: clamp(1.03rem, 1.46vw, 1.4rem); }
 }
 @media (max-width: 63.99rem) {
   .clients { padding-block: var(--group-space) var(--chapter-space); }
@@ -1559,44 +1699,32 @@
   .answers .panel p { inline-size: 100%; text-wrap: pretty; }
 }
 @container specs (width < 41.25rem) {
-  /* Pair each number with the title and source. Let the inventory use
-     the whole line below them, even for the longest skill names. */
-  .skills { grid-template-columns: minmax(0, 1fr); gap: var(--group-space); }
-  .skills > div {
-    grid-row: auto;
-    grid-template-columns: minmax(0, 1fr) min(36%, 8.25rem);
-    grid-template-rows: auto auto auto;
-    column-gap: var(--gutter);
-  }
-  .skills > div + div { border-top: 1px solid var(--line); padding-top: var(--group-space); }
-  .skills .subhead { grid-area: 1 / 1; margin: 0; align-self: end; }
-  .skills .capability-drawing { grid-area: 1 / 2 / 3; place-self: center; }
-  .skill-source { grid-area: 2 / 1; align-self: start; padding: .5rem 0 0; gap: .5rem; }
-  .skills ul { grid-area: 3 / 1 / 4 / -1; gap: .375rem; border: none; }
   .full-specs dl { display: block; }
   .spec-detail dt { margin-bottom: .63rem; }
 }
-/* Between the phone layout and the three-column spread, turn each
-   instrument into a row. The lists start on the same seam as the work
-   above. Two columns of three entries keep Product level with the rest. */
-@container specs (41.25rem <= width < 67rem) {
-  .skills { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+@container specs (width < 34rem) {
+  .skills { grid-template-columns: minmax(0, 1fr); row-gap: var(--project-space); }
+  .skills > div { grid-row: auto; grid-template: auto / minmax(0, 1fr); }
+  .skills ul { row-gap: .375rem; }
+}
+/* In portrait tablet rows the picture gets five tracks. The skill list,
+   source and title share the starting line of the career history. */
+@container specs (34rem <= width < 67rem) {
+  .spec-head .chapter-title { grid-column: span 5; }
+  .spec-head p:not(.folio) { grid-column: span 4; }
+  .full-specs .disclosure > span { grid-template-columns: calc((100cqw + var(--gutter)) * 5 / 12) minmax(0, 1fr); }
+  .skills { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: var(--group-space); }
   .skills > div {
     grid-column: 1 / -1;
     grid-row: auto;
     grid-template-columns: subgrid;
-    grid-template-rows: auto auto;
-    align-items: center;
+    grid-template-rows: auto auto auto;
+    align-content: center;
   }
-  .skills > div + div {
-    border-top: 1px solid var(--line);
-    margin-top: calc(var(--group-space) / 2);
-    padding-top: calc(var(--group-space) / 2);
-  }
-  .skills .capability-drawing { grid-area: 1 / 1 / 3 / 3; }
-  .skills .subhead { grid-area: 1 / 3 / 2 / 7; align-self: end; margin: 0; }
-  .skill-source { grid-area: 2 / 3 / 3 / 7; align-self: start; padding: .5rem 0 0; }
-  .skills ul { grid-area: 1 / 7 / 3 / -1; border: none; padding: 0; row-gap: .375rem; }
+  .skills .capability-drawing { grid-area: 1 / 1 / 4 / 6; align-self: center; }
+  .skills .subhead { grid-area: 1 / 6 / 2 / -1; align-self: end; margin: 0; }
+  .skill-source { grid-area: 2 / 6 / 3 / -1; padding-bottom: .7rem; }
+  .skills ul { grid-area: 3 / 6 / 4 / -1; padding-top: .7rem; row-gap: .375rem; }
 }
 @container specs (width >= 20.5rem) {
   .skill-product ul {
@@ -1613,19 +1741,6 @@
   .question-intro { row-gap: .7rem; }
 }
 
-/* A short column at large text sizes needs its own line for the artwork. */
-@container specs (width < 17rem) {
-  .skills > div { row-gap: .5rem; }
-  .skills .subhead { grid-column: 1 / -1; }
-  .skills .capability-drawing { grid-row: 2; }
-}
-/* At high text zoom let the source use the same measure as the list. */
-@container specs (width < 15rem) {
-  .skills > div { display: flex; flex-direction: column; gap: 0; }
-  .skills .capability-drawing { width: 65%; margin: 0 0 .75rem -6.4%; }
-  .skills .capability-drawing, .skills .subhead { align-self: start; }
-  .skill-source { align-self: stretch; }
-}
 @media (max-width: 17rem) {
   .full-specs .disclosure { gap: .35rem; }
   .full-specs .disclosure > span { min-width: 0; }

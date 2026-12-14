@@ -267,14 +267,6 @@
     text-wrap: balance;
   }
 
-  /* The comma already occupies a full cell. Keep the codes within 9em
-     in both mono faces, even when the caption is aligned to the right. */
-  .cover-data dl > :last-child dt {
-    font-family: var(--mono);
-    letter-spacing: -.021em;
-    word-spacing: -.41em;
-  }
-
   /* At large text settings a phone can have room for fewer than 16rem. */
   @media (max-width: 22rem) {
     :where(h1, h2, h3, p, dt, dd, .subhead, .chapter-title, .label, .folio, .date) {
@@ -291,19 +283,6 @@
   .chronology > div:first-child { container-type: inline-size; }
   @container (width < 18rem) {
     #experience-title { font-size: min(18.5cqw, 3rem); }
-  }
-}
-
-/* Raise the figures above the units without taking space from the face.
-   The compact portrait layout puts each unit on its own baseline. */
-.cover-data dl dd { font-weight: 500; letter-spacing: -.03em; }
-.cover-data dl dd span { font-weight: 585; text-indent: -.038em; }
-@container cover (width >= 45rem) {
-  .cover-data dl dd span { font-size: 1.5em; line-height: .97; }
-}
-@media (orientation: portrait) {
-  @container cover-body (20rem <= width < 30rem) {
-    .cover-data dl dd span { font-size: 2.26em; line-height: .82; }
   }
 }
 

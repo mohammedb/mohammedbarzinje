@@ -140,7 +140,7 @@ html.lenis, html.lenis body { height: auto; }
   .book-pair[data-adjusted="false"]:not([hidden], :focus-within) {
     --photo-start: clamp(50%, 93%, 100% - 2.25rem);
     &[data-reveal="ready"] > * { --photo-share: var(--photo-start); }
-    &:is([data-reveal="in"], .feature-plate *) { animation: compare-cover 1.12s var(--turn) backwards; }
+    &:is([data-reveal="in"], .feature-plate *) { animation: compare-cover .84s var(--turn) backwards; }
     & .book-divider {
       translate: calc(var(--photo-share) - 50%);
       &::before, & svg { left: 50%; }
@@ -197,8 +197,7 @@ html.lenis, html.lenis body { height: auto; }
   /* Begin at the actual interface. Crop to the result as the lens arrives.
      Hover and keyboard focus can reverse that same transition at any point. */
   .dashboard-scene[data-reveal="ready"] {
-    --relief: 0;
-    & :is(.team-screen, .match-screen, .result-lens) { transform: var(--detail); }
+    --closeup: 0;
     & *, & *::before { transition: none; }
   }
   /* The live feed and the controls use one reversible cut. A pointer
@@ -237,19 +236,33 @@ html.lenis, html.lenis body { height: auto; }
     & .match-tally { clip-path: inset(0 calc(100% - var(--counted)) 0 0); }
   }
 
-  /* Start each measurement at twelve. One step adds a whole week,
-     store or year. Keep the numbers stationary and legible throughout. */
-  .capability-scale {
-    transition: transform var(--role-motion);
-    transform-origin: center;
+  /* Count leaves from the binding, stores across each row, then fan out
+     the decade. All three figures and their sources stay put. */
+  .skill-product { --step-time: .12s; --print-mark: turn-page; }
+  .skill-growth { --step-time: .018s; --print-mark: set-store; }
+  .capability-drawing[data-reveal="ready"] svg { opacity: .2; }
+  .capability-drawing[data-reveal="in"] {
+    & svg > .print-step {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: var(--print-mark) .34s var(--settle) calc(var(--step) * var(--step-time)) backwards;
+    }
+    & .year-blade { animation: fan-out .76s var(--turn) backwards; }
   }
-  .capability-drawing[data-reveal="ready"] .scale-sweep { stroke-dashoffset: 100; }
-  .capability-drawing[data-reveal="in"] .scale-sweep {
-    animation: fill-scale .8s steps(var(--intervals), jump-start) backwards;
+  /* Resolve the three prints into rows without losing a mark. */
+  .skills > div:has(.skill-source:focus-visible) .capability-drawing,
+  :root:not([data-pointer-still]) .skills > div:has(.skill-source:hover) .capability-drawing {
+    & .day-cuts { stroke-width: 96; }
+    & .store-tag { transform: none; }
+    & .store-tag path { transform: scaleX(1.25); }
+    & .year-blade { transform: translateX(var(--slot)) scale(.88, 1); }
   }
-  .skills > div:has(.skill-source:is(:hover, :focus-visible)) .capability-scale {
-    transform: rotate(min(15deg, 360deg / var(--intervals)));
-  }
+  .day-cuts { transition: stroke-width .35s var(--turn) calc(var(--step) * .05s); }
+  .store-tag, .store-tag path { transition: transform .36s var(--turn) calc(var(--step) * .006s); }
+  .year-blade { transition: transform var(--role-motion); }
+
+  .topic-hand { transition: transform var(--role-motion); }
+  .answer[role="tabpanel"][data-selected="true"] { animation: measure .32s var(--out); }
 
   .changelog[data-tracking="true"] { --dial-time: .4s; --mark-time: .3s; }
   .service-page .reveal[data-reveal="in"], .rise, .case-story .reveal[data-reveal="in"] h2 {
@@ -320,7 +333,9 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes bind { from { translate: -21% 4%; rotate: -9deg; } }
 @keyframes score-in { from { translate: 0 40%; opacity: 0; } }
 @keyframes set-figure { from { translate: 0 1.8cqw; } }
-@keyframes fill-scale { from { stroke-dashoffset: 100; } }
+@keyframes turn-page { from { transform: scaleX(.16); opacity: .24; } }
+@keyframes set-store { from { transform: scale(.4); opacity: .24; } }
+@keyframes fan-out { from { transform: rotate(0deg); } }
 @keyframes count-matches { from { --counted: 0%; } }
 @keyframes tally { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes unroll { from { clip-path: inset(0 0 calc(100% - var(--header))); } to { clip-path: inset(0); } }

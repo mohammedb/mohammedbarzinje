@@ -27,6 +27,27 @@ function detailInView(entry: IntersectionObserverEntry) {
     return shown.height >= height * 0.3;
 }
 
+// Only the two adjacent pictures share a cue. Let the divider settle
+// before enlarging the dashboard reading. A different role, a stacked
+// gallery or reduced motion should never wait on an artificial delay.
+async function showDashboard(dashboard: HTMLElement | SVGElement) {
+    const book = dashboard.closest(".gallery")?.querySelector<HTMLElement>(".book-study .book-pair");
+    if (book?.offsetHeight && Math.abs(book.getBoundingClientRect().top - dashboard.getBoundingClientRect().top) < 2) {
+        // The tool count shortens the blue field on tablet. If it crossed
+        // the threshold first, cue the book at the same time.
+        if (book.dataset.reveal === "ready") {
+            details?.unobserve(book);
+            book.dataset.reveal = "in";
+        }
+        const wipe = book.getAnimations().find((motion) =>
+            motion instanceof CSSAnimation && motion.animationName === "compare-cover"
+        );
+        // A reader can grab the divider or switch roles mid-wipe.
+        if (wipe) await wipe.finished.catch(() => {});
+    }
+    if (dashboard.dataset.reveal === "ready") dashboard.dataset.reveal = "in";
+}
+
 function watch(entries: IntersectionObserverEntry[], source: IntersectionObserver) {
     for (const entry of entries) {
         const el = entry.target as HTMLElement | SVGElement;
@@ -36,7 +57,11 @@ function watch(entries: IntersectionObserverEntry[], source: IntersectionObserve
         }
         if (el.dataset.reveal === "ready") {
             if (source === details && !detailInView(entry)) continue;
-            el.dataset.reveal = "in";
+            if (el.classList.contains("dashboard-scene")) {
+                void showDashboard(el);
+            } else {
+                el.dataset.reveal = "in";
+            }
         }
         source.unobserve(el);
     }

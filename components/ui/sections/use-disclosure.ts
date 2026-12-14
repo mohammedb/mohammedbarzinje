@@ -16,9 +16,8 @@ export function useDisclosure(initialOpen = false) {
         if (!open || !trigger) return;
         openedBy.current = null;
 
-        // Opening a wide row can wrap the question as its answer moves
-        // alongside it. Measure both after layout, including the full answer
-        // height while the panel is still animating.
+        // Scroll just enough to keep the trigger and the newly opened
+        // content in view, even while the panel is still animating.
         const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
         if (!panel?.firstElementChild) return;
         const { top, bottom } = trigger.getBoundingClientRect();

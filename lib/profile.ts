@@ -110,10 +110,10 @@ export interface Logo extends Img {
 
 const ewcLogo: Logo = { src: "/logos/ewc.png", alt: "Esports World Cup", width: 1024, height: 300 };
 
-export const heroCallouts = [
-    { value: "10+ years", label: "since 2015" },
-    { value: "4 ventures", label: "founded or co-founded" },
-    { value: "5 languages", label: "NO, KU, EN, DE, AR" },
+export const careerTotals = [
+    { value: "10+", unit: "years", label: "since 2015" },
+    { value: "4", unit: "ventures", label: "founded or co-founded" },
+    { value: "5", unit: "languages", label: "NO, KU, EN, DE, AR" },
 ] as const;
 
 export interface Highlight {
@@ -427,36 +427,44 @@ export const clients: (Logo & { displayHeight: number })[] = [
 ];
 
 // Visible on the page and mirrored 1:1 in the FAQPage JSON-LD. Recruiter questions first.
-export const faqs: { question: string; answer: string }[] = [
+export const faqs: { topic: string; question: string; answer: string }[] = [
     {
+        topic: "Availability",
         question: "Is Mohammed Barzinje open to new roles?",
         answer: "Yes, and available at short notice. Mohammed is open to Senior Product Manager, Product Lead or Head of Product, and AI product roles. The fastest route is email at mohammedbarzinje@gmail.com or a message on LinkedIn.",
     },
     {
+        topic: "Location",
         question: "Where is Mohammed Barzinje based?",
         answer: "Sarpsborg, Norway, in the CET time zone (UTC+1). Mohammed works with teams across Europe and has worked on site in Riyadh for ESL FACEIT Group.",
     },
     {
+        topic: "Background",
         question: "Who is Mohammed Barzinje?",
         answer: "Mohammed Barzinje is a Senior Product Manager based in Sarpsborg, Norway, with more than ten years of building products, teams and brands across esports, marketplaces and AI. Previously Senior Product Manager at ESL FACEIT Group; founder of Riddle Esports, ReddMaten and Orgside; technical co-founder of Ditt Eventyr.",
     },
     {
+        topic: "ESL FACEIT Group",
         question: "What did Mohammed do at ESL FACEIT Group?",
         answer: "From May 2023 to March 2024, Mohammed was a Senior Product Manager at ESL FACEIT Group, working cross-functionally on product requirements, workflows and roadmap for the Gamers8 ecosystem, which became the Esports World Cup. Within four weeks of joining, Mohammed was managing events on site in Riyadh and stayed for the full duration of Gamers8.",
     },
     {
+        topic: "Companies founded",
         question: "What companies has Mohammed Barzinje founded?",
         answer: "Riddle Esports in 2015, run for ten years: five national titles, EU Masters qualification and a 27-1 record across three seasons. Mohammed also founded Orgside, a live B2B SaaS for esports teams, and ReddMaten, a marketplace concept for surplus produce, and is technical co-founder of Ditt Eventyr, a service for AI-personalized children's books.",
     },
     {
+        topic: "AI products",
         question: "What AI products has Mohammed built?",
         answer: "As technical co-founder of Ditt Eventyr, Mohammed built and runs the AI illustration pipeline that puts a child's face into a personalized book. Mohammed also built Orgside and GGWP Studio with Claude Code, and at ThePitch AS put AI agents into daily operations and built internal tools, including a contract builder.",
     },
     {
+        topic: "Languages",
         question: "Which languages does Mohammed speak?",
         answer: "Five: Norwegian, Kurdish and English at native level, plus German and Arabic at a limited working level.",
     },
     {
+        topic: "Industries",
         question: "Which industries does Mohammed know best?",
         answer: "Esports (tournament platforms, team operations, fan products), marketplaces (direct-to-consumer commerce, two-sided platforms) and AI-driven consumer and B2B software.",
     },

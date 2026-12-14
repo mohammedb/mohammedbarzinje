@@ -7,7 +7,6 @@ import team from "@/public/art/team.webp";
 // sample team, separate from the match record in the Riddle spread.
 const demoPerformance = 68;
 const divisions = 100;
-const recentForm = ["W", "W", "L", "W", "D"];
 
 function PerformanceDial() {
     const mark = demoPerformance * 360 / divisions;
@@ -51,20 +50,6 @@ export function MatchPreview() {
                     alt="Sample team results for Riddle Main and Riddle Academy. Riddle Main’s recent form in CS2 is win, win, loss, win, draw."
                     unoptimized
                 />
-            </div>
-            <div className="match-closeup" aria-hidden="true">
-                <span className="match-title">Team performance</span>
-                <span className="match-team">Riddle Main <span>CS2</span></span>
-                {/* Re-letter the five results at the original spacing so the
-                    marks survive the reduction from the 1956px team screen. */}
-                <svg className="match-form" viewBox="0 0 424 72">
-                    {recentForm.map((result, i) => (
-                        <g key={i} data-result={result} transform={`translate(${88 * i})`}>
-                            <rect width="72" height="72" rx="20" />
-                            <text x="36" y="53">{result}</text>
-                        </g>
-                    ))}
-                </svg>
             </div>
             <PerformanceDial />
             <span className="match-key label">Demo data</span>

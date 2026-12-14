@@ -32,10 +32,16 @@ function readingPlace(line: number, bottom: boolean) {
     if (bottom) return () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
     // The right half of the timeline holds the jobs, clear of the sticky dial.
     const hit = document.elementFromPoint(window.innerWidth * 0.6, line);
-    const block = hit?.closest<HTMLElement>(
+    let block = hit?.closest<HTMLElement>(
         ".product-caption, .gallery-item, .history > li, .skills > div, " +
-        ".spec-detail, .answers li, .case-card, main section, main header"
+        ".spec-detail, .answer, .case-card, main section, main header"
     );
+    // The visible answer can move several rows down when a wide index
+    // becomes a stack of questions. Keep that answer in the reading area.
+    if (block?.matches(".questions")) {
+        const answer = block.querySelector<HTMLElement>('.answer[role="tabpanel"][data-selected="true"]');
+        if (answer && answer.getBoundingClientRect().top < window.innerHeight * .65) block = answer;
+    }
     // A stretched title also receives taps on the image above its caption.
     const item = block?.matches(".product-caption") && block.getBoundingClientRect().top > line
         ? block.closest<HTMLElement>(".gallery-item")

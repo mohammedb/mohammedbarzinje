@@ -18,34 +18,50 @@
 }
 .lucide-arrow-up-right, .lucide-arrow-down-right { scale: 1.13; }
 
-/* Leave the ink clear of the moving graduations at both drawing sizes. */
+/* A colored print pairs a count with the same number of visible marks.
+   Keep type outside the SVG so the shorter phone edition can reset it. */
 .capability-drawing {
-  display: block;
+  display: grid;
+  container-type: inline-size;
   width: 100%;
-  height: auto;
-  overflow: visible;
+  aspect-ratio: 400 / 296;
+  padding: 5%;
+  grid-template-columns: auto 1fr;
+  align-content: space-between;
+  align-items: baseline;
+  background-color: var(--evidence);
+  border-radius: var(--corner);
+  color: var(--canvas);
 }
-.capability-drawing text {
-  fill: currentColor;
-  text-anchor: middle;
-  font: 610 115px var(--sans);
-  letter-spacing: -.059em;
+.skill-number {
+  display: flex;
+  align-items: center;
+  font: 600 45cqw/.82 var(--sans);
+  letter-spacing: -.057em;
   font-kerning: none;
+  text-indent: -.04em;
 }
-.skill-product .capability-drawing text:first-of-type { font-size: 123px; }
-.skill-growth .capability-drawing text:first-of-type { font-size: 89px; }
-.capability-drawing .skill-unit {
-  font: 580 18px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .07em;
+.skill-number > span {
+  font-size: .6em;
+  text-indent: .055em;
 }
-/* Fit both lines inside the central opening. The outer ring occupies
-   318 of the drawing's 396 units, so trim its empty sides beside a title. */
-@container specs (width < 67rem) {
-  .capability-drawing { width: 122%; margin-inline: -11%; }
-  .skills .capability-drawing text:first-of-type { font-size: 101px; translate: 0 -13px; }
-  .skill-growth .capability-drawing text:first-of-type { font-size: 76px; translate: 0 -14px; }
-  .capability-drawing .skill-unit { font-size: 28px; letter-spacing: 0; translate: 0 -5px; }
+.skill-unit.label { justify-self: end; font-size: max(13px, 4.8cqw); }
+.capability-drawing svg { width: 100%; height: auto; grid-column: 1 / -1; overflow: hidden; }
+/* Center the ink between the square base and the angled tip. */
+.store-tag { transform: translate(3.9px, -3.9px) rotate(45deg); }
+.year-blade { transform: rotate(var(--angle)); }
+
+/* Put the unit beneath the number and unfold the drawing beside it. */
+@container specs (width < 34rem) {
+  .capability-drawing {
+    aspect-ratio: 3 / 1;
+    grid-template-columns: 36% 1fr;
+    align-content: center;
+    gap: 1.4cqw 4%;
+  }
+  .skill-number { font-size: 22cqw; }
+  .skill-unit.label { grid-column: 1; font-size: max(12px, 4.6cqw); justify-self: start; }
+  .capability-drawing svg { grid-area: 1 / 2 / 3 / 3; align-self: center; }
 }
 
 /* At 44px there is room for the year boundaries alone. Keep the
@@ -271,78 +287,61 @@
   container-type: size;
   background: var(--match-paper);
   color: var(--match-ink);
-  --inspect: var(--art-time) var(--turn);
-  --closeup: var(--relief, 1);
-}
-.match-closeup, .dashboard-sheets { position: absolute; inset: 0; }
-.match-closeup {
-  background: var(--match-paper);
-  clip-path: circle(calc(111% * var(--closeup)) at 18% 45%);
-  transition: clip-path .7s var(--turn);
-}
-.match-closeup > * {
-  position: absolute;
-  left: 4.6%;
-  opacity: var(--closeup);
-  transition: opacity var(--link-time) ease calc(.54s * var(--closeup));
-}
-.match-title {
-  top: 6.4%;
-  width: 32%;
-  font-size: 5.08cqw;
-  line-height: 1.02;
-  font-weight: 565;
-  letter-spacing: -.044em;
+  --inspect: .75s var(--turn);
+  --closeup: 1;
+  --demo-inset: 4.6cqw;
 }
 .match-key {
   position: absolute;
-  left: 4.6%;
+  left: var(--demo-inset);
   bottom: 6%;
   font-size: min(4.3cqw, clamp(.8125rem, 2.46cqw, 1.125rem));
   letter-spacing: .035em;
   line-height: 1.2;
 }
-.match-team {
-  top: calc(6.4% + 12.6cqw);
-  display: flex;
-  align-items: baseline;
-  gap: .38em;
-  font-size: min(4cqw, clamp(.875rem, 2.95cqw, 1.375rem));
-  font-weight: 530;
-  letter-spacing: -.02em;
-  line-height: 1.2;
-}
-.match-team span { font: 560 .91em var(--mono); }
-.match-form {
-  top: calc(6.4% + 18.3cqw);
-  width: 29%;
-}
-.match-form text { font: 700 47px var(--mono); text-anchor: middle; fill: currentColor; }
 
-/* Pull the enlarged dial back to its source, leaving both screens clear.
-   The painted index stays at 68 through the entire move. */
-.result-lens, .match-screen, .team-screen {
-  position: absolute;
-  transition: transform var(--inspect);
-}
+/* Keep the original team row in the picture beside its enlarged reading.
+   Pull back from the same crop to the two complete sheets on inspection.
+   Both sheets are 50.6% wide when the whole interface is visible. */
+.dashboard-sheets { position: absolute; inset: 0; overflow: hidden; }
 .match-screen, .team-screen {
-  --detail: none;
-  width: min(61%, 93cqh);
-  right: 3%;
+  position: absolute;
   border-radius: 2cqw;
-  transform: scale(.94);
 }
-.match-screen { bottom: 60%; }
-.team-screen { top: 42%; }
+.match-screen {
+  top: calc(44% - 25.6cqw);
+  left: var(--demo-inset);
+  width: 50.6%;
+  /* Keep part of the box inside the viewport for native lazy loading,
+     including when reduced motion starts directly on the team crop. */
+  transform: translateY(calc(-75% * var(--closeup)));
+  opacity: calc(1 - var(--closeup));
+  transition: transform var(--inspect), opacity .27s var(--turn) calc(.14s * (1 - var(--closeup)));
+}
+.team-screen {
+  top: calc(44% - 3.6cqw);
+  left: var(--demo-inset);
+  width: 114%;
+  max-width: none;
+  transform-origin: top left;
+  transform: translate(calc((-2cqw - var(--demo-inset)) * var(--closeup)), calc((4cqh - 15.1cqw) * var(--closeup)))
+    scale(calc(.444 + .556 * var(--closeup)));
+  /* Trim between the two rows before the crop reaches its final size. */
+  clip-path: inset(0 calc(40% * var(--closeup)) calc(41.5% * var(--closeup)) 0 round 2cqw);
+  transition: transform var(--inspect), clip-path .46s var(--turn) calc(.18s * (1 - var(--closeup)));
+}
 .result-lens {
-  --detail: translate(-53.5cqw, -5cqh) scale(.432);
-  width: 74%;
+  position: absolute;
+  width: 64%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--match-paper);
+  box-shadow: 0 0 0 1.5cqw var(--match-paper);
   top: 50%;
-  left: 71.5%;
+  left: 77.5%;
   translate: -50% -50%;
+  transform: translateX(calc((1 - var(--closeup)) * 1cqw)) scale(calc(.56 + .44 * var(--closeup)));
+  transition: transform var(--inspect);
 }
 .match-scale { position: absolute; width: 100%; inset: 0; }
 .result-lens b {
@@ -351,13 +350,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 26cqw;
+  font-size: 21.5cqw;
   line-height: 1;
   font-weight: 640;
   letter-spacing: -.04em;
   padding: 0 .06em .05em 0;
   /* Match the width of the original digits as the sample comes into view. */
-  transform: scale(calc(.38 + .62 * var(--closeup)));
+  transform: scale(calc(.4 + .6 * var(--closeup)));
   transition: transform .45s var(--turn) calc(.18s * var(--closeup));
 }
 .result-lens b span {
@@ -375,14 +374,6 @@
   border-radius: 50%;
   opacity: calc(1 - var(--closeup));
   transition: opacity .16s ease calc(.14s + .28s * (1 - var(--closeup)));
-}
-@media (hover: none) {
-  .match-screen {
-    width: min(93cqh, 94cqw - 48px);
-    left: 3%;
-    right: auto;
-  }
-  .result-lens { --detail: translate(-53.5cqw, 12cqh) scale(.38); }
 }
 
 .art-produce { background-color: #efac8c; }
@@ -529,25 +520,16 @@
   .feature-plate :is(.art-toggle, .book-toggle) { left: var(--edge); top: 1rem; }
   .art-broadcast .art-toggle, .art-dashboard .art-toggle { right: var(--edge); top: 1rem; }
   .broadcast-ident, .broadcast-live { left: var(--edge); }
-  /* Carry the edge of the full-width tool count into both demo views. */
-  .platform-print {
-    & .match-closeup > *, & .match-key { left: var(--edge); }
-    & .match-form { width: 27%; }
-    @media (hover: none) {
-      & .match-screen { left: var(--edge); top: 6%; bottom: auto; width: 88cqh; }
-      & .team-screen { right: var(--edge); top: auto; bottom: 6%; width: 58%; }
-      & .result-lens { --detail: translate(-52cqw, 14.5cqh) scale(.36); }
-    }
-  }
+  .platform-print .dashboard-scene { --demo-inset: var(--edge); }
 }
 @media (hover: hover) {
   .embossed::after { background-image: var(--reflection); }
   :root:not([data-pointer-still]) .art-target:hover {
-    & :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .result-lens, .broadcast-controls) {
+    & :is(.embossed, .hardback, .source-print, .produce-scene, .broadcast-controls) {
       transform: var(--detail);
     }
     & .embossed::after { opacity: .62; }
-    & .dashboard-scene { --relief: 0; }
+    & .dashboard-scene { --closeup: 0; }
     & .broadcast-program { clip-path: inset(0 100% 0 0); }
   }
 }
@@ -559,12 +541,12 @@
     transform: none;
     transition-delay: .05s;
   }
-  & :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .result-lens, .broadcast-controls) {
+  & :is(.embossed, .hardback, .source-print, .produce-scene, .broadcast-controls) {
     transform: var(--detail);
   }
   & .embossed::after { background-image: var(--reflection); opacity: .62; }
   & .dashboard-scene {
-    --relief: 0;
+    --closeup: 0;
   }
   & .broadcast-program { clip-path: inset(0 100% 0 0); }
 }

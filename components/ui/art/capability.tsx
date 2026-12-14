@@ -1,89 +1,80 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { capabilities } from "@/lib/profile";
 
 type Skill = (typeof capabilities)[number];
 
-// Each large division is a week. Seven shallow cuts mark its days.
+function steps(count: number, draw: (index: number) => ReactNode) {
+    return Array.from({ length: count }, (_, index) => (
+        <g className="print-step" key={index} style={{ "--step": index } as CSSProperties}>
+            {draw(index)}
+        </g>
+    ));
+}
+
+// Each leaf is a week. Seven cuts in its lower edge mark the days.
 function Weeks({ count }: { count: number }) {
-    return (
-        <>
-            <circle r="124" pathLength={count} strokeWidth="70" strokeDasharray=".94 .06" strokeDashoffset="-.03" />
-            <circle r="148" pathLength={count * 7} stroke="var(--canvas)" strokeWidth="25" strokeDasharray=".18 .82" strokeDashoffset="-.41" />
-            <circle r="82" pathLength={count} strokeWidth="4" strokeDasharray=".68 .32" strokeDashoffset="-.16" />
-        </>
-    );
+    const pitch = 368 / count;
+    return steps(count, (index) => (
+        <g transform={`translate(${index * pitch})`}>
+            <path d="M0 0A84 84 0 0 1 84 84V108H0Z" />
+            <path className="day-cuts" d="M0 108H84" stroke="var(--evidence)" strokeWidth="58" pathLength="7" strokeDasharray=".25 .75" strokeDashoffset="-.375" />
+        </g>
+    ));
 }
 
-// One bar per store in the lower bound. Leave the plus on the figure.
+// Ten punched tags per row. They turn upright into shopfronts on focus.
+// Thirty is a lower bound, so the plus stays with the printed figure.
 function Stores({ count }: { count: number }) {
-    return (
-        <>
-            <circle r="127" pathLength={count} strokeWidth="64" strokeDasharray=".48 .52" strokeDashoffset="-.26" />
-            <circle r="150" stroke="var(--canvas)" strokeWidth="5" />
-            <circle r="86" pathLength={count} strokeWidth="6" strokeDasharray=".25 .75" strokeDashoffset="-.375" />
-        </>
-    );
+    return steps(count, (index) => {
+        const col = index % 10;
+        const row = Math.floor(index / 10);
+        return (
+            <g transform={`translate(${18 + col * 36} ${18 + row * 36})`}>
+                <g className="store-tag">
+                    <path d="M-11 16V-5L0-16 11-5V16Z" />
+                    <circle cy="-5" r="4" fill="var(--evidence)" />
+                </g>
+            </g>
+        );
+    });
 }
 
-// Hold the inside edge still. Each additional year extends the outside
-// edge by one step, from the start of Riddle to the end of the decade.
+// Ten leaves of a quarter turn. The tips have the same drilled end as
+// the hand that travels through the ten years in the career section.
 function Years({ count }: { count: number }) {
     return (
-        <>
-            {Array.from({ length: count }, (_, year) => {
-                const depth = 18 + 6 * year;
-                return (
-                    <circle
-                        key={year}
-                        r={89 + depth / 2}
-                        strokeWidth={depth}
-                        pathLength={count}
-                        strokeDasharray={`.92 ${count - .92}`}
-                        strokeDashoffset={-year - .04}
-                    />
-                );
-            })}
-            <circle r="82" pathLength={count} strokeWidth="4" strokeDasharray=".92 .08" strokeDashoffset="-.04" />
-        </>
+        <g transform="translate(180 255)">
+            {steps(count, (index) => (
+                <g
+                    className="year-blade"
+                    style={{
+                        "--angle": `${(index + .5) * 90 / count - 45}deg`,
+                        "--slot": `${(index + .5) * 360 / count - 180}px`,
+                    } as CSSProperties}
+                >
+                    <path d="M0 0L-17.8 -254.38A255 255 0 0 1 17.8 -254.38Z" />
+                    <circle cy="-236" r="5" fill="var(--evidence)" />
+                </g>
+            ))}
+        </g>
     );
 }
 
-const scales = {
+const prints = {
     product: { Drawing: Weeks, unit: "Weeks" },
     growth: { Drawing: Stores, unit: "Stores" },
     leadership: { Drawing: Years, unit: "Years" },
 };
 
 export function Capability({ group }: { group: Skill }) {
-    const { Drawing, unit } = scales[group.key];
-    const mask = `scale-${group.key}`;
+    const { Drawing, unit } = prints[group.key];
     return (
-        <svg
-            viewBox="0 0 396 324"
-            className="capability-drawing"
-            style={{ "--intervals": group.count } as CSSProperties}
-            fill="none"
-            aria-hidden="true"
-        >
-            <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="396" height="324">
-                <rect width="396" height="324" fill="white" fillOpacity=".24" />
-                <circle
-                    className="scale-sweep"
-                    transform="translate(198 162) rotate(-90)"
-                    r="119"
-                    pathLength="100"
-                    stroke="white"
-                    strokeWidth="88"
-                    strokeDasharray="100 100"
-                />
-            </mask>
-            <g className="capability-scale" mask={`url(#${mask})`}>
-                <g transform="translate(198 162) rotate(-90)" stroke="currentColor">
-                    <Drawing count={group.count} />
-                </g>
-            </g>
-            <text x="195" y="185">{group.count}{group.key === "growth" && "+"}</text>
-            <text x="198" y="217" className="skill-unit">{unit}</text>
-        </svg>
+        <span className="capability-drawing" aria-hidden="true">
+            <span className="skill-number">{group.count}{group.key === "growth" && <span>+</span>}</span>
+            <span className="skill-unit label">{unit}</span>
+            <svg viewBox="0 0 360 108" fill="currentColor">
+                <Drawing count={group.count} />
+            </svg>
+        </span>
     );
 }

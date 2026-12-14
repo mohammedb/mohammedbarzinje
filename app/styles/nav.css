@@ -114,9 +114,9 @@
   font-size: clamp(.95rem, 1.23vw, 1.15rem);
   font-weight: 565;
   letter-spacing: -.033em;
+  transition: color var(--link-time);
 }
-/* The current chapter trades its folio for the portrait's index hand.
-   Both sit in the link's padding so the underline only follows the title. */
+/* Circle the destination on hover, then trade the folio for the index hand. */
 .nav-number {
   display: none;
   position: absolute;
@@ -288,7 +288,9 @@
 @container (width < 28rem) {
   /* Keep both name lines and all three tap targets fixed as the CV appears. */
   .wordmark { font-size: min(1rem, 5cqw); gap: min(.45rem, 1.75cqw); line-height: 1; }
-  .wordmark > span { width: min-content; }
+  /* Reserve the first name so a font swap cannot add or remove the
+     Contact disc in the narrow dock beside it. */
+  .wordmark > span { width: min-content; min-width: 5.3em; }
   .wordmark .brand-mark { width: min(2.15rem, 9cqw); }
   .nav-actions {
     container: dock / inline-size;

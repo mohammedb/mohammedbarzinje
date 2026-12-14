@@ -11,7 +11,7 @@
   --link-ink: var(--carbon);
   --control-line: color-mix(in srgb, var(--ink) 52%, transparent);
 }
-:focus-visible {
+:focus-visible, :where(.topic-index[data-keyboard="true"]) button:focus {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--focus-space);
@@ -128,7 +128,7 @@
   transition: box-shadow .3s var(--out), background-size var(--link-time) var(--fluid);
 }
 /* Draw the tray in the icon's own view, including in the quick CV and footer.
-   Explore work and the career stepper keep their plain directional arrows. */
+   View work and the career stepper keep their plain directional arrows. */
 a[download] .lucide-arrow-down {
   --tray-stroke: clamp(1.4px, .105em, 2.3px);
   overflow: visible;
@@ -265,25 +265,18 @@ a[download] .lucide-arrow-down path {
   transition: transform .24s var(--fluid);
 }
 .text-link:has(> :where(svg:not(.lucide-arrow-left)))::before { right: calc(1.2em + .5rem); }
-.cover-data .text-link::before { right: calc(1.2em + .85rem); }
 .menu-bottom .text-link::before { right: 1.45em; }
 .footer nav .text-link::before { right: calc(1em + .35rem); }
 .text-link:has(> .lucide-arrow-left)::before { left: calc(1.2em + .5rem); transform-origin: right; }
 /* A fine resting rule keeps the quieter action discoverable on touch,
    including when a narrow menu drops the copy icon. */
 @media (hover: none) {
-  :is(.cover-actions, .cover-data, .menu-bottom) .text-link:not(:has(.copy-confirmation)) {
+  :is(.cover-actions, .menu-bottom) .text-link:not(:has(.copy-confirmation)) {
     text-decoration: underline 1px var(--action-ink, var(--line-strong));
     text-underline-offset: .3em;
     text-decoration-skip-ink: none;
     &::before { display: none; }
   }
-}
-/* The pointer marks a location. The underline follows the hover target. */
-.main-nav .nav-list a {
-  background: linear-gradient(currentColor, currentColor) left calc(50% + .75em) /
-    calc(100% * var(--engaged, 0)) .1em no-repeat content-box;
-  transition: color var(--link-time), background-size var(--link-time) var(--fluid);
 }
 .feature-links .text-link.secondary-link { color: var(--action-ink, var(--ink-soft)); }
 .case-meta a.project-date { color: var(--action-ink, var(--ink)); }
@@ -765,7 +758,7 @@ a[download] .lucide-arrow-down path {
   from { opacity: 0; transform: translateY(.32rem); }
 }
 @media (forced-colors: active) {
-  :focus-visible, .disclosure:focus-visible::before, .case-meta a:focus-visible::after,
+  :focus-visible, .topic-index button:focus, .disclosure:focus-visible::before, .case-meta a:focus-visible::after,
   .cfg-seg:focus-visible::before { outline-color: Highlight; }
   .btn, .manual-copy, .notice > div { border: 1px solid ButtonText; }
   .cookie-actions { outline: 1px solid ButtonText; outline-offset: -1px; }
