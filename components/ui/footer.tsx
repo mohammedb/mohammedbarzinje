@@ -14,14 +14,8 @@ export function Footer({ onHome = false }: { onHome?: boolean }) {
                 </div>
             </div>
             <nav aria-label="Footer">
-                <Link href="/case-studies" className="text-link">
-                    Case studies <ArrowRight aria-hidden="true" />
-                </Link>
                 <a href={profile.cv} download={profile.cvFileName} className="text-link">
                     Download CV <ArrowDown aria-hidden="true" />
-                </a>
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="text-link">
-                    LinkedIn <ArrowUpRight aria-hidden="true" />
                 </a>
                 {onHome ? (
                     <a href="#hiring-summary" className="text-link">
@@ -32,9 +26,16 @@ export function Footer({ onHome = false }: { onHome?: boolean }) {
                         Email <ArrowUpRight aria-hidden="true" />
                     </a>
                 )}
+                <Link href="/case-studies" className="text-link">
+                    Case studies <ArrowRight aria-hidden="true" />
+                </Link>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="text-link">
+                    LinkedIn <ArrowUpRight aria-hidden="true" />
+                </a>
             </nav>
             <a href="#top" className="text-link to-top" aria-label="Back to top">
-                <span><span className="to-top-detail">Back to </span>top</span> <ArrowUp aria-hidden="true" />
+                <span><span className="to-top-detail">Back to </span>top</span>
+                <span className="top-disc" aria-hidden="true"><ArrowUp /></span>
             </a>
         </footer>
     );

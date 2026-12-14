@@ -73,14 +73,23 @@ export function SummaryActions() {
         if (body.current) body.current.scrollTop = 0;
     };
 
-    const copy = () => copyText(text, "Summary copied", () => {
-        // In-app browsers can deny both clipboard methods. Make the entire
-        // note available to the native Copy command in that case.
-        openPreview();
-        const note = body.current?.querySelector("p");
-        if (note) window.getSelection()?.selectAllChildren(note);
-        toast("Text selected. Use Copy.", false);
-    });
+    const clearSelection = () => {
+        const selection = window.getSelection();
+        if (selection && body.current?.contains(selection.anchorNode)) selection.removeAllRanges();
+    };
+
+    const copy = async () => {
+        const copied = await copyText(text, "Summary copied", () => {
+            // In-app browsers can deny both clipboard methods. Make the entire
+            // note available to the native Copy command in that case.
+            openPreview();
+            const note = body.current?.querySelector("p");
+            if (note) window.getSelection()?.selectAllChildren(note);
+            toast("Text selected. Use Copy.", false);
+        });
+        // A successful retry can leave the manual selection in place on touch.
+        if (copied) clearSelection();
+    };
 
     return (
         <>
@@ -103,10 +112,7 @@ export function SummaryActions() {
                 className="paper brief"
                 aria-labelledby="brief-title"
                 data-lenis-prevent=""
-                onClose={() => {
-                    const selection = window.getSelection();
-                    if (selection && body.current?.contains(selection.anchorNode)) selection.removeAllRanges();
-                }}
+                onClose={clearSelection}
                 onClick={(event) => {
                     if (event.target === event.currentTarget) preview.current?.close();
                 }}
