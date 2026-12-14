@@ -1,30 +1,37 @@
 import Image from "next/image";
-import fixture from "@/public/art/fixture-pairing.webp";
-import days from "@/public/art/fixture-day.webp";
-import hours from "@/public/art/fixture-hour.webp";
-import minutes from "@/public/art/fixture-minute.webp";
 import ring from "@/public/art/fixture-ring.webp";
 import matches from "@/public/art/matches.webp";
 import team from "@/public/art/team.webp";
 
-// One snapshot from the public demo, including its original countdown digits.
-// These are scales for a week, a day and an hour, not a running clock.
-const countdown = [
-    { unit: "Days", src: days, value: 1, divisions: 7 },
-    { unit: "Hrs", src: hours, value: 14, divisions: 24 },
-    { unit: "Min", src: minutes, value: 33, divisions: 60 },
-];
+// One point per division. The index marks the reading from Orgside's
+// sample team, separate from the match record in the Riddle spread.
+const demoPerformance = 68;
+const divisions = 100;
+const recentForm = ["W", "W", "L", "W", "D"];
 
-function Scale({ value, divisions }: { value: number; divisions: number }) {
-    // Both strokes start at twelve. Give every tick a fifth of a division
-    // of air and leave the remaining part of the ink stroke blank.
+function PerformanceDial() {
+    const mark = demoPerformance * 360 / divisions;
     return (
-        <svg viewBox="-100 -100 200 200" className="match-scale" fill="none" strokeWidth="33" aria-hidden="true">
-            <g transform="rotate(-90)" strokeDashoffset="-.1">
-                <circle r="83" pathLength={divisions} strokeDasharray=".8 .2" />
-                <circle r="83" pathLength={divisions} strokeDasharray={`${".8 .2 ".repeat(value)}0 ${divisions - value}`} />
-            </g>
-        </svg>
+        <div className="result-lens">
+            <svg viewBox="-100 -100 200 200" className="match-scale" fill="none" aria-hidden="true">
+                <g transform="rotate(-90)" strokeWidth="30" strokeDashoffset="-.16">
+                    <circle r="92" pathLength={divisions} strokeDasharray=".68 .32" stroke="var(--blue)" strokeWidth="14" />
+                    <circle
+                        r="84"
+                        pathLength={divisions}
+                        strokeDasharray={`${".68 .32 ".repeat(demoPerformance)}0 ${divisions - demoPerformance}`}
+                        stroke="currentColor"
+                    />
+                    <circle r="83" stroke="var(--match-paper)" strokeWidth="2" />
+                    <g transform={`rotate(${mark})`}>
+                        <path d="M66 -2H100V2H66L61 0Z" fill="currentColor" />
+                        <circle cx="94" r="1.35" fill="var(--match-paper)" />
+                    </g>
+                </g>
+            </svg>
+            <Image src={ring} alt={`Riddle Main team performance, ${demoPerformance}% in the Orgside demo`} unoptimized />
+            <b aria-hidden="true">{demoPerformance}<span>%</span></b>
+        </div>
     );
 }
 
@@ -35,41 +42,32 @@ export function MatchPreview() {
                 <Image
                     className="match-screen"
                     src={matches}
-                    alt="Orgside demo schedule with a match countdown and a scrim"
+                    alt="Orgside demo schedule with a scrim and Riddle Main vs G2 Esports, Saturday at 19:00 CET, best of five on Mirage. Until next match: 1 day, 14 hours and 33 minutes."
                     unoptimized
                 />
                 <Image
                     className="team-screen"
                     src={team}
-                    alt="Sample results and recent form for Riddle Main and Riddle Academy"
+                    alt="Sample team results for Riddle Main and Riddle Academy. Riddle Main’s recent form in CS2 is win, win, loss, win, draw."
                     unoptimized
                 />
-                <div className="result-lens">
-                    <Scale value={68} divisions={100} />
-                    <Image src={ring} alt="Riddle Main team performance, 68% in the demo" unoptimized />
-                </div>
             </div>
-            <div className="match-closeup">
-                <Image
-                    className="match-pairing"
-                    src={fixture}
-                    alt="Riddle Main vs G2 Esports, Saturday at 19:00 CET, best of five on Mirage"
-                    unoptimized
-                />
-                <div className="match-clocks" role="img" aria-label="1 day, 14 hours and 33 minutes until the next match">
-                    {countdown.map(({ unit, src, value, divisions }) => (
-                        <div key={unit}>
-                            <Scale value={value} divisions={divisions} />
-                            <Image src={src} alt="" unoptimized />
-                            <span>{unit}</span>
-                        </div>
+            <div className="match-closeup" aria-hidden="true">
+                <span className="match-title">Team performance</span>
+                <span className="match-team">Riddle Main <span>CS2</span></span>
+                {/* Re-letter the five results at the original spacing so the
+                    marks survive the reduction from the 1956px team screen. */}
+                <svg className="match-form" viewBox="0 0 424 72">
+                    {recentForm.map((result, i) => (
+                        <g key={i} data-result={result} transform={`translate(${88 * i})`}>
+                            <rect width="72" height="72" rx="20" />
+                            <text x="36" y="53">{result}</text>
+                        </g>
                     ))}
-                </div>
+                </svg>
             </div>
-            <div className="match-key label">
-                <span>Demo data</span>
-                <span aria-hidden="true">Until next match</span>
-            </div>
+            <PerformanceDial />
+            <span className="match-key label">Demo data</span>
         </div>
     );
 }

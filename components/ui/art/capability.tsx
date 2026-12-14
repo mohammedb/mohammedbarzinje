@@ -3,93 +3,87 @@ import type { capabilities } from "@/lib/profile";
 
 type Skill = (typeof capabilities)[number];
 
-// One disc per week. Cut seven day marks into a single broad rim so
-// the stack is still countable beside the narrowest phone caption.
+// Each large division is a week. Seven shallow cuts mark its days.
 function Weeks({ count }: { count: number }) {
     return (
         <>
-            <defs>
-                <linearGradient id="week-gold" x1="0" y1=".35" x2=".85" y2="1">
-                    <stop stopColor="#ffdc91" />
-                    <stop offset="1" stopColor="#ffb34e" />
-                </linearGradient>
-                <g id="week">
-                    <circle r="105" fill="var(--canvas)" />
-                    <circle r="86" stroke="url(#week-gold)" strokeWidth="28" />
-                    <circle r="90" stroke="var(--canvas)" strokeWidth="22" pathLength="7" strokeDasharray=".12 .88" strokeDashoffset=".31" />
-                </g>
-            </defs>
-            <g transform="translate(198 150) rotate(-21) scale(.96 1.18)">
-                {Array.from({ length: count }, (_, i) => (
-                    <g key={i} transform={`translate(${50 * (i - (count - 1) / 2)} 0) rotate(-90)`}>
-                        <use href="#week" className="week-layer" />
-                    </g>
-                ))}
-            </g>
-            <text x="262" y="162">{count}</text>
-            <text x="266" y="179" className="skill-unit">WEEKS</text>
+            <circle r="124" pathLength={count} strokeWidth="70" strokeDasharray=".94 .06" strokeDashoffset="-.03" />
+            <circle r="148" pathLength={count * 7} stroke="var(--canvas)" strokeWidth="25" strokeDasharray=".18 .82" strokeDashoffset="-.41" />
+            <circle r="82" pathLength={count} strokeWidth="4" strokeDasharray=".68 .32" strokeDashoffset="-.16" />
         </>
     );
 }
 
-// Thirty index pins mark the lower bound. The plus stays on the figure.
+// One bar per store in the lower bound. Leave the plus on the figure.
 function Stores({ count }: { count: number }) {
     return (
         <>
-            <defs>
-                <g id="store">
-                    <path d="M-9 -24H9V16L0 29L-9 16Z" fill="#91c3ff" stroke="var(--canvas)" strokeWidth="2" />
-                    <circle cy="-12" r="4.5" fill="var(--canvas)" />
-                </g>
-            </defs>
-            <g transform="translate(198 150)">
-                {Array.from({ length: count }, (_, i) => {
-                    const angle = 360 * (i + .5) / count;
-                    const radians = angle * Math.PI / 180;
-                    const x = (175 * Math.sin(radians)).toFixed(2);
-                    const y = (-121 * Math.cos(radians)).toFixed(2);
-                    return (
-                        <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
-                            <use href="#store" className="store-marker" style={{ "--marker": i } as CSSProperties} />
-                        </g>
-                    );
-                })}
-            </g>
-            <text x="195" y="188">{count}+</text>
-            <text x="198" y="205" className="skill-unit">STORES</text>
+            <circle r="127" pathLength={count} strokeWidth="64" strokeDasharray=".48 .52" strokeDashoffset="-.26" />
+            <circle r="150" stroke="var(--canvas)" strokeWidth="5" />
+            <circle r="86" pathLength={count} strokeWidth="6" strokeDasharray=".25 .75" strokeDashoffset="-.375" />
         </>
     );
 }
 
-// Each year at Riddle opens one blade of the aperture.
+// Hold the inside edge still. Each additional year extends the outside
+// edge by one step, from the start of Riddle to the end of the decade.
 function Years({ count }: { count: number }) {
     return (
         <>
-            <defs>
-                <path
-                    id="blade"
-                    d="M-57 -62Q-84 -92 -56 -139A150 150 0 0 1 29 -147Q-33 -124 -12 -83Z"
-                    fill="var(--lime)"
-                    stroke="var(--canvas)"
-                    strokeWidth="5"
-                />
-            </defs>
-            <g transform="translate(198 150)">
-                {Array.from({ length: count }, (_, i) => (
-                    <g key={i} transform={`rotate(${360 * i / count})`}><use href="#blade" className="year-blade" /></g>
-                ))}
-            </g>
-            <text x="194" y="188">{count}</text>
-            <text x="198" y="205" className="skill-unit">YEARS</text>
+            {Array.from({ length: count }, (_, year) => {
+                const depth = 18 + 6 * year;
+                return (
+                    <circle
+                        key={year}
+                        r={89 + depth / 2}
+                        strokeWidth={depth}
+                        pathLength={count}
+                        strokeDasharray={`.92 ${count - .92}`}
+                        strokeDashoffset={-year - .04}
+                    />
+                );
+            })}
+            <circle r="82" pathLength={count} strokeWidth="4" strokeDasharray=".92 .08" strokeDashoffset="-.04" />
         </>
     );
 }
 
+const scales = {
+    product: { Drawing: Weeks, unit: "Weeks" },
+    growth: { Drawing: Stores, unit: "Stores" },
+    leadership: { Drawing: Years, unit: "Years" },
+};
+
 export function Capability({ group }: { group: Skill }) {
-    const Drawing = { product: Weeks, growth: Stores, leadership: Years }[group.key];
+    const { Drawing, unit } = scales[group.key];
+    const mask = `scale-${group.key}`;
     return (
-        <svg viewBox="0 0 396 300" className="capability-drawing" fill="none" aria-hidden="true">
-            <Drawing count={group.count} />
+        <svg
+            viewBox="0 0 396 324"
+            className="capability-drawing"
+            style={{ "--intervals": group.count } as CSSProperties}
+            fill="none"
+            aria-hidden="true"
+        >
+            <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="396" height="324">
+                <rect width="396" height="324" fill="white" fillOpacity=".24" />
+                <circle
+                    className="scale-sweep"
+                    transform="translate(198 162) rotate(-90)"
+                    r="119"
+                    pathLength="100"
+                    stroke="white"
+                    strokeWidth="88"
+                    strokeDasharray="100 100"
+                />
+            </mask>
+            <g className="capability-scale" mask={`url(#${mask})`}>
+                <g transform="translate(198 162) rotate(-90)" stroke="currentColor">
+                    <Drawing count={group.count} />
+                </g>
+            </g>
+            <text x="195" y="185">{group.count}{group.key === "growth" && "+"}</text>
+            <text x="198" y="217" className="skill-unit">{unit}</text>
         </svg>
     );
 }

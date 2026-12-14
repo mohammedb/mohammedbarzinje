@@ -106,7 +106,7 @@
   /* Leave “EU Masters” together where the full name fits the first line. */
   .project-riddle .product-description { text-wrap: pretty; }
   /* Separate the founder's contribution from the book description.
-     Both fonts then set five lines opposite Enkelt.ai on tablet. */
+     Both fonts then set five lines opposite Orgside on tablet. */
   .project-books .product-description > span { display: block; }
   @media (min-width: 76rem) {
     /* At this measure each implementation detail fits on a line of its own. */
@@ -117,10 +117,9 @@
      Below 52rem, balance the shorter lines around the email address. */
   .answers .panel p { --body-measure: 29.5em; }
   @media (width < 52rem) {
-    .question-intro .note { inline-size: min(100%, 22em); }
-    /* Leave the plus and its gap clear. Fit questions in two-em steps
-       so the longer names break at the same point in the fallback. */
-    .answers .disclosure > span { max-inline-size: max(12em, round(down, 100% - 3.25rem, 2em)); }
+    /* The plus has its own track. Fit whole ems in the remaining one
+       so the fallback and Geist keep the same line count. */
+    .answers .disclosure > span { max-inline-size: max(12em, round(down, 100%, 1em)); }
     .answers .panel p { --body-measure: 28em; text-wrap: balance; }
   }
   @media (width < 47rem) {
@@ -177,10 +176,8 @@
     }
   }
 
-  /* Each two-line heading has a light opening and a firmer second line.
-     Match their ink widths and reserve both lines in the local fallback. */
-  #experience-title, #faq-title { letter-spacing: -.044em; }
-  #experience-title { min-inline-size: min(100%, 5.42em); text-indent: -.044em; }
+  /* Match the ink widths on the two lines of the chronology. */
+  #experience-title { letter-spacing: -.044em; min-inline-size: min(100%, 5.42em); text-indent: -.044em; }
   #experience-title::first-line {
     font-size: .906em;
     font-weight: var(--chapter-light);
@@ -188,15 +185,11 @@
     line-height: 1;
   }
   #faq-title {
-    min-inline-size: min(100%, 6.5em);
     margin-inline-start: -.064em;
-  }
-  #faq-title::first-line {
-    font-size: 1.46em;
     font-weight: var(--chapter-light);
-    letter-spacing: -.044em;
-    line-height: .96;
+    letter-spacing: -.048em;
   }
+  #faq-title span { font-weight: var(--chapter-weight); }
   #specs-title {
     margin-inline-start: -.012em;
     font-weight: var(--chapter-light);
@@ -295,13 +288,7 @@
   }
 }
 
-/* The two-line settings need 6.45em and 5.4em respectively. Follow the
-   column when it cannot hold the section's usual minimum type size,
-   including at enlarged text settings. */
-.question-intro { container-type: inline-size; }
-@container (width < 19.5rem) {
-  #faq-title { font-size: min(15.5cqw, var(--chapter-size)); }
-}
+/* Follow the chronology column when it cannot hold the usual minimum type. */
 @media (min-width: 47rem) and (min-height: 39.01rem) {
   .chronology > div:first-child { container-type: inline-size; }
   @container (width < 18rem) {
@@ -348,9 +335,6 @@
 @media (20rem <= width < 38rem) {
   .feature-spread[data-variant="lead"] h3 { font-size: 9vw; }
 }
-@media (min-width: 38rem) and (max-width: 55.99rem) and (max-height: 30.99rem) {
-  .feature-spread[data-variant="lead"] h3 { font-size: 4.25vw; }
-}
 
 /* Keep this selector local to the numeral so the SVG use inherits the
    same optics. The ink meets the tally at 0 and 276 of 280. */
@@ -369,19 +353,8 @@
 
 /* At display tracking the default ex and xt kerns close the space at
    the top of the x. Keep the italic's own spacing through the reveal. */
-#contact-title {
-  font-size: min(9.48vw, 9.1875rem);
-  font-kerning: none;
-  text-indent: -.035em;
-}
+#contact-title { font-kerning: none; }
 #contact-title :is(em, span) { text-indent: 0; }
 #contact-title em { font-kerning: normal; }
-
-@media (max-width: 46.99rem) {
-  #contact-title { font-size: min(16.45vw, (100vw - 2 * var(--edge)) * .181); }
-}
-@media (min-width: 34rem) and (max-width: 63.99rem) and (max-height: 31rem) and (orientation: landscape) {
-  #contact-title { font-size: min(9.48vw, 20svh); }
-}
 
 .service-page :is(.h-display-lg, .h-display) { line-height: 1.03; letter-spacing: -.055em; }

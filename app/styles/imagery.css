@@ -28,23 +28,25 @@
 .capability-drawing text {
   fill: currentColor;
   text-anchor: middle;
-  font: 580 116px var(--sans);
-  letter-spacing: -.07em;
+  font: 610 115px var(--sans);
+  letter-spacing: -.059em;
   font-kerning: none;
 }
-.skill-growth .capability-drawing text:first-of-type {
-  font-size: 113px;
-  letter-spacing: -.048em;
-}
-.capability-drawing .skill-unit { font: 600 17px var(--mono); letter-spacing: .09em; }
-@media (min-width: 47rem) {
-  .capability-drawing text:first-of-type { translate: 0 -10px; }
+.skill-product .capability-drawing text:first-of-type { font-size: 123px; }
+.skill-growth .capability-drawing text:first-of-type { font-size: 89px; }
+.capability-drawing .skill-unit {
+  font: 580 18px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .07em;
 }
 @media (47rem <= width < 64rem) {
   .capability-drawing .skill-unit { font-size: 21px; }
 }
-/* On a phone the caption is directly beside the figure. */
+/* On phones set a larger dial beside the caption, which supplies the unit. */
 @media (width < 47rem) {
+  .capability-drawing { width: 118%; margin-inline: -9%; }
+  .capability-drawing text:first-of-type { translate: 0 18px; }
+  .skill-growth .capability-drawing text:first-of-type { translate: 0 9px; }
   .capability-drawing .skill-unit { display: none; }
 }
 
@@ -196,7 +198,7 @@
 }
 @media (hover: hover) {
   .art-target .festival-stage { display: block; }
-  .art-target:hover .festival-stage {
+  :root:not([data-pointer-still]) .art-target:hover .festival-stage {
     clip-path: ellipse(73% 73% at 50% 52%);
     opacity: 1;
     transform: none;
@@ -264,186 +266,125 @@
     drop-shadow(.95cqw 1.35cqw 1.3cqw #502a1263);
 }
 
-/* Register the full-size cover to the sample at the eyes. A little room
-   above the hair keeps the silhouette intact at both slider endpoints. */
-.book-comparison .book-pair img { top: 45.5%; }
-.book-pair .book-illustration img { translate: -41.1% -39.88%; }
-/* On a stacked spread the pointer ends at the frame, clear of the grip
-   when the photo is slid all the way to the left. */
-@media (max-width: 37.99rem), (max-width: 55.99rem) and (min-height: 31rem) {
-  .feature-plate:has(.book-pair:not([hidden])) + .feature-body .leader {
-    width: 2.2rem;
-    top: calc(-1 * var(--credit-gap));
-  }
-}
-
-.art-dashboard {
-  container-type: size;
-  --match-paper: #bddaff;
-  background: var(--match-paper);
-  color: #0d2b55;
-}
-/* In the wide Product Lead print the ten paths have a separate column.
-   Measure the countdown and both source panels inside the remaining area. */
+/* Measure the print inside the blue field. On Product Lead, the left
+   side of the spread is reserved for the ten real tools. */
+.art-dashboard { container-type: size; }
 .dashboard-scene {
   container-type: size;
   background: var(--match-paper);
-  --ink-on-blue: #0b2446;
-  --inspect: var(--art-time) var(--fluid);
-  --schedule-width: min(61cqw, 93cqh);
-  --timer-x: calc(97cqw - .495 * var(--schedule-width));
-  --timer-y: calc(40cqh - .166 * var(--schedule-width));
-  --clock-foot: 15.7cqh;
+  color: var(--match-ink);
+  --inspect: var(--art-time) var(--turn);
   --closeup: var(--relief, 1);
 }
-.match-closeup, .dashboard-sheets {
-  position: absolute;
-  inset: 0;
-}
-/* Open the close-up over the countdown in the schedule. The source is
-   always there beneath it, including when the motion reverses mid-turn. */
+.match-closeup, .dashboard-sheets { position: absolute; inset: 0; }
 .match-closeup {
   background: var(--match-paper);
-  clip-path: circle(calc(111% * var(--closeup)) at var(--timer-x) var(--timer-y));
+  clip-path: circle(calc(111% * var(--closeup)) at 18% 45%);
   transition: clip-path .7s var(--turn);
 }
-.match-pairing {
+.match-closeup > * {
   position: absolute;
-  top: 5.5%;
-  left: 4.25%;
-  width: 76%;
-  /* Keep the source white at white while darkening the time and map. */
-  filter: brightness(.8) contrast(1.67);
-  mix-blend-mode: multiply;
+  left: 4.6%;
   opacity: var(--closeup);
-  transition: opacity .18s ease calc(.27s * var(--closeup));
+  transition: opacity var(--link-time) ease calc(.54s * var(--closeup));
 }
-.match-clocks {
-  position: absolute;
-  inset: auto 3.1% var(--clock-foot);
-  display: flex;
-  gap: 1.8cqw;
-  background: var(--match-paper);
-  /* Each scale is 30.07% of the frame width. In the schedule, its
-     corresponding digit is just under a fifth of that size. */
-  transform: translate(
-    calc((var(--timer-x) - 50cqw) * (1 - var(--closeup))),
-    calc((var(--timer-y) - 100cqh + var(--clock-foot) + 15.03cqw) * (1 - var(--closeup)))
-  ) scale(calc(.19 + .81 * var(--closeup)));
-  transition: transform var(--art-time) var(--turn);
-}
-.match-clocks > div {
-  position: relative;
-  flex: 1;
-  aspect-ratio: 1;
-}
-.match-scale { position: absolute; inset: 0; width: 100%; }
-.match-scale circle { stroke: #6793cf; }
-.match-scale circle + circle { stroke: currentColor; }
-.match-clocks img {
-  position: absolute;
-  width: 46%;
-  left: 27%;
-  top: 17%;
-  mix-blend-mode: multiply;
-  filter: brightness(1.045);
-}
-/* These legends are part of the scale. Keep them within the aperture
-   even when the browser increases the surrounding text size. */
-.match-clocks span {
-  position: absolute;
-  top: 60%;
-  width: 100%;
-  color: var(--ink-on-blue);
-  font: 590 min(3.65cqw, clamp(.625rem, 3.2cqw, 1.125rem))/1.18 var(--mono);
-  letter-spacing: .05em;
-  text-align: center;
-  text-transform: uppercase;
+.match-title {
+  top: 6.4%;
+  width: 32%;
+  font-size: 5.08cqw;
+  line-height: 1.02;
+  font-weight: 565;
+  letter-spacing: -.044em;
 }
 .match-key {
-  display: flex;
   position: absolute;
-  inset: auto 4.7% 5.25%;
-  align-items: center;
-  gap: 1em;
-  font-size: min(4.6cqw, clamp(.8125rem, 2.15cqw, 1rem));
+  left: 4.6%;
+  bottom: 6%;
+  font-size: min(4.3cqw, clamp(.8125rem, 2.46cqw, 1.125rem));
+  letter-spacing: .035em;
   line-height: 1.2;
 }
-.match-key span { color: var(--ink-on-blue); }
-.match-key span:first-child { flex: none; }
-.match-key span + span {
-  flex: auto;
+.match-team {
+  top: calc(6.4% + 12.6cqw);
   display: flex;
-  gap: inherit;
-  align-items: center;
-  justify-content: end;
-  opacity: var(--closeup);
-  transition: opacity .18s ease calc(.36s * var(--closeup));
+  align-items: baseline;
+  gap: .38em;
+  font-size: min(4cqw, clamp(.875rem, 2.95cqw, 1.375rem));
+  font-weight: 530;
+  letter-spacing: -.02em;
+  line-height: 1.2;
 }
-.match-key span + span::before {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: currentColor;
-  opacity: .6;
+.match-team span { font: 560 .91em var(--mono); }
+.match-form {
+  top: calc(6.4% + 18.3cqw);
+  width: 29%;
 }
-/* Pull back from the fixture to both full dashboard panels. Keep the
-   original performance gauge large enough to read through the change. */
-.match-screen, .team-screen, .result-lens {
-  --detail: none;
+.match-form text { font: 700 47px var(--mono); text-anchor: middle; fill: currentColor; }
+
+/* Pull the enlarged dial back to its source, leaving both screens clear.
+   The painted index stays at 68 through the entire move. */
+.result-lens, .match-screen, .team-screen {
   position: absolute;
   transition: transform var(--inspect);
 }
 .match-screen, .team-screen {
+  --detail: none;
   width: min(61%, 93cqh);
   right: 3%;
   border-radius: 2cqw;
   transform: scale(.94);
 }
-.match-screen { width: var(--schedule-width); bottom: 60%; }
+.match-screen { bottom: 60%; }
 .team-screen { top: 42%; }
 .result-lens {
-  width: 33%;
+  --detail: translate(-53.5cqw, -5cqh) scale(.432);
+  width: 74%;
   aspect-ratio: 1;
-  top: calc(45cqh - 16.5cqw);
-  left: 1.8%;
-  transform: scale(.87) rotate(-18deg);
+  border-radius: 50%;
+  background: var(--match-paper);
+  top: 50%;
+  left: 71.5%;
+  translate: -50% -50%;
+}
+.match-scale { position: absolute; width: 100%; inset: 0; }
+.result-lens b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 26cqw;
+  line-height: 1;
+  font-weight: 640;
+  letter-spacing: -.04em;
+  padding: 0 .06em .05em 0;
+  /* Match the width of the original digits as the sample comes into view. */
+  transform: scale(calc(.38 + .62 * var(--closeup)));
+  transition: transform .45s var(--turn) calc(.18s * var(--closeup));
+}
+.result-lens b span {
+  font-size: .48em;
+  font-weight: 580;
+  letter-spacing: -.065em;
+  margin-left: .12em;
+  padding-top: .55em;
 }
 .result-lens img {
   position: absolute;
-  width: 64%;
-  inset: 18%;
+  z-index: 1;
+  width: 61%;
+  inset: 19.5%;
   border-radius: 50%;
-}
-.result-lens circle { stroke-width: 26; }
-@container (aspect-ratio < 1.43) {
-  .match-pairing { top: 7%; width: 75%; }
-  .match-closeup { --clock-foot: 17.5cqh; }
-  .match-key { bottom: 6%; }
-}
-@container (aspect-ratio < 1.28) {
-  .match-pairing { top: 10%; }
-  .match-closeup { --clock-foot: 22cqh; }
-  .match-key { bottom: 9%; }
-}
-@container (width < 22rem) {
-  .match-key { gap: .6em; letter-spacing: .02em; }
+  opacity: calc(1 - var(--closeup));
+  transition: opacity .16s ease calc(.14s + .28s * (1 - var(--closeup)));
 }
 @media (hover: none) {
-  .dashboard-scene {
-    --schedule-width: min(93cqh, 94cqw - 48px);
-    --timer-x: calc(3cqw + .505 * var(--schedule-width));
-  }
-  .match-pairing { max-width: calc(90% - 44px); }
   .match-screen {
+    width: min(93cqh, 94cqw - 48px);
     left: 3%;
     right: auto;
   }
-  .result-lens {
-    width: min(31%, 40cqh);
-    left: 4%;
-    top: 42.5%;
-  }
+  .result-lens { --detail: translate(-53.5cqw, 12cqh) scale(.38); }
 }
 
 .art-produce { background-color: #efac8c; }
@@ -496,7 +437,6 @@
 .broadcast-meter text { fill: var(--ink); font: 550 12px var(--mono); }
 @media (prefers-reduced-motion: no-preference) {
   .meter-signal { transition: stroke-dashoffset .56s var(--out) .46s; }
-  .reveal[data-reveal="ready"] .meter-signal { stroke-dashoffset: 62; transition: none; }
 }
 /* Center the headset at x961 in the 1280px frame. Anchor the shoulders
    to the score and keep a gap between the headset and the inner channel. */
@@ -576,8 +516,6 @@
     color: var(--ink);
   }
   .feature-plate .art-toggle { right: auto; left: 3.5%; }
-  /* The direct homepage uses the PM artwork without a data-config attribute. */
-  :root:not([data-config]) .feature-spread[data-variant="pm"] .art-toggle { visibility: inherit; }
   .art-toggle::before {
     content: "";
     position: absolute;
@@ -591,14 +529,14 @@
 }
 @media (hover: hover) {
   .embossed::after { background-image: var(--reflection); }
-  .art-target:hover :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .result-lens, .broadcast-controls) {
-    transform: var(--detail);
+  :root:not([data-pointer-still]) .art-target:hover {
+    & :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .result-lens, .broadcast-controls) {
+      transform: var(--detail);
+    }
+    & .embossed::after { opacity: .62; }
+    & .dashboard-scene { --relief: 0; }
+    & .broadcast-program { clip-path: inset(0 100% 0 0); }
   }
-  .art-target:hover .embossed::after { opacity: .62; }
-  .art-target:hover .dashboard-scene {
-    --relief: 0;
-  }
-  .art-target:hover .broadcast-program { clip-path: inset(0 100% 0 0); }
 }
 .art-target:has(:focus-visible:not(.art-toggle), .art-toggle[aria-pressed="true"]) {
   & .festival-stage {

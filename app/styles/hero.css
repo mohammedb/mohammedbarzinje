@@ -8,7 +8,12 @@
   --status-size: clamp(.845rem, 1vw, .975rem);
 }
 :root[data-cookie-choice] .cover { --consent-space: 4.25rem; }
-@media (max-width: 22rem) {
+/* The short phone notice wraps to three lines. Only reserve another
+   row for its buttons when they actually stack in controls.css. */
+@media (20rem <= width <= 24rem) {
+  :root[data-cookie-choice] .cover { --consent-space: 4.65rem; }
+}
+@media (width < 20rem) {
   :root[data-cookie-choice] .cover { --consent-space: 6.75rem; }
 }
 
@@ -307,7 +312,7 @@
     container-type: size;
     flex: 1 0 auto;
     /* A definite flex basis lets the crop resolve the available height. */
-    height: min(81cqw, 30rem);
+    height: min(81cqw, 30rem, max(13rem, var(--room) - var(--size) - 19rem));
     max-height: min(123cqw, 38rem);
   }
   .cover-art::after {
@@ -373,7 +378,13 @@
     .cover-intro { margin-top: .8rem; }
     .cover-actions { margin-top: .85rem; }
     .cover-art { --art-gap: .56rem; height: min(80cqw, max(7rem, var(--room) - 22rem)); }
-    .portrait { width: min(127cqw, 151cqh); }
+    /* Crop the spokes at the edges before shrinking the face. */
+    .portrait { width: min(127cqw, 202cqh); --photo: min(111%, 150cqh, 800px); }
+  }
+  @media (max-height: 37rem) and (orientation: portrait) {
+    .cover-title { margin-top: .5rem; }
+    .cover-intro { margin-top: .55rem; }
+    .cover-actions { margin-top: .7rem; }
   }
   @container cover-body (width < 20.125rem) {
     .cover-intro { min-height: 4lh; }
@@ -395,6 +406,25 @@
   }
   @container cover-body (width < 13rem) {
     .cover-intro { min-height: 6lh; }
+  }
+}
+
+/* A narrow tablet has room for two columns beneath the portrait.
+   Keep both actions on the opening page while the arc fills the frame. */
+@container cover (33rem <= width < 45rem) {
+  @media (min-height: 41rem) and (aspect-ratio > 1/2) {
+    .cover-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) max-content;
+      grid-template-rows: auto auto 1fr auto;
+      column-gap: 1.5rem;
+    }
+    .availability, .cover-title, .cover-art { grid-column: 1 / -1; }
+    .cover-art { height: auto; min-height: 13rem; }
+    .portrait { width: min(126cqw, 218cqh, 43rem); --photo: min(111%, 150cqh, 800px); }
+    .cover-intro { margin-top: 1rem; font-size: clamp(1.05rem, 3vw, 1.22rem); align-self: center; }
+    .cover-intro p.variant { text-wrap: balance; }
+    .cover-actions { margin-top: 1rem; flex-direction: column; gap: .25rem; align-self: center; }
   }
 }
 

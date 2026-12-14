@@ -8,7 +8,7 @@ import { DEFAULT_CONFIG, type ConfigId } from "@/lib/config";
 export const SITE_URL = "https://www.mohammedbarzinje.com";
 
 // Last real change to the landing-page copy. The sitemap's lastmod for the homepage reads it, so bump it with the copy.
-export const PROFILE_UPDATED = "2026-12-14";
+export const PROFILE_UPDATED = "2026-12-15";
 
 export const profile = {
     name: "Mohammed Barzinje",
@@ -89,6 +89,7 @@ export function hiringSummary(id: ConfigId): string {
         "",
         `Looking for: ${config.lookingFor}`,
         "Availability: short notice",
+        "Ventures: Four founded or co-founded since 2015",
         "Languages: Norwegian, Kurdish, English, German, Arabic",
         "",
         `Email: ${profile.email}`,
@@ -127,7 +128,7 @@ export interface Highlight {
 
 export const riddleRecord = { wins: 27, losses: 1, span: "Three seasons" } as const;
 export const matchRecord = `${riddleRecord.wins}-${riddleRecord.losses}`;
-export const enkeltTools = 10;
+export const orgsideTools = 10;
 
 export const highlights: Record<ConfigId, Highlight> = {
     pm: {

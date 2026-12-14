@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useId } from "react";
 import { ProjectArt } from "@/components/ui/art/project-art";
@@ -7,7 +6,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { BookComparison } from "@/components/ui/sections/book-comparison";
 import { RecordFigures } from "@/components/ui/sections/record-figures";
 import { CONFIGS } from "@/lib/config";
-import { alsoBuilt, enkeltTools, highlights, products, releases, riddleRecord, type Product } from "@/lib/profile";
+import { alsoBuilt, orgsideTools, highlights, products, releases, riddleRecord, type Product } from "@/lib/profile";
 
 export function Lineup() {
     return (
@@ -66,12 +65,12 @@ function PlatformPrint() {
     return (
         <div className="platform-print">
             <ProjectArt art="dashboard" inspect />
-            <div className="tool-count" role="img" aria-label={`${enkeltTools} tools in one platform`}>
-                <span><b>{enkeltTools}</b><span className="label">Tools</span></span>
+            <div className="tool-count" role="img" aria-label={`${orgsideTools} tools in one platform`}>
+                <span><b>{orgsideTools}</b><span className="label">Tools</span></span>
                 <svg viewBox="0 0 130 114" preserveAspectRatio="none" stroke="currentColor" strokeWidth="3" fill="none" aria-hidden="true">
                     <defs>
                         <g id={lines}>
-                            {Array.from({ length: enkeltTools }, (_, index) => {
+                            {Array.from({ length: orgsideTools }, (_, index) => {
                                 const y = 3 + index * 12;
                                 return <path key={index} d={`M0 ${y}H14C60 ${y} 61 57 108 57H130`} />;
                             })}
@@ -86,26 +85,6 @@ function PlatformPrint() {
     );
 }
 
-// Keep the output on screen while the monitor switches to the studio controls.
-// This is a sample overlay, separate from Riddle's actual match record.
-function BroadcastPrint() {
-    return (
-        <figure className="broadcast-print">
-            <ProjectArt art="broadcast" inspect />
-            <figcaption className="program-score">
-                <Image
-                    src="/art/studio-tie.webp"
-                    alt="FJG and NLE tied 1-1"
-                    width={380}
-                    height={84}
-                    unoptimized
-                />
-                <span className="label">Demo score</span>
-            </figcaption>
-        </figure>
-    );
-}
-
 function LineupArt({ art }: Pick<Product, "art">) {
     if (art === "books") {
         return (
@@ -117,7 +96,6 @@ function LineupArt({ art }: Pick<Product, "art">) {
     }
     if (art === "riddle") return <RecordPrint />;
     if (art === "dashboard") return <PlatformPrint />;
-    if (art === "broadcast") return <BroadcastPrint />;
     return <ProjectArt art={art} inspect />;
 }
 

@@ -32,9 +32,9 @@ export function BookComparison({ compare = false }: { compare?: boolean }) {
                 style={{ "--photo-share": `${photo}%` } as CSSProperties}
             >
                 {/* ProjectArt already describes both originals. These are crops of the same pair. */}
-                <Image src="/art/portrait-sample.webp" alt="" width={360} height={450} unoptimized />
+                <Image src="/art/portrait-sample.webp" alt="" width={1800} height={2250} unoptimized />
                 <div className="book-illustration">
-                    <Image src="/art/papriko.webp" alt="" width={940} height={940} unoptimized />
+                    <Image src="/art/papriko.webp" alt="" width={1200} height={1200} unoptimized />
                 </div>
                 <input
                     type="range"

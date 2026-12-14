@@ -187,6 +187,11 @@
   font-weight: 605;
   letter-spacing: -.033em;
 }
+/* Keep Contact at its Geist width while the type loads. The compact
+   phone dock allocates its own space and may omit the disc. */
+@container (width >= 28rem) {
+  .nav-contact { min-width: calc(3.62em + var(--disc-size) + var(--disc-gap)); }
+}
 .nav-contact::before { right: calc(var(--disc-size) + var(--disc-gap)); }
 .nav-arrow {
   display: grid;

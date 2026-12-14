@@ -81,6 +81,13 @@
     margin-inline: auto;
   }
 
+  /* Stack every role in the same space. A full spread shares the 12 tracks below. */
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stack > * { grid-area: 1 / 1; min-width: 0; }
+
   .columns {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -89,11 +96,6 @@
   }
 
   /* All configurations take part in sizing. Only the selected one can receive focus. */
-  .stack {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .stack > * { grid-area: 1 / 1; min-width: 0; }
   .variant { visibility: hidden; opacity: 0; pointer-events: none; }
   :root:not([data-config]) .variant[data-variant~="pm"],
   :root[data-config="pm"] .variant[data-variant~="pm"],

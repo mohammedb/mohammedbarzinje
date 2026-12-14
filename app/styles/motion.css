@@ -78,19 +78,6 @@ html.lenis, html.lenis body { height: auto; }
     color-mix(in srgb, var(--canvas) 27%, transparent) 66%, transparent 97%);
 }
 
-/* Keep the label on the same ink transition as the other actions. The
-   circular arrow swaps both inks together so it stays legible throughout. */
-.feature-links .text-link.stretched, .case-card .case-route .text-link {
-  color: var(--action-ink, var(--ink));
-  transition: color var(--link-time), text-decoration-color var(--link-time);
-}
-.case-card:has(.stretched:focus-visible) .case-route { --action-ink: var(--accent); }
-@media (hover: hover) {
-  .case-card:has(.stretched:hover) .case-route { --action-ink: var(--accent); }
-  .feature-links .text-link.stretched:not(:hover, :focus-visible) svg,
-  .case-card:not(:hover, :focus-within) .case-route .text-link svg { color: var(--accent); }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   /* Keep the native hash change smooth too. Otherwise it jumps to the target
      for a frame before Lenis begins its own scroll. */
@@ -107,27 +94,7 @@ html.lenis, html.lenis body { height: auto; }
     --ink: color-mix(in srgb, var(--paper) 70%, var(--canvas));
   }
 
-  /* Hold the face and type still. The signature picks up the same light
-     as the first spokes and the wire frames. */
-  .cover-title em { animation: ink-title .63s var(--turn) backwards; }
-  .portrait-dial::after { animation: index-in .8s var(--out) backwards; }
   .dial-rim { animation: rim-turn var(--dial-opening, 1.24s var(--settle)) backwards; }
-  .portrait-dial .dial-face {
-    animation: aperture-turn 1.65s cubic-bezier(.24, .41, .16, 1) backwards,
-      catch-dial 1.73s ease-in-out backwards;
-  }
-  /* A single pass of light inside the masked ticks, under the vignette. */
-  .portrait-dial .dial-face::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: conic-gradient(from -115deg, transparent, var(--accent) 38deg,
-      var(--ink) 41deg, var(--canvas) 43deg 254deg, transparent 275deg);
-    opacity: 0;
-    animation: sweep 1.64s cubic-bezier(.34, .08, .29, 1);
-  }
   .leader { background-repeat: no-repeat; }
 
   @supports (animation-timeline: view()) {
@@ -230,8 +197,6 @@ html.lenis, html.lenis body { height: auto; }
   /* Begin at the actual interface. Crop to the result as the lens arrives.
      Hover and keyboard focus can reverse that same transition at any point. */
   .dashboard-scene[data-reveal="ready"] {
-    --aperture: 0%;
-    --projection: none;
     --relief: 0;
     & :is(.team-screen, .match-screen, .result-lens) { transform: var(--detail); }
     & *, & *::before { transition: none; }
@@ -243,8 +208,7 @@ html.lenis, html.lenis body { height: auto; }
     transition: none;
   }
   .broadcast-scene[data-reveal="ready"] .meter-signal { stroke-dashoffset: 62; transition: none; }
-  .broadcast-scene[data-reveal="in"] .broadcast-score,
-  .broadcast-print:has(.broadcast-scene[data-reveal="in"]) .program-score {
+  .broadcast-scene[data-reveal="in"] .broadcast-score {
     animation: score-in .44s var(--out) .42s backwards;
   }
   .reveal[data-reveal="in"] {
@@ -273,28 +237,18 @@ html.lenis, html.lenis body { height: auto; }
     & .match-tally { clip-path: inset(0 calc(100% - var(--counted)) 0 0); }
   }
 
-  /* Release the four weeks from behind the front disc. Fill in the store
-     markers clockwise, then open the ten years from a common center. */
-  .week-layer { transition: transform .55s var(--fluid); }
-  g:nth-child(1) > .week-layer { --offset: 150px; }
-  g:nth-child(2) > .week-layer { --offset: 100px; }
-  g:nth-child(3) > .week-layer { --offset: 50px; }
-  .store-marker { transition: rotate .5s var(--fluid), scale .5s var(--fluid); }
-  .year-blade { transition: transform .66s var(--fluid); }
-  .capability-drawing[data-reveal="ready"] {
-    & .week-layer { translate: 0 var(--offset, 0px); }
-    & .store-marker { transform: translateY(9px) rotate(-70deg) scale(.12); }
-    & .year-blade { rotate: -52deg; scale: .94; }
+  /* Start each measurement at twelve. One step adds a whole week,
+     store or year. Keep the numbers stationary and legible throughout. */
+  .capability-scale {
+    transition: transform var(--role-motion);
+    transform-origin: center;
   }
-  .capability-drawing[data-reveal="in"] {
-    & .week-layer { animation: weeks-out var(--art-time) var(--turn) backwards; }
-    & .store-marker { animation: stores-in .48s var(--out) calc(var(--marker) * 18ms) backwards; }
-    & .year-blade { animation: open-years .98s var(--turn) backwards; }
+  .capability-drawing[data-reveal="ready"] .scale-sweep { stroke-dashoffset: 100; }
+  .capability-drawing[data-reveal="in"] .scale-sweep {
+    animation: fill-scale .8s steps(var(--intervals), jump-start) backwards;
   }
-  .skills > div:has(.skill-source:is(:hover, :focus-visible)) {
-    & .week-layer { transform: translateY(calc(-.1 * var(--offset, 0px))); }
-    & .store-marker { rotate: -28deg; scale: 1.1; }
-    & .year-blade { transform: rotate(36deg); }
+  .skills > div:has(.skill-source:is(:hover, :focus-visible)) .capability-scale {
+    transform: rotate(min(15deg, 360deg / var(--intervals)));
   }
 
   .changelog[data-tracking="true"] { --dial-time: .4s; --mark-time: .3s; }
@@ -336,7 +290,7 @@ html.lenis, html.lenis body { height: auto; }
   .feature-spread:has(:focus-visible) .leader::after { scale: 1.2; opacity: 1; }
   :is(.btn, .text-link):focus-visible .lucide-arrow-down path { animation: land .36s var(--turn); }
   @media (hover: hover) {
-    .feature-spread:hover .leader::after { scale: 1.2; opacity: 1; }
+    :root:not([data-pointer-still]) .feature-spread:hover .leader::after { scale: 1.2; opacity: 1; }
     :is(.btn, .text-link):hover .lucide-arrow-down path { animation: land .36s var(--turn); }
   }
 }
@@ -344,20 +298,8 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes signature {
   from { transform: translate(.12em, .065em) rotate(-3deg); opacity: .82; }
 }
-@keyframes ink-title { from { color: var(--ink); } }
 @keyframes index-in { from { scale: .75; opacity: 0; } }
 @keyframes rim-turn { from { transform: rotate(15deg) scale(.85); opacity: .38; } }
-@keyframes aperture-turn { from { transform: rotate(-30deg) scale(.64); } }
-@keyframes catch-dial {
-  from { opacity: .22; }
-  36% { opacity: .58; }
-  66% { opacity: .54; }
-}
-@keyframes sweep {
-  from { rotate: -12deg; opacity: .92; }
-  60% { opacity: .87; }
-  to { rotate: 193deg; }
-}
 @keyframes wind { from { transform: rotate(0); } to { transform: rotate(30deg); } }
 @keyframes wind-home {
   from {
@@ -378,11 +320,9 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes bind { from { translate: -21% 4%; rotate: -9deg; } }
 @keyframes score-in { from { translate: 0 40%; opacity: 0; } }
 @keyframes set-figure { from { translate: 0 1.8cqw; } }
+@keyframes fill-scale { from { stroke-dashoffset: 100; } }
 @keyframes count-matches { from { --counted: 0%; } }
 @keyframes tally { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes weeks-out { from { translate: 0 var(--offset, 0px); } }
-@keyframes stores-in { from { transform: translateY(9px) rotate(-70deg) scale(.12); } }
-@keyframes open-years { from { rotate: -52deg; scale: .94; } }
 @keyframes unroll { from { clip-path: inset(0 0 calc(100% - var(--header))); } to { clip-path: inset(0); } }
 @keyframes menu-item { from { translate: 0 -.65rem; opacity: .8; } }
 @keyframes land { 32% { translate: 0 -18%; } 76% { translate: 0 4%; } }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { NettsideContent } from "./nettside-content";
 
 export const metadata: Metadata = {
-  title: "Enkel nettside for lokale bedrifter, fra 7 500 kr | Mohammed Barzinje",
+  title: "Nettside for lokale firmaer fra 7 500 kr",
   description:
     "Enkel, mobilvennlig nettside for lokale håndverkere og servicebedrifter. Fra 7 500 kr engangspris + 450 kr/mnd support (eks. mva.). Domene og hosting kommer i tillegg. Sarpsborg, Norge.",
   alternates: { canonical: "/nettside" },

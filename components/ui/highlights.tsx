@@ -24,20 +24,12 @@ export function Highlights() {
                     </div>
                     <ConfigSwitch labelledBy="highlights-title" />
                 </div>
-                <Reveal className="stack">
+                <Reveal className="feature-set stack columns">
                     {CONFIGS.map((id) => <Feature key={id} id={id} />)}
+                    <aside id="hiring-summary" className="summary" aria-label="Summary for the hiring manager">
+                        <SummaryActions />
+                    </aside>
                 </Reveal>
-                <aside id="hiring-summary" className="summary columns" aria-labelledby="summary-label">
-                    <div className="summary-title">
-                        <h3 className="label" id="summary-label">Summary for the hiring manager</h3>
-                        <div className="stack intro">
-                            {CONFIGS.map((id) => (
-                                <p key={id} data-variant={id} className="variant">{configurations[id].role}</p>
-                            ))}
-                        </div>
-                    </div>
-                    <SummaryActions />
-                </aside>
             </div>
         </section>
     );

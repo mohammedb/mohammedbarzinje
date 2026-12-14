@@ -4,8 +4,9 @@ import { Copy, Eye, X } from "lucide-react";
 import { Fragment, useRef } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { copyText, toast } from "@/components/ui/toast";
+import { CONFIGS } from "@/lib/config";
 import { useConfig } from "@/lib/hooks/use-config";
-import { hiringSummary } from "@/lib/profile";
+import { configurations, hiringSummary } from "@/lib/profile";
 
 function SummaryFields({ block }: { block: string }) {
     return (
@@ -94,17 +95,24 @@ export function SummaryActions() {
     return (
         <>
             <div className="summary-control">
-                <button type="button" onClick={copy} className="btn btn-ghost btn-sm">
-                    Copy summary <Copy aria-hidden="true" />
-                </button>
                 <button
                     type="button"
-                    className="text-link summary-preview"
+                    className="summary-preview"
                     aria-haspopup="dialog"
                     title="Preview hiring summary"
                     onClick={openPreview}
                 >
-                    <span>Preview<span className="preview-detail"> full note</span></span> <Eye aria-hidden="true" />
+                    <Eye aria-hidden="true" />
+                    <span className="stack">
+                        {CONFIGS.map((id) => (
+                            <span key={id} data-variant={id} className="variant">
+                                {configurations[id].label} hiring summary
+                            </span>
+                        ))}
+                    </span>
+                </button>
+                <button type="button" className="summary-copy" aria-label="Copy summary" title="Copy summary" onClick={copy}>
+                    <span>Copy</span> <Copy aria-hidden="true" />
                 </button>
             </div>
             <dialog

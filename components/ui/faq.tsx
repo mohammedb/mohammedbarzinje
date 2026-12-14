@@ -47,10 +47,10 @@ function Question({ question, answer, initialOpen }: (typeof faqs)[number] & { i
 export function Faq() {
     return (
         <section id="faq" aria-labelledby="faq-title" className="questions wrap">
-            <Reveal className="question-intro columns">
+            <Reveal className="spec-head question-intro columns">
+                <h2 id="faq-title" className="chapter-title">Questions <span>recruiters ask.</span></h2>
+                <p>Straight answers, so the first call can skip the basics.</p>
                 <p className="folio"><span aria-hidden="true">05</span>FAQ</p>
-                <h2 id="faq-title" className="chapter-title">Questions recruiters ask.</h2>
-                <p className="note">Straight answers, so the first call can skip the basics.</p>
             </Reveal>
             <Reveal className="answers">
                 <ul>
