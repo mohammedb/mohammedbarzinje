@@ -70,8 +70,8 @@ export default async function OpengraphImage() {
         </div>
         <div
           style={{
-            position: "absolute", display: "flex", top: 215, left: 159, lineHeight: 1.2, color: accent,
-            fontFamily: fonts && "Instrument", fontStyle: "italic", letterSpacing: "-.035em", fontSize: fonts ? 190 : 146,
+            position: "absolute", display: "flex", top: fonts ? 222 : 215, left: fonts ? 247 : 159, lineHeight: 1.2, color: accent,
+            fontFamily: fonts && "Instrument", fontStyle: "italic", letterSpacing: "-.035em", fontSize: fonts ? 171 : 146,
           }}
         >
           ship.

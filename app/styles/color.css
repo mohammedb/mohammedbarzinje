@@ -51,27 +51,6 @@ main:has(> .cover) {
 /* The final match needs to read differently from the wins even in grayscale. */
 .match-tally { color: var(--faint); }
 
-/* Fade the rear rings into graphite. Older engines inherit the solid stroke. */
-.capability-drawing ellipse {
-  color: color-mix(in srgb, var(--faint), var(--accent) calc(100% * sibling-index() / sibling-count()));
-}
-
-@media (forced-colors: none) {
-  /* Dark graduations on lime anticipate the closing dial. Only the top
-     plate of the stack receives the full accent. */
-  .ring-layer:first-of-type { --accent: color-mix(in srgb, var(--lime) 44%, var(--canvas)); }
-  .ring-layer:nth-of-type(2) { --accent: color-mix(in srgb, var(--lime) 70%, var(--canvas)); }
-  .capability-drawing ellipse[fill]:not([fill="none"]) {
-    fill: var(--accent);
-    color: var(--canvas);
-  }
-  .capability-drawing :is(path + ellipse, .ring-layer > ellipse:last-child) {
-    fill: var(--canvas);
-    color: var(--canvas);
-  }
-  .capability-drawing path:not([stroke-dasharray]) { color: var(--carbon); }
-}
-
 .paper, .highlighter {
   color-scheme: light;
   --canvas: var(--paper);
@@ -97,9 +76,6 @@ main:has(> .cover) {
   --accent: var(--lime);
   box-shadow: inset 3px 0 var(--ink);
 }
-
-/* Swap ink and paper together. Interpolating both hides the arrow midway. */
-.paper .career-steps button { transition: transform var(--link-time) var(--out); }
 
 /* Keep the reading surface on paper. Tint just the copy action strip. */
 .brief-foot { background-color: color-mix(in srgb, var(--lime) 19%, var(--paper)); }
@@ -139,7 +115,9 @@ main:has(> .cover) {
     --accent: CanvasText;
     --faint: GrayText;
   }
-  .capability-drawing { --canvas: Canvas; stroke: CanvasText; }
+  .capability-drawing { --canvas: Canvas; }
+  .capability-drawing use { stroke: CanvasText; }
+  .capability-drawing text { fill: CanvasText; }
   .contact-dial { --accent: Canvas; }
 }
 

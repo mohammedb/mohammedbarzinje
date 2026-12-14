@@ -41,7 +41,7 @@
 .cover-title em {
   display: block;
   width: fit-content;
-  font-size: 1.25em;
+  font-size: 1.14em;
   line-height: .76;
   margin-left: auto;
   letter-spacing: -.033em;
@@ -149,7 +149,7 @@
   .cover-stage {
     display: grid;
     grid-template-columns: 48% 52%;
-    min-height: clamp(37rem, 48vw, 46.5rem);
+    min-height: clamp(37rem, 49.5vw, 46.5rem);
   }
   .cover-copy {
     display: flex;
@@ -161,6 +161,7 @@
   /* Set the period on the same edge as the o. Wider letter spacing can
      break the first line without pushing the signature into the dial. */
   .cover-title { width: 3em; margin-top: clamp(1.6rem, 2.38vw, 2.5rem); }
+  .cover-title em { line-height: .79; }
   .cover-intro { margin-top: .58rem; padding-top: calc(var(--display-size) * .265); line-height: 1.4; }
   .cover-actions { margin-top: clamp(1.625rem, 2.1vw, 2.25rem); }
   .portrait {
@@ -212,7 +213,7 @@
     gap: 0 .26em;
     flex-wrap: wrap;
   }
-  .cover-title em { font-size: 1.14em; margin: 0; }
+  .cover-title em { margin: 0; }
   .cover-intro { margin-top: max(1.4rem, 4.3cqw); max-width: 21.25em; font-size: clamp(1rem, 4.2vw, 1.3rem); }
   .cover-actions { margin-top: 1.35rem; }
   .cover-actions .btn { min-height: 3rem; padding-inline: 1.15rem; }
@@ -381,7 +382,7 @@
       font-size: min(8.85vw, 6rem);
       margin-top: .75rem;
     }
-    .cover-title em { margin: 0; font-size: 1.13em; }
+    .cover-title em { margin: 0; font-size: 1.13em; line-height: .76; }
     .cover-intro { padding: 0; margin-top: 1.1rem; max-width: min(42vw, 25em); font-size: clamp(1rem, 1.84vw, 1.08rem); }
     .cover-actions { gap: 1.25rem; margin-top: 1.15rem; }
     .cover-actions .btn { min-height: 2.85rem; padding: .7rem .82rem; gap: .65rem; }

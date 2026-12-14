@@ -127,6 +127,7 @@ export interface Highlight {
 
 export const riddleRecord = { wins: 27, losses: 1, span: "Three seasons" } as const;
 export const matchRecord = `${riddleRecord.wins}-${riddleRecord.losses}`;
+export const enkeltTools = 10;
 
 export const highlights: Record<ConfigId, Highlight> = {
     pm: {
@@ -331,12 +332,19 @@ export const releases = [...currentReleases, ...pastReleases].map((entry, index)
         : products.find(({ name }) => name === entry.org)?.art,
 }));
 
-export const specGroups: { key?: "product" | "growth" | "leadership"; label: string; items: string[] }[] = [
-    { label: "Open to", items: ["Senior Product Manager", "Product Lead / Head of Product", "AI product & automation"] },
-    { label: "Based in", items: ["Sarpsborg, Norway", "CET (UTC+1)"] },
+// Each illustration counts one unit per week, store or year. Keep the
+// qualifiers with the figures when linking back to the corresponding role.
+const riyadhWeeks = 4;
+const microsoftStores = 30;
+const riddleYears = 10;
+
+export const capabilities = [
     {
         key: "product",
         label: "Product",
+        org: "ESL FACEIT Group",
+        count: riyadhWeeks,
+        evidence: `On site in Riyadh within ${riyadhWeeks} weeks`,
         items: [
             "Product strategy",
             "Roadmapping",
@@ -346,8 +354,27 @@ export const specGroups: { key?: "product" | "growth" | "leadership"; label: str
             "Data & analytics",
         ],
     },
-    { key: "growth", label: "Growth", items: ["SEM & paid search", "Analytics", "AI automation & agents"] },
-    { key: "leadership", label: "Leadership", items: ["Ten years as founder & GM", "Cross-functional delivery", "Esports operations"] },
+    {
+        key: "growth",
+        label: "Growth",
+        org: "Microsoft",
+        count: microsoftStores,
+        evidence: `${microsoftStores}+ retail stores at Microsoft`,
+        items: ["SEM & paid search", "Analytics", "AI automation & agents"],
+    },
+    {
+        key: "leadership",
+        label: "Leadership",
+        org: "Riddle Esports",
+        count: riddleYears,
+        evidence: `${riddleYears} years as founder & GM at Riddle`,
+        items: ["Led up to 30 players and staff", "Cross-functional delivery", "Esports operations"],
+    },
+] as const;
+
+export const specGroups = [
+    { label: "Open to", items: ["Senior Product Manager", "Product Lead / Head of Product", "AI product & automation"] },
+    { label: "Based in", items: ["Sarpsborg, Norway", "CET (UTC+1)"] },
     {
         label: "Build stack",
         items: [

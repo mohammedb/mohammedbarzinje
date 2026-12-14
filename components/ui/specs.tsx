@@ -1,14 +1,11 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ArrowUp, Plus } from "lucide-react";
 import Image from "next/image";
 import { Capability } from "@/components/ui/art/capability";
 import { Reveal } from "@/components/ui/reveal";
 import { useDisclosure } from "@/components/ui/sections/use-disclosure";
-import { clients, specGroups } from "@/lib/profile";
-
-const skills = specGroups.filter((group) => group.key);
-const details = specGroups.filter((group) => !group.key);
+import { capabilities, clients, releases, specGroups } from "@/lib/profile";
 
 export function Specs() {
     const { open, toggle } = useDisclosure();
@@ -35,27 +32,36 @@ export function Specs() {
             </div>
             <section id="specs" aria-labelledby="specs-title" className="specs wrap">
                 <Reveal className="spec-head columns">
-                    <div>
-                        <p className="folio"><span aria-hidden="true">04</span>Capabilities</p>
-                        <h2 id="specs-title" className="chapter-title">Tech specs.</h2>
-                    </div>
-                    <p className="intro">The details hiring teams ask about, on one sheet.</p>
+                    <h2 id="specs-title" className="chapter-title">Tech specs.</h2>
+                    <p>The details hiring teams ask about, on one sheet.</p>
+                    <p className="folio"><span aria-hidden="true">04</span>Skills</p>
                 </Reveal>
                 <Reveal>
                     <dl className="skills">
-                        {skills.map((group, i) => (
-                            <div key={group.key} className={`skill-${group.key}`}>
-                                <dt>
-                                    <Capability index={i} />
-                                    <span className="subhead">{group.label}</span>
-                                </dt>
-                                <dd>
-                                    <ul>
-                                        {group.items.map((item) => <li key={item}>{item}</li>)}
-                                    </ul>
-                                </dd>
-                            </div>
-                        ))}
+                        {capabilities.map((group) => {
+                            const release = releases.find((entry) => entry.org === group.org)!;
+                            return (
+                                <div key={group.key} className={`skill-${group.key}`}>
+                                    <dt>
+                                        <Capability group={group} />
+                                        <span className="subhead">{group.label}</span>
+                                    </dt>
+                                    <dd>
+                                        <a
+                                            className="skill-source"
+                                            href={`#${release.id}`}
+                                            aria-label={`${group.evidence}. View ${release.role} in the changelog`}
+                                        >
+                                            <span>{group.evidence}</span>
+                                            <ArrowUp aria-hidden="true" />
+                                        </a>
+                                        <ul>
+                                            {group.items.map((item) => <li key={item}>{item}</li>)}
+                                        </ul>
+                                    </dd>
+                                </div>
+                            );
+                        })}
                     </dl>
                 </Reveal>
                 <div className="full-specs">
@@ -76,7 +82,7 @@ export function Specs() {
                     <div className="panel" id="full-specs" role="region" aria-labelledby="spec-toggle" inert={!open}>
                         <div>
                             <dl className="columns">
-                                {details.map((group) => (
+                                {specGroups.map((group) => (
                                     <div key={group.label} className="spec-detail" data-spec={group.label}>
                                         <dt className="label">{group.label}</dt>
                                         <dd>

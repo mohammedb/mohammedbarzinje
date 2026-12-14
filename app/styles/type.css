@@ -100,20 +100,10 @@
   .skills li, .answers .disclosure > span {
     text-wrap: balance;
   }
-  .cover-intro > p { max-inline-size: 21.35em; }
-  /* WebKit's pretty wrapping separates “World Cup” at this measure. */
-  @container cover (width > 22rem) {
-    .cover-intro > :where([data-variant="pm"]) { text-wrap: wrap; }
-  }
   /* Both Geist and the fallback can set three lines above 22rem.
      Ease the tracking back once the full event name fits comfortably. */
   @container cover (22rem < width < 24rem) {
     .cover-intro > p { letter-spacing: -.03em; }
-  }
-  @media (min-height: 31rem) {
-    @container cover (45rem <= width < 64rem) {
-      .cover-intro > p { max-inline-size: 15.8em; text-wrap: balance; }
-    }
   }
   /* Keep the location sentence together when the measure allows it. */
   @media (min-width: 31rem) {
@@ -131,7 +121,6 @@
 
   /* Align the initial caps with the folios and copy. On multiline titles
      the first line can have a wider left bearing than the lines below. */
-  .cover-built { text-indent: -.004em; }
   .chapter-title {
     font-size: var(--chapter-size);
     font-weight: 560;
@@ -230,10 +219,10 @@
   .feature-spread[data-variant="lead"] h3 { font-size: 4.25vw; }
 }
 
-/* Use the natural numeral advances so SVG textLength fits the same in
-   Blink and WebKit. Align the ink with the tally at 0 and 276 of 280. */
-.record-figures .record-type text {
-  font-weight: 630;
+/* Keep this selector local to the numeral so the SVG use inherits the
+   same optics. The ink meets the tally at 0 and 276 of 280. */
+.record-value {
+  font: 630 164px var(--sans);
   font-kerning: none;
   letter-spacing: normal;
   transform: translateX(-1.4px) scaleX(1.036);

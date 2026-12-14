@@ -1,4 +1,3 @@
-import { ArrowDownRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { PROFILE_UPDATED, type Release } from "@/lib/profile";
 
@@ -8,8 +7,7 @@ const last = Number(PROFILE_UPDATED.slice(0, 4));
 const yearCount = last - first + 1;
 const step = 300 / yearCount;
 
-// Constant-width engraved strokes. Make a single path per weight, so the small
-// dial can drop alternate divisions without changing the scale or the pointer.
+// A path per weight lets the mobile dial omit alternate subdivisions.
 const ticks = { year: "", division: "", fine: "" };
 for (let month = 0; month <= yearCount * 12; month++) {
     const angle = (month * step / 12 - 150) * Math.PI / 180;
@@ -31,19 +29,9 @@ function periodAngles(entry: Release) {
     const start = Number(years[0] ?? last);
     const end = years[1] ? Number(`20${years[1]}`) : start;
     return {
-        "--year-step": `${step}deg`,
         "--period-start": `${(start - first) * step - 150}deg`,
         "--period-span": `${(end - start + 1) * step}deg`,
     } as CSSProperties;
-}
-
-// The small, one-division-per-year print links to its full-size counterpart.
-export function ReleaseMark({ entry }: { entry: Release }) {
-    return (
-        <span className="release-mark" style={periodAngles(entry)} aria-hidden="true">
-            <ArrowDownRight />
-        </span>
-    );
 }
 
 export function CareerDial({ entry, current, position, count }: CareerDialProps) {

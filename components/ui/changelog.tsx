@@ -49,15 +49,17 @@ export function Changelog() {
     }, []);
 
     useEffect(() => {
-        const rows = Array.from(list.current?.children ?? []);
-        if (!rows.length || !("IntersectionObserver" in window)) return;
-        // A thin reading line gives the same date in either scroll direction.
-        // Measure it in pixels so it stays relative to height even in landscape.
+        const timeline = list.current;
+        if (!timeline?.children.length || !("IntersectionObserver" in window)) return;
+        const rows = Array.from(timeline.children);
+        // Read the exact same line as the incoming links. A registered CSS
+        // length resolves to pixels, including the cap on taller screens.
         let observer: IntersectionObserver;
         const watch = () => {
             observer?.disconnect();
             const height = window.innerHeight;
-            const line = Math.round(height * 0.42);
+            const readingLine = getComputedStyle(timeline).getPropertyValue("--reading-line");
+            const line = Math.round(readingLine.endsWith("px") ? parseFloat(readingLine) : height * 0.42);
             observer = new IntersectionObserver(() => {
                 const bounds = rows.map((row) => row.getBoundingClientRect());
                 const index = bounds.findLastIndex((row) => row.top <= line);

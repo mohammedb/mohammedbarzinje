@@ -217,8 +217,7 @@ a[download] > .lucide-arrow-down path {
 .quick-cv.text-link::before, .menu-bottom .text-link::before { right: 1.45em; }
 .footer nav .text-link::before { right: calc(1em + .3rem); }
 .text-link:has(> .lucide-arrow-left)::before { left: calc(1.2em + .5rem); transform-origin: right; }
-/* The dot marks a location. The line belongs to the label under the pointer. */
-.nav-list a:not([aria-current])::before { visibility: hidden; }
+/* The pointer marks a location. The underline follows the hover target. */
 .main-nav .nav-list a {
   background: linear-gradient(currentColor, currentColor) left calc(50% + .75em) /
     calc(100% * var(--engaged, 0)) .1em no-repeat content-box;
@@ -241,7 +240,6 @@ a[download] > .lucide-arrow-down path {
   transition: transform .28s var(--out);
 }
 /* Switch the inks together. A color crossfade briefly erases the arrow. */
-.career-steps button[aria-disabled],
 .feature-links .text-link.stretched > svg { transition: transform var(--link-time) var(--out); }
 .lucide-copy { overflow: visible; }
 .lucide-copy rect {
@@ -319,22 +317,8 @@ a[download] > .lucide-arrow-down path {
 
 /* The small index rides the same pre-paint track as the role underline. */
 .feature-heading .config { z-index: 2; }
-.config-index { pointer-events: none; z-index: 2; }
-.config .config-index::before { content: none; }
 .cfg-seg { overflow-wrap: anywhere; }
-.config, .full-specs { container-type: inline-size; }
-.config-index::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  width: .5rem;
-  height: .5rem;
-  border-radius: 50%;
-  background: inherit;
-  box-shadow: 0 0 0 .19rem var(--canvas);
-}
+.full-specs { container-type: inline-size; }
 .config .cfg-seg:is(:focus-visible, :active) {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 7%, transparent);

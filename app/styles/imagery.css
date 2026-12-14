@@ -14,20 +14,33 @@
 }
 .lucide-arrow-up-right, .lucide-arrow-down-right { scale: 1.13; }
 
-/* The ellipses draw with pathLength="1", so let their strokes scale with
-   their paths. Keep only the foreshortened graduations at a fixed weight. */
-.capability-drawing { container-type: inline-size; stroke-width: 1.5; }
-.capability-drawing path {
-  vector-effect: non-scaling-stroke;
-  stroke-width: clamp(1.1px, .52cqw, 1.4px);
+/* Leave the ink clear of the moving graduations at both drawing sizes. */
+.capability-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
-@container (width < 12rem) {
-  .capability-drawing .minor { display: none; }
-  .capability-drawing ellipse { stroke-width: 2; }
+.capability-drawing text {
+  fill: currentColor;
+  text-anchor: middle;
+  font: 580 116px var(--sans);
+  letter-spacing: -.07em;
+  font-kerning: none;
 }
-@container (width < 8.5rem) {
-  .capability-drawing .half-step { display: none; }
-  .capability-drawing ellipse { stroke-width: 2.8; }
+.skill-growth .capability-drawing text:first-of-type { font-size: 111px; }
+.skill-leadership .capability-drawing text:first-of-type { font-size: 122px; }
+.capability-drawing .skill-unit { font: 600 17px var(--mono); letter-spacing: .09em; }
+@media (min-width: 47rem) {
+  .capability-drawing text:first-of-type { translate: 0 -10px; }
+}
+@media (47rem <= width < 64rem) {
+  .capability-drawing .skill-unit { font-size: 21px; }
+}
+/* On a phone the caption is directly beside the figure. */
+@media (width < 47rem) {
+  .capability-drawing .skill-unit { display: none; }
+  .day-marks { stroke-dasharray: 2 2; }
 }
 
 .leader {
@@ -167,13 +180,6 @@
   transform: scale(1.16);
   transition: clip-path .6s var(--fluid), transform var(--art-time) var(--settle), opacity .035s .24s;
 }
-.art-target:has(:focus-visible) .festival-stage {
-  display: block;
-  clip-path: ellipse(73% 73% at 50% 52%);
-  opacity: 1;
-  transform: none;
-  transition-delay: .05s;
-}
 @media (hover: hover) {
   .art-target .festival-stage { display: block; }
   .art-target:hover .festival-stage {
@@ -266,7 +272,7 @@
 }
 .match-screen, .team-screen {
   position: absolute;
-  transition: transform var(--art-time) var(--fluid);
+  transition: transform var(--magnify);
 }
 /* Keep the raised keys registered to the countdown in the full schedule.
    Each origin is a point in the corresponding source screenshot. */
@@ -298,10 +304,57 @@
   left: 3.99%;
   width: 92.02%;
 }
+/* In the paired print, inspect the result before pulling back to the two
+   panels. The lens and the raised key share the original 1960 x 470 crop. */
+:where(:root:not([data-config="lead"])) .team-screen {
+  transform: translate(calc(21cqw - 5.1%), calc(58cqh - 40.25%))
+    rotate(-7deg) scale(var(--result-zoom, 3.68));
+}
+:where(:root:not([data-config="lead"])) .match-screen {
+  transform: translate(14cqw, -68cqh) rotate(-7deg) scale(1.75);
+}
+:root[data-config="lead"] .result-lens { display: none; }
+.result-lens {
+  --detail: translate(-50%, -50%) scale(.54);
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  left: 11.45%;
+  top: 35.3%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ebf2ff;
+  box-shadow: 0 .09cqh .07cqh #fff, 0 .23cqh .12cqh #5578a4,
+    0 .4cqh #cfe1fa, -.1cqh .65cqh .12cqh #7492bc, .1cqh .9cqh .46cqh #15356761, .25cqh 1.5cqh 1.8cqh #213c6980;
+  transform: translate(-68%, -66%) rotate(7deg);
+  opacity: var(--relief, 1);
+  transition: transform var(--magnify), opacity .2s ease calc(.42s * (1 - var(--relief, 1)));
+}
+.result-lens img {
+  position: absolute;
+  max-width: none;
+  width: 886%;
+  left: 50%;
+  top: 50%;
+  translate: -8.06% -37.16%;
+}
+.result-lens::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border: .16cqh solid #ffffffba;
+  border-radius: inherit;
+  box-shadow: inset 0 0 .14cqh .08cqh #3754829c, inset 0 -.3cqh .4cqh .18cqh #42536966;
+  background: linear-gradient(135deg, #ffffff4d 1%, transparent 28% 56%, #fff1 58%, transparent 69%);
+}
+@container (aspect-ratio < 1.42) {
+  .dashboard-scene { --result-zoom: 3.28; }
+}
 /* Open each crop as its sheet shrinks. Move the shadow with it, without a
    filter that would resample the demo's small type on a 1x display. */
 .dashboard-scene {
   --unfold: var(--art-time) var(--crop-ease, cubic-bezier(.17, 1, .2, 1));
+  --magnify: 1.08s var(--turn);
 }
 .dashboard-panel {
   width: 100%;
@@ -320,10 +373,15 @@
   transform: var(--projection, var(--shadow));
   transition: transform var(--unfold);
 }
+/* The raised keys have tighter rows than the flat dashboard. Match the
+   baselines at the handoff, then bring the keys up to their resting angle. */
 .dashboard-detail {
   position: absolute;
   opacity: var(--relief, 1);
-  transition: opacity .16s ease calc(.35s * var(--relief, 1));
+  transform-origin: 50% 43%;
+  transform: scaleY(calc(1.1 - .1 * var(--relief, 1)));
+  transition: opacity .08s ease-in-out calc(.13s + .33s * var(--relief, 1)),
+    transform .34s var(--turn) calc(.46s * var(--relief, 1));
 }
 .dashboard-scene .label {
   position: absolute;
@@ -432,14 +490,49 @@
   .broadcast-ident { top: 9%; width: 34%; }
 }
 
-/* Keyboard users can inspect every detail even on a touch screen. */
+/* On touch the small switch takes its own hit. Leave the larger surface
+   for the project's link and keep the menu thumbnails noninteractive. */
+.art-toggle { display: none; }
+@media (hover: none) {
+  .art:has(> .art-toggle), .feature-plate:has(.art-toggle) {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .art:has(> .art-toggle) .festival-stage { display: block; }
+  .art-toggle {
+    position: absolute;
+    top: max(6px, 3%);
+    right: max(6px, 3%);
+    pointer-events: auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--carbon) padding-box;
+    color: var(--ink);
+  }
+  .feature-plate .art-toggle { right: auto; left: 3.5%; }
+  .art-toggle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: inherit;
+  }
+  .art-toggle svg { width: 20px; height: 20px; stroke-width: 1.8; }
+  .art-toggle[aria-pressed="true"] { background-color: var(--accent); color: var(--accent-ink); }
+  .art-toggle:active { scale: .95; }
+}
 @media (hover: hover) {
   .embossed::after { background-image: var(--reflection); }
-  .art-target:hover :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .broadcast-controls) {
+  .art-target:hover :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .result-lens, .broadcast-controls) {
     transform: var(--detail);
   }
   .art-target:hover .embossed::after { opacity: .62; }
   .art-target:hover .dashboard-scene {
+    --magnify: var(--art-time) var(--fluid);
     --aperture: 0%;
     --projection: none;
     --relief: 0;
@@ -447,17 +540,24 @@
   }
   .art-target:hover .broadcast-program { clip-path: inset(0 100% 0 0); }
 }
-.art-target:has(:focus-visible) :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .broadcast-controls) {
-  transform: var(--detail);
+.art-target:has(:focus-visible:not(.art-toggle), .art-toggle[aria-pressed="true"]) {
+  & .festival-stage {
+    display: block;
+    clip-path: ellipse(73% 73% at 50% 52%);
+    opacity: 1;
+    transform: none;
+    transition-delay: .05s;
+  }
+  & :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .result-lens, .broadcast-controls) {
+    transform: var(--detail);
+  }
+  & .embossed::after { background-image: var(--reflection); opacity: .62; }
+  & .dashboard-scene {
+    --magnify: var(--art-time) var(--fluid);
+    --aperture: 0%;
+    --projection: none;
+    --relief: 0;
+    --crop-ease: cubic-bezier(.3, .2, .2, 1);
+  }
+  & .broadcast-program { clip-path: inset(0 100% 0 0); }
 }
-.art-target:has(:focus-visible) .embossed::after {
-  background-image: var(--reflection);
-  opacity: .62;
-}
-.art-target:has(:focus-visible) .dashboard-scene {
-  --aperture: 0%;
-  --projection: none;
-  --relief: 0;
-  --crop-ease: cubic-bezier(.3, .2, .2, 1);
-}
-.art-target:has(:focus-visible) .broadcast-program { clip-path: inset(0 100% 0 0); }

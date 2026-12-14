@@ -14,7 +14,11 @@
     animation: read-page linear both;
     animation-timeline: scroll(root block);
   }
-  @keyframes read-page { to { transform: scaleX(1); } }
+  /* WebKit applies scroll progress twice with an implicit first frame. */
+  @keyframes read-page {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress { display: none; }
@@ -103,20 +107,14 @@
   letter-spacing: -.024em;
   transition: color var(--link-time);
 }
-/* A hollow sight on approach, the pointed hand of the dial at the
-   current chapter. Both occupy the same space ahead of the label. */
-.nav-list a::before, .nav-contact[aria-current]::after {
+/* The pointer marks the chapter. Hover adds a rule under the label. */
+.nav-list a[aria-current]::before, .nav-contact[aria-current]::after {
   position: absolute;
   content: "";
   top: 50%;
   right: calc(100% - .8rem);
   translate: 0 -50%;
-  width: .5rem;
-  height: .5rem;
-  border-radius: 50%;
-  border: 1px solid var(--accent);
-  transform: scale(var(--engaged, 0));
-  transition: transform .32s var(--out);
+  animation: nav-index .34s var(--out);
 }
 .nav-list a[aria-current] { color: var(--action-ink, var(--ink)); }
 .nav-list a[aria-current]::before, .nav-contact[aria-current]::after, .config-index::after {
@@ -127,10 +125,6 @@
   background: radial-gradient(circle at 25% 50%, var(--carbon) .0625rem, transparent .08rem), var(--accent);
   clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%);
 }
-.nav-list a[aria-current]::before, .nav-contact[aria-current]::after {
-  transform: none;
-  animation: nav-index .34s var(--out);
-}
 .nav-contact[aria-current]::after { right: calc(100% + .4rem); }
 @keyframes nav-index {
   from { opacity: 0; transform: translateX(-.32rem) scaleX(.5); }
@@ -139,7 +133,6 @@
   .wordmark:hover .brand-mark { transform: rotate(-45deg); }
   .wordmark:hover > span::after { transform: scaleX(1); transform-origin: left; }
 }
-.nav-list a:active::before { background-color: var(--accent); }
 .nav-actions {
   --disc-size: 1.6em;
   justify-content: flex-end;
@@ -645,8 +638,7 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
 }
 .cfg-seg:focus-visible { color: var(--ink); z-index: 1; }
 .cfg-seg:active { background: color-mix(in srgb, var(--ink) 9%, transparent); }
-/* Let the selected hand run across the track. Preview a different
-   position with the same hollow ring used in the header. */
+/* The hollow ring previews a different position on the track. */
 .cfg-seg::after {
   content: "";
   position: absolute;

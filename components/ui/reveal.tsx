@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { connectFeatureDial } from "@/components/ui/motion/feature-dial";
 import { cn } from "@/lib/utils";
 
 interface RevealProps {
@@ -32,11 +31,10 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
         if (!el || !("IntersectionObserver" in window)) return;
         // Track entrances even in reduced motion. CSS keeps them still and
         // an OS preference change can enable the remaining ones in place.
-        const unlink = el.classList.contains("stack") ? connectFeatureDial(el) : undefined;
         observer ??= new IntersectionObserver(watch, { rootMargin: "0px 0px 24px" });
         // On phones the last diagram and the tally can be a full swipe below
         // the top of their section. Start each drawing at its own leading edge.
-        const targets = [el, ...el.querySelectorAll<SVGElement>(".capability-drawing, .match-record .match-tally")];
+        const targets = [el, ...el.querySelectorAll<HTMLElement | SVGElement>(".capability-drawing, .match-record .record-figures")];
         for (const target of targets) observer.observe(target);
 
         // The contact print sits outside the heading. Wait until more than
@@ -58,7 +56,6 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
         return () => {
             el.removeEventListener("focusin", finish);
             finish();
-            unlink?.();
         };
     }, []);
 

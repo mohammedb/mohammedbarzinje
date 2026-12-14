@@ -1,11 +1,10 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ProjectArt } from "@/components/ui/art/project-art";
 import { ConfigSwitch } from "@/components/ui/config-switch";
 import { SummaryActions } from "@/components/ui/footer/summary-actions";
 import { Reveal } from "@/components/ui/reveal";
 import { BookComparison } from "@/components/ui/sections/book-comparison";
-import { ReleaseMark } from "@/components/ui/sections/career-dial";
 import { RecordFigures } from "@/components/ui/sections/record-figures";
 import { CONFIGS, type ConfigId } from "@/lib/config";
 import { configurations, featuredProduct, highlights, matchRecord, releases } from "@/lib/profile";
@@ -51,7 +50,7 @@ function Feature({ id }: { id: ConfigId }) {
     return (
         <article className="variant feature-spread art-target columns" data-variant={id}>
             <div className="feature-plate">
-                <ProjectArt art={product.art} feature />
+                <ProjectArt art={product.art} feature inspect />
                 {product.art === "books" && <BookComparison />}
                 {item.stats && (
                     <dl className="scoreboard">
@@ -73,7 +72,7 @@ function Feature({ id }: { id: ConfigId }) {
                     </span>
                     <span className="note">{item.meta}</span>
                     <span className="label credit-route">
-                        <span className="route-name">Changelog</span> <ReleaseMark entry={release} />
+                        <span className="route-name">Changelog</span> <ArrowDown aria-hidden="true" />
                     </span>
                 </a>
                 <h3>{item.title}</h3>

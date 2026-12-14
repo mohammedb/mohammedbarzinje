@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArtToggle } from "@/components/ui/art/art-toggle";
 import { LogoStage } from "@/components/ui/logo-stage";
 import type { ProductArt } from "@/lib/profile";
 import hardcover from "@/public/art/papriko-hardcover.webp";
@@ -13,9 +14,17 @@ import scenes from "@/public/art/studio-scenes.webp";
 interface ArtProps {
     art: ProductArt;
     feature?: boolean;
+    inspect?: boolean;
 }
 
-export function ProjectArt({ art, feature = false }: ArtProps) {
+const alternateViews: Partial<Record<ProductArt, string>> = {
+    "world-cup": "Show the Gamers8 stage in Riyadh",
+    dashboard: "Show the Enkelt.ai demo dashboard",
+    broadcast: "Show the GGWP Studio controls",
+};
+
+export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) {
+    const alternate = inspect && alternateViews[art];
     // Include the close-up crop in the requested width. Use one source size per
     // mark so a switch between the gallery and the spread reuses the same file.
     const sizes = feature || art === "world-cup" || art === "riddle"
@@ -68,6 +77,9 @@ export function ProjectArt({ art, feature = false }: ArtProps) {
                                 unoptimized
                             />
                             <Image className="dashboard-detail" src={teamForm} alt="" unoptimized />
+                            <span className="result-lens" aria-hidden="true">
+                                <Image src={teamForm} alt="" unoptimized />
+                            </span>
                         </div>
                         <span className="label">Demo data</span>
                     </div>
@@ -114,6 +126,7 @@ export function ProjectArt({ art, feature = false }: ArtProps) {
                     </div>
                 )}
             </div>
+            {alternate && <ArtToggle label={alternate} />}
         </div>
     );
 }

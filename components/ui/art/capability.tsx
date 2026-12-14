@@ -1,89 +1,121 @@
-/** Draw the same dial assembled, expanding along its axis, then in three layers. */
-function Ring({ x = 0, y = 0, rx, ry = rx, solid = false, minor = false }: {
-    x?: number;
-    y?: number;
-    rx: number;
-    ry?: number;
-    solid?: boolean;
-    minor?: boolean;
-}) {
-    return <ellipse className={minor ? "minor" : undefined} pathLength="1" cx={x} cy={y} rx={rx} ry={ry} fill={solid ? "var(--canvas)" : "none"} />;
-}
+import type { CSSProperties } from "react";
+import type { capabilities } from "@/lib/profile";
 
-// Build the index in three passes so small drawings can keep 12 or 24 marks.
-function ticks(count: number, radius: number) {
-    return Array.from({ length: count }, (_, i) => {
-        const angle = i * 2 * Math.PI / count;
-        const point = (r: number) => `${(Math.sin(angle) * r).toFixed(1)} ${(Math.cos(angle) * r).toFixed(1)}`;
-        return `M${point(radius)}L${point(76)}`;
-    }).join("");
-}
+type Skill = (typeof capabilities)[number];
 
-const majorTicks = ticks(12, 58);
-const minorTicks = ticks(24, 67);
-
-function Index() {
+// The front of each week has seven long marks. Its edge and grooves refer
+// back to the gold festival dial. Put the figure inside the leading disc.
+function Weeks({ count }: { count: number }) {
     return (
         <>
-            <path d={majorTicks} />
-            <path d={majorTicks} transform="rotate(15)" className="half-step" />
-            <path d={minorTicks} transform="rotate(7.5)" className="minor" />
+            <defs>
+                <linearGradient id="week-face" x1="0" y1=".25" x2=".9" y2=".72">
+                    <stop stopColor="#ffd891" />
+                    <stop offset=".18" stopColor="#fff2d9" />
+                    <stop offset=".48" stopColor="#daa34f" />
+                    <stop offset=".69" stopColor="#ffca69" />
+                    <stop offset=".86" stopColor="#fff1c9" />
+                    <stop offset="1" stopColor="#e6ac5d" />
+                </linearGradient>
+                <linearGradient id="week-edge">
+                    <stop stopColor="#784114" />
+                    <stop offset=".25" stopColor="#f1b65d" />
+                    <stop offset=".33" stopColor="#ffe9ba" />
+                    <stop offset=".58" stopColor="#87400d" />
+                    <stop offset=".87" stopColor="#ebb868" />
+                    <stop offset="1" stopColor="#75400f" />
+                </linearGradient>
+                <g id="week" stroke="var(--canvas)" strokeWidth="1.5">
+                    <path d="M-100 0V17a100 100 0 0 0 200 0V0Z" fill="url(#week-edge)" />
+                    <path d="M-100 8a100 100 0 0 0 200 0" />
+                    <circle r="100" fill="url(#week-face)" />
+                    <circle r="95" fill="var(--canvas)" />
+                    <g stroke="url(#week-face)">
+                        <circle r="83" pathLength="168" strokeWidth="15" strokeDasharray="1 1" className="day-marks" />
+                        <circle r="82" pathLength="168" strokeWidth="24" strokeDasharray="1 23" />
+                        <circle r="69" />
+                    </g>
+                </g>
+            </defs>
+            <g transform="translate(198 149) rotate(-22)">
+                {Array.from({ length: count }, (_, i) => (
+                    <g key={i} transform={`translate(${50 * i - 75} 0) scale(.88 1.18) rotate(-90)`}>
+                        <use href="#week" className="week-layer" />
+                    </g>
+                ))}
+            </g>
+            <text x="264" y="161">{count}</text>
+            <text x="271" y="178" className="skill-unit">WEEKS</text>
         </>
     );
 }
 
-function Assembly() {
+// Thirty markers give the lower bound. The plus sign stays on the figure.
+function Stores({ count }: { count: number }) {
     return (
-        <g transform="translate(100 71) rotate(-22)">
-            {[12, 8, 4, 0].map((y) => <Ring key={y} y={y} rx={82} ry={61} solid minor={y === 8 || y === 4} />)}
-            <g transform="scale(1 .744)">
-                <Index />
-                <Ring rx={52} />
-                {Array.from({ length: 8 }, (_, i) => (
-                    <g key={i} transform={`rotate(${22.5 * i})`}><Ring rx={44} ry={23} minor={i % 2 === 1} /></g>
-                ))}
-                <Ring rx={14} />
-            </g>
-        </g>
-    );
-}
-
-function Expansion() {
-    return (
-        <g transform="translate(109 84) rotate(-21)">
-            {Array.from({ length: 11 }, (_, i) => (
-                <Ring key={i} x={-82 + 10.4 * i} rx={12 + 3.1 * i} ry={17 + 4.4 * i} minor={i % 2 === 1} />
-            ))}
-            <g transform="translate(32 0) scale(.57 .82)">
-                <Ring rx={81} solid />
-                <Index />
-                <Ring rx={51} />
-            </g>
-        </g>
-    );
-}
-
-function Layers() {
-    return (
-        <g transform="translate(103 80) rotate(-8)">
-            <path d="M-80 -50V45M80 -50V45" strokeDasharray="2 5" />
-            {[45, 0, -45].map((y) => (
-                <g key={y} className="ring-layer" transform={`translate(0 ${y})`}>
-                    {[1.8, -1.8, -5.4].map((offset) => (
-                        <Ring key={offset} y={offset} rx={80} ry={22.6} solid minor={offset === -1.8} />
-                    ))}
-                    <Ring y={-5.4} rx={52} ry={14.7} />
+        <>
+            <defs>
+                <linearGradient id="store-face" x1="0" y1=".2" x2=".8" y2=".9">
+                    <stop stopColor="#4c80d8" />
+                    <stop offset=".18" stopColor="#c6dfff" />
+                    <stop offset=".28" stopColor="#f4faff" />
+                    <stop offset=".64" stopColor="#6ea0f1" />
+                    <stop offset="1" stopColor="#a6ceff" />
+                </linearGradient>
+                <g id="store">
+                    <ellipse cy="3" rx="11.6" ry="25" fill="#385187" />
+                    <ellipse rx="11.6" ry="25" fill="url(#store-face)" />
+                    <ellipse rx="5.3" ry="12.8" fill="var(--canvas)" />
                 </g>
-            ))}
-            <g transform="translate(0 -50.4) scale(1 .283)"><Index /></g>
-        </g>
+            </defs>
+            <g transform="translate(198 150) scale(1.38 1)">
+                {Array.from({ length: count }, (_, i) => (
+                    <g key={i} transform={`rotate(${360 * i / count}) translate(0 -119) scale(.77 1) rotate(12)`}>
+                        <use href="#store" className="store-marker" style={{ "--marker": i } as CSSProperties} />
+                    </g>
+                ))}
+            </g>
+            <text x="194" y="189">{count}+</text>
+            <text x="198" y="206" className="skill-unit">STORES</text>
+        </>
     );
 }
 
-export function Capability({ index }: { index: number }) {
+// Each year at Riddle adds one blade to the aperture.
+function Years({ count }: { count: number }) {
     return (
-        <svg viewBox="0 0 240 154" className="capability-drawing" fill="none" stroke="currentColor" aria-hidden="true">
-            {index === 0 ? <Assembly /> : index === 1 ? <Expansion /> : <Layers />}
+        <>
+            <defs>
+                <linearGradient id="blade-face" x1=".1" y1=".15" x2=".25" y2="1">
+                    <stop stopColor="#efffbb" />
+                    <stop offset=".28" stopColor="var(--lime)" />
+                    <stop offset=".76" stopColor="#afd92b" />
+                    <stop offset="1" stopColor="#669015" />
+                </linearGradient>
+                <path
+                    id="blade"
+                    d="M-58 -58C-103 -109 -46 -145 -26 -147A149 149 0 0 1 62 -135Q-55 -127 -23 -78A82 82 0 0 0 -58 -58Z"
+                    fill="url(#blade-face)"
+                    stroke="var(--canvas)"
+                    strokeWidth="3"
+                />
+            </defs>
+            <g transform="translate(198 150)">
+                {Array.from({ length: count }, (_, i) => (
+                    <g key={i} transform={`rotate(${360 * i / count})`}><use href="#blade" className="year-blade" /></g>
+                ))}
+            </g>
+            <text x="194" y="193">{count}</text>
+            <text x="198" y="210" className="skill-unit">YEARS</text>
+        </>
+    );
+}
+
+export function Capability({ group }: { group: Skill }) {
+    const Drawing = { product: Weeks, growth: Stores, leadership: Years }[group.key];
+    return (
+        <svg viewBox="0 0 396 300" className="capability-drawing" fill="none" aria-hidden="true">
+            <Drawing count={group.count} />
         </svg>
     );
 }

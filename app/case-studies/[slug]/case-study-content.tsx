@@ -6,7 +6,6 @@ import { Footer } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
 import { ProfileLink } from "@/components/ui/nav/profile-link";
 import { Reveal } from "@/components/ui/reveal";
-import { ReleaseMark } from "@/components/ui/sections/career-dial";
 import { CaseResults } from "@/components/ui/sections/case-results";
 import { caseStudies, type CaseStudy } from "@/lib/case-studies";
 import { releases } from "@/lib/profile";
@@ -22,11 +21,7 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
   const stage = results.find(({ metric }) => metric === "Stage")?.value;
   const number = caseStudies.findIndex(({ slug }) => slug === currentSlug) + 1;
   const release = releases.find(({ project }) => project === art);
-  // Both case studies close the solution with the result. Give that final
-  // sentence its own line of display type without duplicating the copy.
-  const stop = caseStudy.solution.lastIndexOf(". ");
-  const solution = stop < 0 ? caseStudy.solution : caseStudy.solution.slice(0, stop + 1);
-  const outcome = stop < 0 ? null : caseStudy.solution.slice(stop + 2);
+  const { solution, outcome } = caseStudy;
   return (
     <>
       <Navbar />
@@ -58,7 +53,7 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
                     <dd>
                       {release ? (
                         <ProfileLink section={release.id} className="project-date" aria-label={`${timeline}, ${title} in the changelog`}>
-                          {timeline} <ReleaseMark entry={release} />
+                          {timeline} <ArrowDownRight aria-hidden="true" />
                         </ProfileLink>
                       ) : timeline}
                     </dd>
