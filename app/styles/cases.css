@@ -307,7 +307,8 @@
   .case-screen figcaption { gap: .55rem; flex-wrap: wrap; }
   .case-tools ul { row-gap: .3rem; }
   .case-outcome p { font-size: clamp(1.8rem, 8.75vw, 2.5rem); }
-  .case-next .chapter-title { font-size: min(var(--chapter-size), 12.15vw); }
+  /* Keep the longer project name and its arrow on the same line. */
+  .case-next .chapter-title { margin-inline-start: 0; font-size: min(var(--chapter-size), 11vw); }
 }
 @media (max-width: 22.5rem) {
   .case-title .folio { gap: .42rem; letter-spacing: .04em; }

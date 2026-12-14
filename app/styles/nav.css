@@ -65,7 +65,8 @@
   .main-nav { height: var(--reading-header); transition: translate var(--link-time) var(--out); }
   .site-header[data-scrolled="false"] .main-nav { translate: 0 calc((var(--header) - var(--reading-header)) / 2); }
   .site-header[data-scrolled="true"] .nav-sheet { --header: var(--reading-header); }
-  .main-nav :focus-visible { outline-offset: 1px; }
+  /* Fit the whole focus ring around a 44px control in the compact bar. */
+  .main-nav :focus-visible, .site-header[data-scrolled="true"] .menu-trigger:focus-visible { outline-offset: 1px; }
 }
 .wordmark, .nav-actions, .nav-list { display: flex; align-items: center; }
 .wordmark {

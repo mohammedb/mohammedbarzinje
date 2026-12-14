@@ -1,18 +1,33 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { useId } from "react";
 import { Reveal } from "@/components/ui/reveal";
 import { useDisclosure } from "@/components/ui/sections/use-disclosure";
 import { faqs, profile } from "@/lib/profile";
 
-// Link the two contact details without replacing the answer used in FAQPage.
+// Keep the complete FAQPage sentence in reading order. Touch layouts
+// present its two links together, below the answer.
 function Answer({ text }: { text: string }) {
-    return text.split(/(\S+@\S+|LinkedIn)/).map((part, i) => {
-        if (part === profile.email) return <a key={i} href={`mailto:${part}`}>{part}</a>;
-        if (part === "LinkedIn") return <a key={i} href={profile.linkedin} target="_blank" rel="noopener noreferrer">{part}</a>;
-        return part;
-    });
+    const [lead, email, join, network, end] = text.split(/(\S+@\S+|LinkedIn)/);
+    if (email !== profile.email || network !== "LinkedIn") return text;
+
+    const start = lead.lastIndexOf(". ") + 1;
+    const [mailbox, domain] = email.split("@");
+    return (
+        <>
+            {lead.slice(0, start)}
+            <span className="answer-links">
+                <span>{lead.slice(start)}</span>
+                <a href={`mailto:${email}`}><span>{mailbox}@<wbr />{domain}</span></a>
+                <span>{join}</span>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+                    {network}<ArrowUpRight aria-hidden="true" />
+                </a>
+                <span>{end}</span>
+            </span>
+        </>
+    );
 }
 
 // Each answer opens in place. Closing a previous answer above the viewport

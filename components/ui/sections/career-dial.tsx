@@ -24,21 +24,19 @@ interface CareerDialProps {
     count: number;
 }
 
-function dialStyle(entry: Release, position: number, count: number) {
+function dialStyle(entry: Release) {
     const years = entry.period?.match(/\d+/g) ?? [];
     const start = Number(years[0] ?? last);
     const end = years[1] ? Number(`20${years[1]}`) : start;
     return {
         "--period-start": `${(start - first) * step - 150}deg`,
         "--period-span": `${(end - start + 1) * step}deg`,
-        "--release-count": count,
-        "--release-position": position,
     } as CSSProperties;
 }
 
 export function CareerDial({ entry, current, position, count }: CareerDialProps) {
     return (
-        <div className="career-dial" style={dialStyle(entry, position, count)} aria-hidden="true">
+        <div className="career-dial" style={dialStyle(entry)} aria-hidden="true">
             <div className="years-face">
                 <svg className="years-track" viewBox="0 0 400 400" stroke="currentColor" fill="none">
                     <path d={ticks.year} className="years-major" />

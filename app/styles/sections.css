@@ -342,6 +342,9 @@
     }
     .feature-credit { grid-column: 1 / -1; margin-bottom: 1.75rem; }
     .feature-body h3 { grid-row: 2 / 4; font-size: 5.1vw; margin-top: 0; }
+    /* Fit “Built a championship” on the first line of the half-width
+       caption, matching the three-line headings in the other two roles. */
+    .feature-spread[data-variant="lead"] h3 { font-size: calc((100cqw - var(--gutter)) * .054); }
     .feature-text { margin-top: 0; }
     .feature-links { grid-column: 2; gap: .25rem 1rem; }
   }
@@ -460,6 +463,7 @@
 }
 .lineup-index {
   display: flex;
+  container: credit / inline-size;
   justify-content: space-between;
   align-items: center;
   gap: var(--gutter);
@@ -523,14 +527,16 @@
   padding-top: 1.5rem;
   color: var(--muted);
 }
-.lineup-index p span::before { content: "/"; color: var(--faint); padding-inline: .9rem; }
+.lineup-index p > span::before { content: "/"; color: var(--faint); padding-inline: .9rem; }
 .lineup-index > a { color: var(--accent); }
 .lineup-index .text-link { font-size: inherit; max-width: 100%; white-space: normal; }
 @media (min-width: 47rem) and (max-width: 65.99rem) {
   .gallery { --caption-gap: 1.05rem; row-gap: 2.5rem; }
   .product-heading .stretched { gap: .23em; }
   .product-caption .product-description { margin-top: .7rem; }
-  .lineup-index { font-size: 1rem; }
+  /* Share a baseline until larger text needs a separate row for the action. */
+  .lineup-index { font-size: 1rem; align-items: baseline; flex-wrap: wrap; row-gap: .5rem; }
+  .lineup-index > a { flex: none; }
 }
 @media (min-width: 47rem) and (max-width: 48rem) {
   .gallery { --product-size: 1.875rem; }
@@ -563,8 +569,12 @@
   .project-produce .art img { object-position: 42% 52%; }
   .project-world-cup .product-heading h3 { font-size: min(8.55vw, 2.65rem); }
   .lineup-index { flex-direction: column; align-items: flex-start; gap: .5rem; padding-top: .875rem; }
-  .lineup-index p span { display: block; font-size: var(--note-size); }
-  .lineup-index p span::before { display: none; }
+}
+/* The caption and the action need about 44rem together. Use the
+   available measure so increased text size can also move the caption. */
+@container credit (width < 44rem) {
+  .lineup-index p > span { display: block; font-size: var(--note-size); }
+  .lineup-index p > span::before { display: none; }
 }
 
 /* The second pair reverses the opening spread. Its seam carries on into
@@ -577,13 +587,12 @@
 /* Landscape tablets can cross the desktop breakpoint and still need
    a full touch target, including the links inside an open answer. */
 @media (width < 64rem), (pointer: coarse) {
-  .product-heading .stretched, .case-card .stretched, .answers .panel a {
+  .product-heading .stretched, .case-card .stretched, .answer-links a {
     display: inline-flex;
     align-items: center;
     min-height: max(44px, 2.75rem);
     max-width: 100%;
   }
-  .answers .panel a[href^="mailto:"] { display: flex; width: fit-content; }
 }
 @media (width < 64rem) {
   .lineup { padding-block: var(--group-space) var(--chapter-space); }
@@ -1107,17 +1116,6 @@
     letter-spacing: -.05em;
   }
   .years-position span { font-size: .77em; color: var(--muted); letter-spacing: -.02em; white-space: nowrap; }
-  .years-position::after {
-    content: "";
-    flex: auto;
-    max-width: 8rem;
-    align-self: center;
-    height: .8em;
-    margin-left: .35em;
-    --step: calc(100% / var(--release-count));
-    background: linear-gradient(to right, var(--ink) calc(var(--release-position) * var(--step)), var(--line) 0);
-    mask: repeating-linear-gradient(to right, black 0 65%, transparent 65% 100%) 0 0 / var(--step) 100%;
-  }
   .years-caption b { font-size: min(1.125rem, 20px); letter-spacing: var(--title-track); }
   .years-org { max-width: 100%; margin-top: 2px; font-size: min(.9375rem, 11.5cqw, 16px); color: var(--ink-soft); }
   .years-caption > * { transition: opacity .12s var(--out), translate .16s var(--out); }
@@ -1177,9 +1175,6 @@
 }
 @media (max-width: 37.99rem) and (max-height: 31rem) {
   .changelog { --bar-pad: 6px; }
-}
-@container (width < 8.5rem) {
-  .years-position::after { display: none; }
 }
 
 .clients { padding-block: clamp(3rem, 6vw, 6rem); }
@@ -1358,6 +1353,29 @@
   transition: color .22s;
 }
 .answers .panel a:is(:hover, :focus-visible) { color: var(--accent); text-decoration-color: currentColor; }
+.answer-links svg, .answer-links wbr { display: none; }
+@media (width < 64rem), (pointer: coarse) {
+  /* Let the text set the minimum width of the pair. At large text sizes
+     the second action moves to a new line before either label wraps. */
+  .answer-links {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    margin-top: .75rem;
+  }
+  .answer-links > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .answer-links a {
+    gap: .32em;
+    font-size: clamp(.9375rem, 4.7cqw, 1rem);
+    font-weight: 550;
+    letter-spacing: -.02em;
+    line-height: 1.35;
+  }
+  .answer-links wbr { display: inline; }
+  .answer-links svg { display: block; width: 1.1em; height: 1.1em; }
+}
 @media (max-width: 63.99rem) {
   .clients { padding-block: var(--group-space) var(--chapter-space); }
   .clients .wrap { flex-direction: column; align-items: flex-start; gap: 1.7rem; }
