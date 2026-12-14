@@ -4,17 +4,23 @@
   --carbon: #101110;
   --paper: #eeeee7;
   --lime: #ccfa50;
+  --olive: #919f60;
+  --olive-light: #bace79;
+  --graphite: #1a1e24;
+  --gold: #ffcd79;
+  --blue: #8ebaff;
   --canvas: var(--carbon);
   --canvas-deep: #090a09;
-  --raised: #181a18;
-  --surface: #20221f;
-  --surface-hi: #2c2e2a;
+  --raised: #1f241a;
+  --surface: #272c22;
+  --surface-hi: #303629;
   --ink: #f6f6ef;
-  --ink-soft: #ced0c8;
-  --muted: #b2b5ab;
-  --faint: #777b71;
-  --line: rgb(246 246 239 / 22%);
-  --line-strong: rgb(246 246 239 / 44%);
+  --ink-soft: #d2d4ca;
+  --muted: #b4b8a9;
+  --faint: #7c8175;
+  --lime-tint: color-mix(in srgb, var(--lime) 75%, var(--ink));
+  --line: rgb(238 241 223 / 22%);
+  --line-strong: rgb(238 241 223 / 46%);
   --accent: var(--lime);
   --accent-ink: var(--carbon);
   --selection: var(--lime);
@@ -34,8 +40,29 @@ main:has(> .cover) {
 
 .featured, .nav-sheet { --canvas: var(--raised); }
 
-/* Keep the fluorescent indexes distinct from the fine metal divisions. */
-.portrait-dial .dial-rim { color: var(--muted); }
+/* The outer graduations catch the light in two places as the dial turns.
+   Leave the hand, signature and selected role at full strength. */
+.portrait-dial .dial-rim {
+  background: conic-gradient(from 121deg,
+    #4e543e, var(--olive) 24%, #cedd91 32%, #808b53 44%,
+    var(--olive) 56%, #dae297 68%, #819257 85%, #4e543e);
+}
+.menu-wheel .dial-face { --accent: var(--olive-light); }
+.chapter-scale svg { --muted: var(--olive); --ink: var(--olive-light); }
+.scroll-progress, .status-light, [data-live="true"]::before, .folio > span { --accent: var(--olive-light); }
+.featured .feature-heading .cfg-seg { --accent: var(--lime); }
+
+/* A small reflection on the jacket, clipped by the existing portrait mask. */
+.portrait-crop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 10% at 17% 64%, #c3da593d, transparent),
+    radial-gradient(ellipse 27% 10% at 83% 62%, #d0ef692e, transparent);
+  mix-blend-mode: screen;
+}
 
 /* Keep the current tick visible while the next chapter takes the spotlight. */
 .menu-index:has(.menu-chapter:focus-visible) .menu-chapter:not(:focus-visible) { --accent: var(--ink); }
@@ -48,8 +75,41 @@ main:has(> .cover) {
 /* The secondary destination underlines in white. Keep lime on the case study. */
 .feature-links .secondary-link { --link-ink: var(--ink); }
 
-/* The final match needs to read differently from the wins even in grayscale. */
+/* Grade only the acrylic behind the interface. The demo, including its
+   colored keys, retains its original pixels at both magnifications. */
+.art.art-dashboard { background: var(--graphite); }
+.art-dashboard .match-dial { filter: grayscale(.64) brightness(.5) contrast(2); }
+.art-dashboard .dashboard-scene .label, .platform-print .tool-count { color: var(--ink); }
+.tool-count b { color: var(--blue); }
+
+/* Register the olive spill to the two light strips on the headset. The
+   program wipes away as a unit, leaving the control room untouched. */
+.art-broadcast .broadcast-program {
+  --ear-left: 55.6% 41%;
+  --ear-right: 88.7% 41%;
+  --spill: #758e25, #55671c58 36%, transparent;
+  background:
+    radial-gradient(ellipse 8% 34% at var(--ear-left), var(--spill)),
+    radial-gradient(ellipse 8% 34% at var(--ear-right), var(--spill)), black;
+}
+.broadcast-program .broadcast-caster { mix-blend-mode: screen; }
+@container (aspect-ratio < 1.28) {
+  .art-broadcast .broadcast-program { --ear-left: 52.6% 49%; --ear-right: 91.8% 49%; }
+}
+
+/* Set the result in tinted lime and release its white stripes into the
+   tally. The loss stays distinct from the wins even in grayscale. */
+.record-figures { --accent: var(--ink); }
+.record-type { color: var(--lime-tint); }
 .match-tally { color: var(--faint); }
+
+/* Read the same measurement in the illustration and on its source link.
+   Keep the units and captions in warm ink. */
+.skill-product { --evidence: var(--gold); }
+.skill-growth { --evidence: var(--blue); }
+.skill-leadership { --evidence: var(--lime); }
+.capability-drawing text:first-of-type, .skill-source svg { color: var(--evidence); }
+.skill-source { --accent: var(--evidence); --focus-ring: var(--evidence); }
 
 .paper, .highlighter {
   color-scheme: light;
@@ -82,11 +142,43 @@ main:has(> .cover) {
 .brief-foot .btn-dark:not(:focus-visible) { box-shadow: inset 0 0 0 2px var(--carbon); }
 .brief-head button { --accent: color-mix(in srgb, var(--carbon) 10%, var(--paper)); }
 
+/* The pointer keeps a readable width even on the compact dial. */
+.years-face .years-hand::before, .years-face .years-hand::after {
+  top: -2%;
+  left: 50%;
+  translate: -50%;
+  width: clamp(6px, 3.8%, 15px);
+  height: 24%;
+}
+
 @media screen and (forced-colors: none) {
   /* The dial is isolated. Reverse the ticks where the carbon arc passes under them. */
   .years-face { background-color: var(--paper); }
   .years-track { color: var(--paper); mix-blend-mode: difference; }
-  .years-fine { stroke-opacity: .64; }
+  .years-fine { stroke-opacity: .46; }
+
+  /* Inlay the reading color inside the black range, above the inverted
+     ticks. Both ends follow the same period as the printed scale. */
+  .years-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(var(--lime) var(--period-span), transparent calc(var(--period-span) + .2deg));
+    mask: radial-gradient(circle closest-side, transparent 92.8%, black 93.1% 96.3%, transparent 96.6%);
+    rotate: var(--period-start);
+    transition: rotate var(--dial-time, 0s) var(--fluid);
+  }
+  /* Give the pointer a carbon edge on paper and a lime core on the arc. */
+  .years-face .years-hand { z-index: 1; }
+  .years-face .years-hand::after {
+    content: "";
+    position: absolute;
+    clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+    top: -.9%;
+    width: clamp(3.5px, 2.45%, 10px);
+    height: 21.8%;
+    background: radial-gradient(circle closest-side at 50% 13%, var(--carbon) 48%, transparent 65%), var(--lime);
+  }
 }
 
 .highlighter {
@@ -109,13 +201,30 @@ main:has(> .cover) {
 }
 
 @media (forced-colors: active) {
+  /* System colors keep the span and its leading hand visible when the
+     browser removes author gradients. Leave the tips of the ticks bare. */
+  .years-face .years-range {
+    forced-color-adjust: none;
+    --accent: CanvasText;
+    mask: radial-gradient(circle closest-side, transparent 66%, black 66.5% 87%, transparent 87.5%);
+  }
+  .years-face .years-hand::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    border: 1px solid Canvas;
+  }
+  .broadcast-program .broadcast-caster { mix-blend-mode: normal; }
+  .art-dashboard .match-dial { opacity: .12; }
   /* SVG text doesn't get the browser's automatic backing over photos. */
   .record-figures {
     background-color: Canvas;
     --accent: CanvasText;
     --faint: GrayText;
   }
-  .capability-drawing { --canvas: Canvas; }
+  .record-type, .tool-count b { color: CanvasText; }
+  .skill-source { --evidence: LinkText; }
+  .capability-drawing { --canvas: Canvas; --evidence: CanvasText; }
+  .capability-drawing stop { stop-color: CanvasText; }
   .capability-drawing use { stroke: CanvasText; }
   .capability-drawing text { fill: CanvasText; }
   .contact-dial { --accent: Canvas; }
