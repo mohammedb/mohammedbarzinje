@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Copy } from "lucide-react";
-import { useState } from "react";
 import { ProjectArt } from "@/components/ui/art/project-art";
 import { ConfigSwitch } from "@/components/ui/config-switch";
 import { copyText } from "@/components/ui/toast";
@@ -35,8 +34,6 @@ function MenuRole({ close, current }: { close: () => void; current: string }) {
 }
 
 export function MenuTools({ close, chapter }: { close: () => void; chapter: string | null }) {
-    const [manualCopy, setManualCopy] = useState(false);
-
     return (
         <div className="menu-tools">
             {chapter !== null && <MenuRole close={close} current={chapter} />}
@@ -47,30 +44,16 @@ export function MenuTools({ close, chapter }: { close: () => void; chapter: stri
                 <a className="text-link" href={`mailto:${profile.email}`}>
                     Email me <ArrowUpRight aria-hidden="true" />
                 </a>
-                <div className="menu-copy">
-                    <button
-                        type="button"
-                        className="text-link"
-                        onClick={() => copyText(profile.email, "Email copied", () => setManualCopy(true))}
-                    >
-                        Copy email <Copy aria-hidden="true" />
-                    </button>
-                    <div data-notice-slot="" />
-                </div>
+                <button
+                    type="button"
+                    className="text-link menu-copy"
+                    onClick={() => copyText(profile.email, "Email copied")}
+                >
+                    Copy email <Copy aria-hidden="true" />
+                </button>
                 <a className="text-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
                     LinkedIn <ArrowUpRight aria-hidden="true" />
                 </a>
-                {manualCopy && (
-                    <input
-                        className="menu-address"
-                        aria-label="Copy this email address"
-                        value={profile.email}
-                        readOnly
-                        autoFocus
-                        onFocus={(event) => event.currentTarget.select()}
-                        onBlur={() => setManualCopy(false)}
-                    />
-                )}
             </div>
         </div>
     );

@@ -3,7 +3,7 @@
 import { ArrowDownRight, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ActionDock } from "@/components/ui/action-dock";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { ChapterScale } from "@/components/ui/nav/chapter-scale";
@@ -37,11 +37,11 @@ function Wordmark({ onHome, onClick }: { onHome: boolean; onClick?: () => void }
     );
 }
 
-// showModal() makes the page inert. Include links even where the browser
-// skips them on Tab, and wrap without handing focus to the address bar.
-function cycleFocus(event: React.KeyboardEvent<HTMLDialogElement>) {
+// Listen on the dialog itself so the manual copy portal participates too.
+// WebKit may otherwise skip links and buttons when tabbing from a field.
+function cycleFocus(this: HTMLDialogElement, event: KeyboardEvent) {
     if (event.key !== "Tab" || event.altKey || event.metaKey || event.ctrlKey) return;
-    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("a[href], button, input"))
+    const controls = Array.from(this.querySelectorAll<HTMLElement>("a[href], button, textarea"))
         .filter((element) => element.tabIndex >= 0 && !element.matches(":disabled") && element.getClientRects().length);
     const index = controls.findIndex((element) => element === event.target);
     const next = controls[index + (event.shiftKey ? -1 : 1)];
@@ -58,6 +58,7 @@ export function Navbar() {
     // keep them mounted through the exit transition and subsequent visits.
     const [menuState, setMenuState] = useState<"idle" | "open" | "closed">("idle");
     const [current, setCurrent] = useState("");
+    const chapter = links.findIndex(({ id }) => id === current) + 1;
     const [scrolled, setScrolled] = useState(false);
     const [showCV, setShowCV] = useState(!onHome);
 
@@ -95,11 +96,13 @@ export function Navbar() {
         });
         resize.observe(document.body);
         if (trigger) resize.observe(trigger);
+        menu?.addEventListener("keydown", cycleFocus);
         update();
         window.addEventListener("scroll", update, { passive: true });
         window.addEventListener("resize", update);
         return () => {
             resize.disconnect();
+            menu?.removeEventListener("keydown", cycleFocus);
             window.removeEventListener("scroll", update);
             window.removeEventListener("resize", update);
             cancelAnimationFrame(frame);
@@ -118,7 +121,7 @@ export function Navbar() {
     };
 
     return (
-        <header className="site-header" data-scrolled={scrolled}>
+        <header className="site-header" data-scrolled={scrolled} style={{ "--nav-chapter": chapter } as CSSProperties}>
             <a href="#main" className="skip btn btn-primary btn-sm">Skip to content</a>
             <nav className="wrap main-nav" aria-label="Main">
                 <Wordmark onHome={onHome} />
@@ -134,7 +137,8 @@ export function Navbar() {
                 <div className="nav-actions">
                     <ActionDock visible={showCV} />
                     <SectionLink id="contact" onHome={onHome} className="text-link nav-contact" aria-current={current === "contact" ? "location" : undefined}>
-                        Contact <ArrowDownRight size={17} aria-hidden="true" />
+                        Contact
+                        <span className="nav-arrow" aria-hidden="true"><ArrowDownRight size={17} /></span>
                     </SectionLink>
                     <button
                         type="button"
@@ -155,7 +159,6 @@ export function Navbar() {
                 className="nav-sheet"
                 aria-label="Site navigation"
                 data-lenis-prevent=""
-                onKeyDown={cycleFocus}
                 onClose={(event) => { if (!event.currentTarget.open) setMenuState("closed"); }}
             >
                 <div className="wrap menu-content">
@@ -179,7 +182,7 @@ export function Navbar() {
                                         aria-current={id === current ? "location" : undefined}
                                     >
                                         <span className="chapter-name">{label}</span>
-                                        <ChapterScale index={i} />
+                                        <ChapterScale index={i} current={id === current} />
                                     </SectionLink>
                                 ))}
                                 <Link

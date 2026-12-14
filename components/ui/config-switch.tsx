@@ -27,8 +27,13 @@ export function ConfigSwitch({ labelledBy, size = "md", className, anchorId }: C
             const top = anchor?.getBoundingClientRect().top;
             setConfig(id);
             if (anchor && top !== undefined) {
-                const delta = anchor.getBoundingClientRect().top - top;
-                if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
+                // WebKit can apply native scroll anchoring after the first
+                // layout read. Correct only the distance left before paint.
+                requestAnimationFrame(() => {
+                    if (!anchor.isConnected || document.documentElement.dataset.config !== id) return;
+                    const delta = anchor.getBoundingClientRect().top - top;
+                    if (Math.abs(delta) >= 1) window.scrollBy({ top: Math.round(delta), behavior: "instant" });
+                });
             }
         }
         if (focus) button?.focus();

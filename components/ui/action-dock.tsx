@@ -20,7 +20,8 @@ export function ActionDock({ visible }: { visible: boolean }) {
             onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))}
             onBlur={() => setFocused(false)}
         >
-            <span>Download</span> CV <ArrowDown size={16} aria-hidden="true" />
+            <span className="cv-verb">Download</span> CV
+            <span className="nav-arrow" aria-hidden="true"><ArrowDown size={16} /></span>
         </a>
     );
 }

@@ -13,24 +13,43 @@ function sector(index: number) {
             `${(center - x(y) * r).toFixed(2)} ${(50 + y * r - offset).toFixed(2)}`;
         return `M${point(1)}L${point(1 - length / radius)}`;
     };
+    // Match the twelve divisions between major marks on the career dial.
     let fine = "";
+    let divisions = "";
     for (let step = -6; step <= 6; step++) {
         if (step === 0 || (step === -6 && index > 0)) continue;
-        fine += tick(step, step % 3 === 0 ? 32 : 17);
+        if (step % 2) fine += tick(step, 19);
+        else divisions += tick(step, 32);
     }
-    return { fine, major: tick(0, 56), position: (center - x(offset)) / width * 100 };
+    const start = center - x(offset);
+    const angle = -Math.asin(offset / radius) * 180 / Math.PI;
+    return { fine, divisions, start, angle };
 }
 
 const sectors = Array.from({ length: 6 }, (_, i) => sector(i));
 
-export function ChapterScale({ index }: { index: number }) {
-    const { fine, major, position } = sectors[index];
+export function ChapterScale({ index, current }: { index: number; current: boolean }) {
+    const { fine, divisions, start, angle } = sectors[index];
     return (
         <span className="chapter-scale" aria-hidden="true">
-            <span className="label" style={{ right: `${100 - position}%` }}>0{index + 1}</span>
+            <span className="label" style={{ right: `${100 - start / width * 100}%` }}>0{index + 1}</span>
             <svg viewBox={`0 0 ${width} 100`} fill="none" stroke="currentColor">
-                <path d={fine} />
-                <path d={major} className="chapter-tick" />
+                <path d={fine} className="chapter-fine" />
+                <path d={divisions} />
+                <g transform={`translate(${start} 50) rotate(${angle})`}>
+                    {current ? (
+                        <path
+                            className="chapter-hand"
+                            d="M-3 -6H47L61 0 47 6H-3Z M10 -2.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0 -5Z"
+                            fillRule="evenodd"
+                        />
+                    ) : (
+                        <>
+                            <path d="M0 0H56" className="chapter-tick" />
+                            <circle r="6.5" className="chapter-ring" />
+                        </>
+                    )}
+                </g>
             </svg>
         </span>
     );
