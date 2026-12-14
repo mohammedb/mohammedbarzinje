@@ -132,9 +132,9 @@ function MinimalNav() {
 
 function Hero() {
   return (
-    <section className="relative pt-40 md:pt-52 pb-20 md:pb-28 px-4 md:px-8">
-      <div className="max-w-[1180px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-6 lg:gap-14 items-end">
+    <section className="relative">
+      <div className="wrap">
+        <div className="columns items-end">
           <div className="md:col-span-7 lg:col-span-8">
             <Reveal>
               <div className="eyebrow mb-6 max-lg:text-sm">
@@ -239,9 +239,9 @@ function Hero() {
 
 function Benefits() {
   return (
-    <section className="relative py-24 md:py-32 px-4 md:px-8 border-y border-[var(--rule)] bg-[var(--canvas-soft)]/70">
-      <div className="max-w-[1180px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-14 md:mb-16 items-end">
+    <section className="relative border-y border-[var(--rule)] bg-[var(--canvas-soft)]/70">
+      <div className="wrap">
+        <div className="columns mb-[var(--group-space)] items-end">
           <div className="md:col-span-7">
             <Reveal>
               <div className="eyebrow mb-6">
@@ -266,7 +266,7 @@ function Benefits() {
           </Reveal>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[var(--gutter)]">
           {benefits.map((b, i) => (
             <Reveal key={b.title} delay={(i % 3) * 0.08}>
               <div className="bezel-shell h-full">
@@ -294,9 +294,9 @@ function Benefits() {
 
 function Audience() {
   return (
-    <section className="relative py-24 md:py-32 px-4 md:px-8">
-      <div className="max-w-[1180px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-12 md:mb-14 items-end">
+    <section className="relative">
+      <div className="wrap">
+        <div className="columns mb-[var(--group-space)] items-end">
           <div className="md:col-span-8">
             <Reveal>
               <div className="eyebrow mb-6">
@@ -347,8 +347,8 @@ function Audience() {
 
 function Testimonial() {
   return (
-    <section className="relative py-24 md:py-32 px-4 md:px-8 border-y border-[var(--rule)] bg-[var(--canvas-soft)]/70">
-      <div className="max-w-[1080px] mx-auto">
+    <section className="relative border-y border-[var(--rule)] bg-[var(--canvas-soft)]/70">
+      <div className="wrap">
         <Reveal>
           <div className="eyebrow mb-10 md:mb-12">
             <span className="dot" />
@@ -425,10 +425,10 @@ function Pricing() {
   return (
     <section
       id="pris"
-      className="relative py-28 md:py-36 px-4 md:px-8 bg-[var(--canvas-soft)]/70 border-y border-[var(--rule)]"
+      className="relative bg-[var(--canvas-soft)]/70 border-y border-[var(--rule)]"
     >
-      <div className="max-w-[1080px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-14 md:mb-16 items-end">
+      <div className="wrap">
+        <div className="columns mb-[var(--group-space)] items-end">
           <div className="md:col-span-7">
             <Reveal>
               <div className="eyebrow mb-6">
@@ -448,7 +448,7 @@ function Pricing() {
         </div>
 
         {/* 3-line cost breakdown */}
-        <Reveal className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-6">
+        <Reveal className="grid grid-cols-1 lg:grid-cols-3 gap-[var(--gutter)]">
           {/* 01 — Engangspris */}
           <div className="bezel-shell">
             <div className="bezel-core h-full p-7 md:p-8 flex flex-col">
@@ -592,9 +592,9 @@ function Pricing() {
 
 function About() {
   return (
-    <section className="relative py-28 md:py-36 px-4 md:px-8">
-      <div className="max-w-[1080px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14">
+    <section className="relative">
+      <div className="wrap">
+        <div className="columns">
           <div className="md:col-span-4">
             <Reveal>
               <div className="eyebrow mb-6">
@@ -642,8 +642,8 @@ function About() {
 
 function FinalCta() {
   return (
-    <section className="relative py-28 md:py-36 px-4 md:px-8 bg-[var(--canvas-soft)]/70 border-t border-[var(--rule)]">
-      <div className="max-w-[1080px] mx-auto">
+    <section className="relative bg-[var(--canvas-soft)]/70 border-t border-[var(--rule)]">
+      <div className="wrap">
         <div className="bezel-shell">
           <div className="bezel-core p-10 md:p-16 lg:p-20 text-center">
             <Reveal>

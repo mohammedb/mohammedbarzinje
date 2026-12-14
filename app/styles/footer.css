@@ -366,10 +366,14 @@ html:has(.brief[open]) { overflow: hidden; }
   grid-column: 11 / -1;
   justify-self: end;
   gap: .6rem;
+  max-width: 100%;
+  white-space: normal;
+  text-align: end;
 }
 .to-top::before { right: calc(var(--arrow-size) + .6rem); }
 .top-disc {
   display: grid;
+  flex: none;
   place-items: center;
   width: var(--arrow-size);
   aspect-ratio: 1;
@@ -449,7 +453,7 @@ html:has(.brief[open]) { overflow: hidden; }
   .contact-availability { letter-spacing: var(--status-track); }
   .contact-body { align-items: center; }
   .contact-body .intro { grid-column: 1 / 7; max-width: 17em; font-size: clamp(1.125rem, 2.7vw, 1.625rem); }
-  .contact-direct { --email-width: 100%; grid-column: 7 / -1; justify-self: end; width: min(100%, clamp(18rem, 40vw, 21rem)); }
+  .contact-direct { --email-width: 100%; grid-column: 7 / -1; justify-self: end; width: min(100%, 24rem); }
   .contact-actions { margin-top: 0; }
   .contact-actions .btn.btn-dark { --rim: .75rem; padding-left: 1.55rem; font-size: 1.3125rem; }
   .contact-actions .btn.btn-dark > svg { width: 2.8rem; height: 2.8rem; }
@@ -475,6 +479,7 @@ html:has(.brief[open]) { overflow: hidden; }
   @container (width < 30rem) {
     .footer-id { gap: .58rem; font-size: .84rem; }
     .footer nav { display: grid; grid-template-columns: auto auto; padding-top: .5rem; }
+    .footer nav > :nth-child(even) { justify-self: end; }
   }
   @container (width < 22rem) {
     .footer .to-top-detail { display: none; }
@@ -492,6 +497,7 @@ html:has(.brief[open]) { overflow: hidden; }
     .footer-id { grid-column: 1 / -1; }
     .footer .to-top { grid-area: auto; }
     .footer nav { grid-template-columns: 1fr; }
+    .footer nav > :nth-child(even) { justify-self: start; }
     .footer .text-link { white-space: normal; text-align: left; }
   }
 }

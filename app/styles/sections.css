@@ -9,31 +9,41 @@
 
 /* A single feature, with the selector and copy sharing the same spine. */
 .featured {
-  --inset: clamp(1.5rem, 2.45vw, 2.875rem);
+  container: feature / inline-size;
+  --inset: var(--gutter);
   background: var(--raised);
-  padding-block: clamp(2.5rem, 3.85vw, 4.25rem) clamp(3rem, 4vw, 4.25rem);
+  padding-block: var(--group-space);
 }
 .feature-heading {
   align-items: end;
-  margin-bottom: clamp(1.4rem, 2.65vw, 2.8rem);
+  margin-bottom: calc(.75 * var(--group-space));
 }
 .feature-heading > div:first-child, .feature-plate { grid-column: span 7; }
-.feature-heading .config, .feature-body { grid-column: span 5; margin-left: var(--inset); }
+.feature-heading .config, .feature-body { grid-column: span 5; }
 .feature-heading .config { width: auto; }
 .feature-heading .cfg-seg { font-size: clamp(.875rem, 3.65cqw, 1.125rem); }
-.focus-caption { color: var(--ink-soft); margin-top: .6rem; }
+.focus-caption { color: var(--ink-soft); margin-top: 1rem; }
 /* All three variants share both tracks. The right column ends with the
    same brief even when a different project sets the height. */
 .feature-set { container-type: inline-size; grid-template-rows: 1fr auto; }
 .feature-spread {
   grid-area: 1 / 1 / 3 / -1;
+  grid-template-columns: subgrid;
   grid-template-rows: subgrid;
   align-items: center;
   min-width: 0;
 }
 .feature-spread .feature-plate { grid-row: 1 / 3; }
-.feature-plate { position: relative; container-type: inline-size; align-self: start; }
-.feature-plate .art { aspect-ratio: 1.4; }
+/* Take the leader's extra room from the print. The employer, role and
+   hiring note stay on a column line. Cap the crop to keep the desks visible. */
+.feature-plate {
+  position: relative;
+  container-type: inline-size;
+  align-self: stretch;
+  max-height: 50cqw;
+  margin-inline-end: var(--inset);
+}
+.feature-plate .art { aspect-ratio: 1.4; min-height: 100%; }
 .feature-body { min-width: 0; }
 .feature-credit {
   display: grid;
@@ -119,9 +129,8 @@
 .scoreboard .match-tally { margin-bottom: .25rem; }
 .feature-plate .art-riddle:has(+ .scoreboard) .embossed { --crop: 85.5%; }
 
-@media (width < 64rem) {
+@media (width < 56rem) {
   .featured { padding-block: var(--chapter-space) var(--group-space); }
-  .focus-caption { margin-top: 1rem; }
 }
 
 /* The closed book lets the surrounding link take the click. The open
@@ -302,38 +311,75 @@
   background: var(--accent);
 }
 
-/* Extend the picture to the last action. Limit the crop to half the
-   spread so the lettering and both team desks stay in the frame. */
-@media (min-width: 56rem), (min-width: 38rem) and (max-height: 30.99rem) {
-  .feature-plate { align-self: stretch; max-height: 50cqw; }
-  .feature-plate .art { min-height: 100%; }
+/* The note belongs to the featured work. On a stacked spread it follows
+   the project links on the same edge. Keep the footer's return target. */
+.summary {
+  grid-area: 2 / 8 / 3 / -1;
+  z-index: 1;
+  margin-top: 1rem;
+  min-width: 0;
+  scroll-margin-top: clamp(0px, min(52svh, 100svh - var(--header) - 13rem), 32rem);
 }
-@media (min-width: 56rem) and (max-width: 71.99rem), (min-width: 38rem) and (max-height: 30.99rem) {
+
+/* Use the type-relative width of the feature so enlarged text gets the
+   tablet or phone arrangement before a column becomes hard to read. */
+@container feature (width >= 56rem) {
+  /* The credit and action stay put when a shorter headline takes over. */
+  .feature-body {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    justify-content: space-between;
+    padding-top: .5rem;
+  }
+  /* Set the shorter lead story in three lines like the other roles,
+     keeping the description close to the title. */
+  .feature-spread[data-variant="lead"] h3 { max-width: 9.3em; }
+  .feature-spread[data-variant="lead"] .feature-text { max-width: 22em; }
+}
+@container feature (width < 72rem) {
+  .summary { grid-column-start: 7; }
   .feature-heading > div:first-child, .feature-heading .config, .feature-plate, .feature-body { grid-column: span 6; }
   .feature-plate .art { aspect-ratio: 1.08; }
-  .feature-body h3 { margin-top: 1.25rem; font-size: var(--feature-size); }
+  .feature-body h3 { margin-top: 1.25rem; max-width: 10em; font-size: var(--feature-size); }
   .feature-links { margin-top: .75rem; }
 }
-@media (max-width: 37.99rem), (max-width: 55.99rem) and (min-height: 31rem) {
-  .feature-heading { row-gap: 1rem; margin-bottom: 1.5rem; }
-  .feature-heading > div:first-child, .feature-heading .config, .feature-plate, .feature-body { grid-column: 1 / -1; margin-left: 0; }
-  .feature-spread { grid-row: 1; grid-template-rows: auto 1fr; align-items: start; }
-  .feature-spread .feature-plate { grid-row: 1; }
-  .feature-plate .art { aspect-ratio: 1.4; }
-  .feature-body { --credit-gap: 2rem; padding-top: var(--credit-gap); }
-  /* End the leader above the first letter. The role and the headline
-     can then share the left edge, including on a full-bleed print. */
-  .feature-credit .leader { width: 2.75rem; top: calc(-1.5rem - var(--credit-gap)); left: .28rem; rotate: 90deg; }
-  .feature-plate:has(.scoreboard, .book-pair:not([hidden])) + .feature-body .leader { width: 1.25rem; top: calc(-1 * var(--credit-gap)); }
-  .feature-body h3 { font-size: clamp(2.05rem, 9.9vw, 3.5rem); max-width: 24ch; margin: 1.5rem 0 0; }
-  .feature-text { margin-top: 1rem; }
-  .feature-links { margin-top: 1rem; }
-  .scoreboard dd { font-size: 6.2cqw; }
+/* Below laptop width the summary spans both halves. Keeping the print
+   level with the project links leaves room for the full World Cup mark. */
+@container feature (56rem <= width < 64rem) {
+  .focus-caption { max-width: 18em; }
+  .feature-spread, .feature-spread .feature-plate { grid-row: 1; }
+  .feature-credit .note { grid-column: 1 / -1; }
+  .credit-route { grid-row: 1; }
+  .summary { grid-column: 1 / -1; margin-top: 1.5rem; }
 }
-/* Below the wide print, split the tablet caption across the same tracks
-   as the pair of projects that follows it. */
-@media (max-width: 55.99rem) and (min-height: 31rem) {
-  @container (width >= 41.25rem) {
+@container feature (width < 56rem) {
+  @media (width < 38rem), (height >= 31rem) {
+    .feature-heading { row-gap: 1rem; margin-bottom: 1.5rem; }
+    .feature-heading > div:first-child, .feature-heading .config, .feature-plate, .feature-body { grid-column: 1 / -1; }
+    .feature-spread { grid-row: 1; grid-template-rows: auto 1fr; align-items: start; }
+    .feature-spread .feature-plate { grid-row: 1; }
+    .feature-plate { align-self: start; max-height: none; margin-inline-end: 0; }
+    .feature-plate .art { aspect-ratio: 1.4; min-height: auto; }
+    .feature-body { --credit-gap: 2rem; padding-top: var(--credit-gap); }
+    /* End the leader above the first letter. The role and the headline
+       can then share the left edge, including on a full-bleed print. */
+    .feature-credit .leader { width: 2.75rem; top: calc(-1.5rem - var(--credit-gap)); left: .28rem; rotate: 90deg; }
+    .feature-plate:has(.scoreboard, .book-pair:not([hidden])) + .feature-body .leader { width: 1.25rem; top: calc(-1 * var(--credit-gap)); }
+    .feature-body h3 { font-size: clamp(2.05rem, 9.9vw, 3.5rem); max-width: 24ch; margin: 1.5rem 0 0; }
+    .feature-text { margin-top: 1rem; }
+    .feature-links { margin-top: 1rem; }
+    .scoreboard dd { font-size: 6.2cqw; }
+    .summary { grid-column-start: 1; margin-top: 1.5rem; }
+  }
+}
+/* Frame the wide tablet print with two equal halves, echoing the pair
+   of projects that follows it. Keep the role selector above the image. */
+@container feature (47rem <= width < 56rem) {
+  @media (min-height: 31rem) {
+    .feature-heading { margin-bottom: var(--gutter); }
+    .feature-heading > div:first-child, .feature-heading .config { grid-column: span 6; }
+    .focus-caption { max-width: 18em; }
     .feature-body {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -391,6 +437,7 @@
 }
 @media (min-width: 38rem) and (max-width: 55.99rem) and (max-height: 30.99rem) {
   .featured { --inset: .5rem; padding-block: 1.75rem; }
+  .summary { grid-column: 1 / 7; }
   .feature-heading { align-items: center; margin-bottom: 1.5rem; }
   .feature-heading .intro, .feature-org { font-size: 1rem; }
   .feature-credit .note { grid-column: 1 / -1; }
@@ -423,33 +470,13 @@
   .scoreboard dd { font-size: 6.4cqw; }
 }
 
-/* The note belongs to the featured work. On a stacked spread it follows
-   the project links on the same edge. Keep the footer's return target. */
-.summary {
-  grid-area: 2 / 8 / 3 / -1;
-  z-index: 1;
-  margin: 1rem 0 0 var(--inset);
-  min-width: 0;
-  scroll-margin-top: clamp(0px, min(52svh, 100svh - var(--header) - 13rem), 32rem);
-}
-@media (max-width: 71.99rem) {
-  .summary { grid-column-start: 7; }
-}
-/* A landscape phone fits the preview beneath the art beside the link. */
-@media (min-width: 38rem) and (max-width: 55.99rem) and (max-height: 30.99rem) {
-  .summary { grid-column: 1 / 7; margin-left: 0; }
-}
-@media (max-width: 37.99rem), (max-width: 55.99rem) and (min-height: 31rem) {
-  .summary { grid-column-start: 1; margin: 1.5rem 0 0; }
-}
-
 /* Two pairs flank a single wide story. Each project appears once. */
-.lineup { padding-block: calc(.8 * var(--chapter-space)) clamp(2.5rem, 4.6vw, 4.875rem); }
-.lineup-top { align-items: end; margin-bottom: clamp(2rem, 3.1vw, 3.5rem); }
+.lineup { padding-block: var(--project-space) var(--chapter-space); }
+.lineup-top { align-items: end; margin-bottom: var(--group-space); }
 .lineup-top > div:first-child { grid-column: span 6; }
 .lineup-top h2 { margin-top: 1rem; }
 .lineup-intro { grid-column: span 6; align-items: end; color: var(--ink-soft); max-width: 24em; padding-bottom: .2rem; }
-.gallery { --caption-gap: 1.3rem; row-gap: clamp(2.5rem, 4.85vw, 5.125rem); container: gallery / inline-size; }
+.gallery { row-gap: var(--project-space); container: gallery / inline-size; }
 .gallery-item { grid-column: span 6; min-width: 0; scroll-margin-top: 2rem; }
 .gallery .art { aspect-ratio: var(--plate-ratio, 1.54); }
 /* Each role promotes one item into the spread. The rest follow document order. */
@@ -477,16 +504,17 @@
   min-height: 1.55rem;
   color: var(--ink-soft);
 }
-.product-heading h3 { min-width: 0; font-size: var(--product-size, var(--title-size)); margin-left: -.045em; }
-/* Level the first pair's titles and keep the platform labels clear of
-   the 44px date link immediately below. */
-:is(.project-world-cup, .project-books, .project-dashboard) .product-heading h3 {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-}
+.product-heading h3 { display: flex; min-width: 0; font-size: var(--product-size, var(--title-size)); margin-left: -.045em; }
 .product-meta > :is(.project-date, .label) { flex: none; max-width: 100%; }
-.product-heading .stretched { display: inline-flex; gap: .32em; align-items: center; max-width: 100%; }
+/* Reserve the full link height in both captions, including on a laptop
+   where the title itself is shorter than the date target. */
+.product-heading .stretched, .case-card .stretched, .answer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(44px, 2.75rem);
+  max-width: 100%;
+}
+.product-heading .stretched { gap: .32em; }
 .product-heading .stretched svg { width: .68em; height: .68em; stroke-width: 1.6; }
 .product-role { text-wrap: balance; }
 .product-role abbr { display: none; text-decoration: none; }
@@ -523,7 +551,7 @@
 .product .text-link.secondary-link { margin-top: .375rem; }
 .lineup-index {
   border-top: 1px solid var(--line-strong);
-  margin-top: clamp(2.25rem, 3.55vw, 3.75rem);
+  margin-top: var(--group-space);
   padding-top: 1.5rem;
   color: var(--muted);
 }
@@ -531,7 +559,6 @@
 .lineup-index > a { color: var(--accent); }
 .lineup-index .text-link { font-size: inherit; max-width: 100%; white-space: normal; }
 @media (min-width: 47rem) and (max-width: 65.99rem) {
-  .gallery { --caption-gap: 1.05rem; row-gap: 2.5rem; }
   .product-heading .stretched { gap: .23em; }
   .product-caption .product-description { margin-top: .7rem; }
   /* Share a baseline until larger text needs a separate row for the action. */
@@ -584,26 +611,12 @@
   .project-broadcast { grid-column: span 7; }
   .gallery :is(.art-produce, .art-broadcast) { height: 36cqw; aspect-ratio: auto; }
 }
-/* Landscape tablets can cross the desktop breakpoint and still need
-   a full touch target, including the links inside an open answer. */
-@media (width < 64rem), (pointer: coarse) {
-  .product-heading .stretched, .case-card .stretched, .answer-links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: max(44px, 2.75rem);
-    max-width: 100%;
-  }
-}
 @media (width < 64rem) {
-  .lineup { padding-block: var(--group-space) var(--chapter-space); }
-  .lineup-top { margin-bottom: var(--group-space); }
-  .gallery { --caption-gap: 1rem; row-gap: var(--project-space); }
   .product-heading h3 { margin-inline-start: 0; }
   .product-meta { min-height: 44px; margin-top: .25rem; justify-content: space-between; }
   .product-meta .project-date { margin-block: 0; }
   .product-caption .product-description { margin-top: .25rem; text-wrap: pretty; }
   .product .text-link.secondary-link { margin-top: .5rem; }
-  .lineup-index { margin-top: var(--group-space); }
 }
 @media (max-width: 31rem) {
   .project-broadcast { --plate-ratio: 1.48; }
@@ -675,8 +688,8 @@
   & .label { font-size: .75rem; line-height: 1.15; letter-spacing: var(--status-track); }
   @container platform (width < 17.75rem) { display: none; }
   @container platform (width >= 37rem) {
-    top: calc(100% + 1.55rem);
-    width: 30%;
+    top: calc(100% + var(--caption-gap) + .25rem);
+    width: min(30%, 100% - 27rem);
     gap: .5rem;
     & b { font-size: 8.3cqw; }
     & svg { height: 6cqw; stroke-width: 3; }
@@ -755,20 +768,23 @@
 .match-record .label:last-child { text-align: right; color: var(--ink-soft); }
 .match-tally { width: 100%; margin-bottom: 1.2cqw; }
 @media (min-width: 47rem) {
+  /* The score starts at the reading edge and ends over the first
+     five tracks of the next pair. */
+  .match-record { left: 0; width: calc((100% + var(--gutter)) * 5 / 12 - var(--gutter)); }
   :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-caption {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: .4rem var(--gutter);
     align-items: center;
-    padding-top: 1.5rem;
+    padding-top: var(--caption-gap);
   }
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { grid-area: 1 / 1 / 3 / 6; margin: 0; }
+  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { grid-area: 1 / 1 / 3 / 6; margin: 0; align-self: start; }
   .project-riddle .product-description { grid-area: 1 / 7 / 3 / 11; margin: 0; }
   .project-riddle .text-link.secondary-link { grid-area: 1 / 11 / 3 / -1; justify-self: end; margin: 0; }
   :root[data-config="lead"] .project-dashboard .product-description { grid-area: 1 / 7 / 3 / -1; margin: 0; }
 }
 @media (min-width: 47rem) and (max-width: 63.99rem) {
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-caption { padding-top: var(--caption-gap); align-items: start; }
+  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-caption { align-items: start; }
   :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { grid-column-end: 7; }
   .project-riddle .product-description { grid-area: 1 / 7 / 2 / -1; }
   .project-riddle .text-link.secondary-link { grid-area: 2 / 7 / 3 / -1; justify-self: start; margin-block: -.4rem; }
@@ -815,7 +831,7 @@
 }
 @media (min-width: 38rem) and (max-width: 46.99rem) and (max-height: 30.99rem) {
   :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product { display: block; }
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { margin-top: 1rem; }
+  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { margin-top: var(--caption-gap); }
 }
 
 .feature-body, .lineup, .specs, .entry { overflow-wrap: anywhere; }
@@ -879,9 +895,16 @@
 }
 .entry {
   display: grid;
-  grid-template-columns: minmax(6.8rem, 1fr) 4fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gutter);
-  padding-block: clamp(1.85rem, 2.85vw, 3rem);
+  padding-block: calc(var(--project-space) / 2);
+}
+/* The pair above breaks at column six. The dates start there and the
+   employer starts on column eight, under the feature's text. */
+@media (min-width: 64rem) {
+  .entry { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .entry-date { grid-column: span 2; }
+  .entry-date + div { grid-column: span 5; }
 }
 .entry-date {
   display: flex;
@@ -1015,18 +1038,18 @@
   left: 50%;
   translate: -50% 0;
   display: flex;
-  gap: .5rem;
+  gap: 8px;
 }
 .career-steps button {
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  min-width: 2.75rem;
+  min-width: 44px;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   transition: transform var(--link-time) var(--out);
 }
-.career-steps svg { width: 1.2rem; height: 1.2rem; stroke-width: 1.8; }
+.career-steps svg { width: min(1.2rem, 20px); height: auto; stroke-width: 1.8; }
 .career-steps [aria-disabled="true"] { border-color: var(--line); color: var(--faint); cursor: default; }
 .career-steps button[aria-disabled="false"]:is(:active, :focus-visible) { background: var(--ink); color: var(--paper); }
 .career-steps button[aria-disabled="false"]:active { transform: scale(.94); }
@@ -1041,7 +1064,7 @@
 @media (max-width: 63.99rem) {
   .chronology { grid-column: span 4; }
   .history { grid-column: span 8; }
-  .entry { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: var(--group-space); }
+  .entry { gap: 1rem; }
   .entry-date { flex-direction: row; justify-content: space-between; align-items: center; padding: 0; }
   .focus-flag, .work-flag { margin-block: -.75rem; }
   .entry .subhead { margin-left: 0; }
@@ -1056,9 +1079,7 @@
   /* The end dates flank two fixed tap targets. Keep them separate at
      both small tablet widths and large system text sizes. */
   .career-control { container-type: inline-size; }
-  .career-steps { gap: 8px; bottom: -20px; }
-  .career-steps button { min-width: 44px; }
-  .career-steps svg { width: 20px; height: 20px; }
+  .career-steps { bottom: -20px; }
   .years-start { right: calc(50% + 56px); }
   .years-end { left: calc(50% + 56px); }
   .years-start, .years-end, .years-position { font-size: min(.875rem, 7cqw); }
@@ -1128,8 +1149,7 @@
   .years-track { stroke-width: 5; }
   .years-major { stroke-width: 7; }
   .years-hand::before { left: 48%; width: 4%; }
-  .career-steps { position: static; translate: none; gap: 8px; }
-  .career-steps button { min-width: 44px; }
+  .career-steps { position: static; translate: none; }
   .history {
     --reading-edge: calc(var(--reading-header) + var(--bar-height));
     --reading-line: calc(var(--reading-edge) + clamp(44px, 10svh, 6rem));
@@ -1169,15 +1189,15 @@
   .years-caption b { font-size: clamp(1.35rem, 6.2svh, 2rem); }
   .years-org { font-size: .75rem; }
   .years-start, .years-end { font-size: .65rem; }
-  .years-start { right: 82%; }
-  .years-end { left: 82%; }
+  .years-start { right: max(82%, 50% + 56px); }
+  .years-end { left: max(82%, 50% + 56px); }
   .career-steps { bottom: -1.7rem; }
 }
 @media (max-width: 37.99rem) and (max-height: 31rem) {
   .changelog { --bar-pad: 6px; }
 }
 
-.clients { padding-block: clamp(3rem, 6vw, 6rem); }
+.clients { padding-block: var(--project-space); }
 .clients .wrap, .clients ul { display: flex; align-items: center; justify-content: space-between; }
 .clients .wrap { gap: clamp(2rem, 8vw, 8rem); }
 .clients .label { color: var(--muted); }
@@ -1185,13 +1205,13 @@
 .clients img { object-fit: contain; filter: brightness(0); max-width: 100%; }
 
 /* One line introduces the instruments. Each reads back to a real role. */
-.specs { padding-top: calc(.68 * var(--chapter-space)); }
+.specs { container: specs / inline-size; padding-top: var(--chapter-space); }
 .spec-head { align-items: center; row-gap: .8rem; }
 .spec-head .chapter-title { grid-column: span 4; font-size: clamp(2rem, 4.6vw, 4.65rem); }
 .spec-head p:not(.folio) { grid-column: span 5; color: var(--ink-soft); }
 .spec-head .folio { grid-column: span 3; justify-self: end; }
 .skills {
-  padding-block: clamp(2.25rem, 3.4vw, 3.75rem) clamp(2.75rem, 3.7vw, 4rem);
+  padding-block: var(--group-space);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: var(--gutter);
@@ -1230,20 +1250,16 @@
   font-size: clamp(1rem, 1.18vw, 1.1rem);
   color: var(--ink-soft);
 }
-@media (min-width: 80rem) {
-  .skill-product ul { grid-template-rows: repeat(3, auto); grid-template-columns: auto auto; grid-auto-flow: column; }
-}
 .full-specs { border-block: 1px solid var(--line-strong); }
 .full-specs .disclosure { font-size: clamp(1.25rem, 1.95vw, 2rem); }
-.full-specs .note { color: var(--muted); margin-left: 1.5rem; font-weight: 440; letter-spacing: -.012em; }
+.full-specs .note { color: var(--muted); font-weight: 440; letter-spacing: -.012em; }
 /* Pair the two hiring questions and the two inventories. Let the longer
    qualifications and results run across the sheet below them. */
 .spec-detail {
-  grid-column: span 7;
+  grid-column: span 6;
   padding-block: 1.4rem;
   border-top: 1px solid var(--line);
 }
-.spec-detail:is([data-spec="Based in"], [data-spec="Languages"]) { grid-column: span 5; }
 .spec-detail dt { margin-bottom: .92rem; color: var(--ink-soft); }
 .spec-detail dd { min-width: 0; }
 .spec-detail li { text-wrap: pretty; padding-block: .09rem; break-inside: avoid; }
@@ -1255,7 +1271,7 @@
 }
 .spec-detail[data-spec="Based in"] li + li { color: var(--ink-soft); margin-top: .25rem; }
 .spec-detail[data-spec="Build stack"] ul { columns: 3 8.25rem; column-gap: var(--gutter); }
-.spec-detail[data-spec="Riddle Esports"] ul { columns: 2 19rem; column-gap: calc(2 * var(--gutter)); }
+.spec-detail[data-spec="Riddle Esports"] ul { columns: 2 19rem; column-gap: var(--gutter); }
 @media (min-width: 47rem) {
   .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) {
     grid-column: 1 / -1;
@@ -1266,11 +1282,20 @@
   .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) dt { grid-column: span 3; margin: 0; }
   .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) dd { grid-column: span 9; }
 }
+@media (min-width: 64rem) {
+  .full-specs .disclosure > span {
+    display: grid;
+    grid-template-columns: calc((100cqw + var(--gutter)) / 4) minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) dt { grid-column: span 2; }
+  .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) dd { grid-column: span 10; }
+}
 
 /* Each question gets a full rule. On opening, the answer takes the second
    half of that same row. Keep the controls on a single vertical axis. */
-.questions { padding-block: var(--chapter-space); }
-.question-intro { margin-bottom: clamp(2rem, 3.4vw, 3.75rem); }
+.questions { container-type: inline-size; padding-block: var(--chapter-space); }
+.question-intro { margin-bottom: var(--group-space); }
 .question-intro .chapter-title { grid-column: span 7; overflow-wrap: anywhere; }
 .question-intro p:not(.folio) { grid-column: span 3; }
 .question-intro .folio { grid-column: span 2; }
@@ -1380,10 +1405,7 @@
   .clients { padding-block: var(--group-space) var(--chapter-space); }
   .clients .wrap { flex-direction: column; align-items: flex-start; gap: 1.7rem; }
   .clients ul { width: 100%; }
-  .specs { padding-top: var(--chapter-space); container: specs / inline-size; }
-  .skills { padding-block: var(--group-space); }
   .skills .subhead { margin-left: 0; }
-  .question-intro { margin-bottom: var(--group-space); }
   .full-specs .note { display: block; margin: .35rem 0 0; }
   /* Match the diameter of the timeline buttons. Center the circle on
      the question, including the ones that wrap to two or three lines. */
@@ -1395,10 +1417,12 @@
   }
 }
 @media (max-width: 46.99rem) {
-  .clients ul { flex-wrap: wrap; justify-content: flex-start; gap: 1.75rem 8%; }
+  .clients ul { flex-wrap: wrap; justify-content: center; gap: 1.75rem 8%; }
   .clients li { width: 28%; }
   .clients li:nth-child(3) img { margin-left: auto; }
-  .clients li:nth-child(2) img, .clients li:last-child img { margin-inline: auto; }
+  .clients li:nth-child(2) img, .clients li:nth-child(n+4) img { margin-inline: auto; }
+}
+@container (width < 41.25rem) {
   .spec-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem .5rem; }
   .spec-head .chapter-title { font-size: min(9.5vw, 3.25rem); }
   .spec-head p:not(.folio) { order: 1; flex-basis: 100%; }
@@ -1425,11 +1449,18 @@
   .skills .capability-drawing { grid-area: 1 / 2 / 3; place-self: center; }
   .skill-source { grid-area: 2 / 1; align-self: start; padding: .5rem 0 0; gap: .5rem; }
   .skills ul { grid-area: 3 / 1 / 4 / -1; gap: .375rem; border: none; }
-  @container specs (width >= 28rem) {
-    .skill-product ul { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; }
-  }
   .full-specs dl { display: block; }
   .spec-detail dt { margin-bottom: .63rem; }
+}
+/* Measure the whole section so the three instruments can keep a row
+   subgrid. Allow 21.25rem for this list and two gutters in a triptych. */
+@container specs (21.25rem <= width < 41.25rem) or (width >= 67rem) {
+  .skill-product ul {
+    grid-template-columns: minmax(max-content, 38%) minmax(0, 1fr);
+    column-gap: var(--gutter);
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+  }
 }
 @media (min-width: 38rem) and (max-width: 46.99rem) and (max-height: 30.99rem) {
   .questions { padding-block: 2rem; }
@@ -1464,13 +1495,18 @@
 }
 
 /* Preserve the separate local-service page's light cards. */
+.service-page > section { padding-block: var(--chapter-space); overflow-wrap: anywhere; }
+.service-page > section:first-of-type { padding-top: calc(5.5rem + var(--chapter-space)); }
+.service-page .columns { row-gap: var(--group-space); }
 .service-page .bezel-core { border-radius: .85rem; background: var(--canvas); border: 1px solid var(--rule); }
 .service-page .eyebrow { display: flex; align-items: center; gap: .65rem; }
 .service-page .dot { width: .55rem; height: .55rem; background: var(--accent); border-radius: 50%; }
+.service-page a { min-height: 44px; align-content: center; }
 @media (width < 64rem) {
-  .service-page > section { padding-inline: var(--edge); overflow-wrap: anywhere; }
-  .service-page > section + section { padding-block: var(--chapter-space); }
   .service-page .bezel-core { padding: min(6vw, 2rem); }
   .service-page .eyebrow > span:last-child { white-space: nowrap; }
-  .service-page a { min-height: 44px; align-content: center; max-width: 100%; white-space: normal; }
+  .service-page a { max-width: 100%; white-space: normal; }
+}
+@media (width < 48rem) {
+  .service-page .columns { grid-template-columns: minmax(0, 1fr); }
 }
