@@ -4,20 +4,39 @@
   --settle: cubic-bezier(.21, .64, .19, 1);
   --link-time: .22s;
   --role-time: .55s;
-  --role-motion: var(--role-time) cubic-bezier(.42, .06, .14, 1);
+  --turn: cubic-bezier(.31, .08, .26, 1);
+  --role-motion: var(--role-time) var(--turn);
   --art-time: .9s;
+}
+
+@property --role-index {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --edge-side {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: -1;
+}
+@property --period-start {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
 }
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.contact h2 em { display: inline-block; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Keep the native hash change smooth too. Otherwise it jumps to the target
      for a frame before Lenis begins its own scroll. */
   html { scroll-behavior: smooth; }
-  /* Finish each keyboard focus move before the next row can take focus. */
-  html:has(.history a:focus-visible) { scroll-behavior: auto; }
+  /* Tab between rows immediately. Once Enter starts a Lenis trip, keep
+     WebKit from jumping to the hash for a frame before the first step. */
+  html:not(.lenis-smooth):has(.history a:focus-visible) { scroll-behavior: auto; }
 
   /* The pitch and actions are already in place. Set the print, bring up
      the graduations behind it and catch the light on the frames. */
@@ -28,9 +47,9 @@ html.lenis, html.lenis body { height: auto; }
   .portrait-crop { animation: print 1.1s var(--settle) backwards; }
   .portrait-dial::after { animation: index-in .8s var(--out) backwards; }
   .dial-rim { animation: rim-turn 1.48s var(--settle) backwards; }
-  .dial-face { transition: rotate var(--role-motion); }
   .portrait-dial .dial-face {
-    animation: aperture-turn 1.72s cubic-bezier(.24, .45, .18, 1) backwards;
+    animation: aperture-turn 1.72s cubic-bezier(.24, .45, .18, 1) backwards,
+      catch-dial 1.8s var(--settle) backwards;
   }
   /* A single pass of light inside the masked ticks, under the vignette. */
   .portrait-dial .dial-face::after {
@@ -55,19 +74,60 @@ html.lenis, html.lenis body { height: auto; }
     }
   }
 
-  /* Text and links switch immediately. Keep just the previous print behind
-     the opening aperture until the new one has reached all four corners. */
-  .variant:not(.feature-spread) {
-    translate: -.4rem 0;
+  /* Interpolate the number only at the hands. They can all reverse on the
+     same frame without animating an inherited property on the whole page. */
+  .config-index, .dial::after, .portrait-dial .dial-face, .menu-wheel .dial-face {
+    transition: --role-index var(--role-motion);
+  }
+  [data-linked-dial] .release-mark::before {
+    --period-start: var(--selected-start);
+    --period-span: var(--selected-span);
+    transition: --period-start var(--role-motion), --period-span var(--role-motion), transform .4s var(--fluid);
+  }
+
+  /* The selected text moves in the same direction as the pointer. */
+  .variant[data-variant="pm"] { --station: 0; }
+  .variant[data-variant="lead"] { --station: 1; }
+  .variant[data-variant="ai"] { --station: 2; }
+  .variant { --travel: calc(var(--role-index) - var(--station)); }
+  .variant:not(.feature-spread, .menu-feature [aria-hidden] *),
+  .feature-body > :is(h3, p) {
+    translate: calc(var(--travel) * .42rem) 0;
     transition: translate var(--role-motion);
   }
-  .feature-spread { transition: opacity 0s var(--role-time); }
-  .feature-plate {
-    mask: radial-gradient(circle farthest-corner, #000 50%, transparent calc(50% + .5px))
-      center / 0% 0% no-repeat;
-    transition: mask-size 0s var(--role-time);
+  /* Retire links and copy immediately. Keep the outgoing print, including
+     its score, until the hand has cleared it. Never move the stretched link. */
+  .feature-spread, .menu-feature .stack[aria-hidden] .variant {
+    transition: opacity 0s var(--role-time);
   }
-  .feature-plate .art { visibility: inherit; transition: visibility var(--role-motion); }
+  .feature-plate :is(.art, .scoreboard, .book-pair), .feature-plate::after, .menu-feature .art {
+    visibility: inherit;
+    transition: visibility var(--role-motion);
+  }
+  .feature-plate .book-pair { pointer-events: var(--plate-events, none); }
+  /* The cut and the lime rule share a pivot below the frame. Animate one
+     number so a retiring plate and its rule always paint the same angle.
+     PM sits at the back. A direct PM to AI turn skips the middle print. */
+  .variant:not([data-variant="pm"]) > :is(.feature-plate, .art) {
+    --edge-side: clamp(-1, 2 * var(--travel) + 1, 1);
+    --tip: calc(50% + 106% * var(--edge-side));
+    --tail: calc(50% + 52% * var(--edge-side));
+    clip-path: polygon(0 0, var(--tip) 0, var(--tail) 100%, 0 100%);
+    transition: --edge-side var(--role-motion);
+    &:where(.art) { transition-property: --edge-side, visibility; }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--accent);
+      clip-path: polygon(calc(var(--tip) - .65%) 0, var(--tip) 0,
+        var(--tail) 100%, calc(var(--tail) - .18%) 100%);
+    }
+  }
+  /* A tab into an interactive print must never land behind its wipe. */
+  .variant .feature-plate:has(:focus-visible) { transition: none; }
 
   /* Only play details for a selected role, a card entering view or a case
      cover. Hidden projects can then play their own scene when selected. */
@@ -77,28 +137,19 @@ html.lenis, html.lenis body { height: auto; }
   :root[data-config="ai"] .variant[data-variant~="ai"],
   .reveal[data-reveal="in"] :is(.product, .case-card),
   .case-cover {
-    &.variant { translate: none; }
-    &.feature-spread {
-      z-index: 1;
-      transition: none;
-      & .feature-plate {
-        mask-size: 200% 200%;
-        transition: mask-size var(--role-motion);
-      }
-    }
+    &:is(.feature-spread, .menu-feature [aria-hidden] .variant) { transition: none; }
+    &.feature-spread { --plate-events: auto; }
 
     &:not(.reveal[data-reveal="ready"] *) {
       & .embossed img, & .embossed::after { animation: register var(--art-time) var(--settle) var(--wait, 0s) backwards; }
       & .source-print { animation: separate-photo 1s var(--fluid) .16s backwards; }
       & .hardback { animation: bind var(--art-time) var(--fluid) .12s backwards; }
-      /* The center score clears the expanding circle before the outer two. */
-      & .scoreboard div { animation: score-in .46s var(--out) .35s backwards; }
-      & .scoreboard div:nth-child(2) { animation-delay: .225s; }
-      & .match-tally { animation: tally .76s steps(var(--matches)) .08s backwards; }
+      & .scoreboard div { animation: set-figure .45s var(--out) .17s backwards; }
+      & .scoreboard div:nth-child(2) { animation-delay: .23s; }
+      & .scoreboard div:nth-child(3) { animation-delay: .29s; }
+      & .scoreboard .match-tally { animation: tally .56s steps(var(--matches)) .3s backwards; }
       & .leader { animation: trace .48s var(--fluid) .25s backwards; }
       & .leader::before { animation: index-in .38s var(--out) .18s backwards; }
-      /* Moving the body itself would shrink its stretched link. */
-      & .feature-body > :is(h3, p) { animation: credit .48s var(--out) backwards; }
     }
   }
 
@@ -112,31 +163,62 @@ html.lenis, html.lenis body { height: auto; }
     & .folio span::after { transform-origin: left; animation: mark .54s var(--fluid) backwards; }
     & .chapter-title { animation: measure .62s var(--out) backwards; }
     & .entry-date { animation: date-in .45s var(--out) backwards; }
-    & .capability-drawing ellipse {
-      stroke-dasharray: 1;
-      animation: rings 1s var(--settle) backwards;
+  }
+
+  .match-record .match-tally[data-reveal="in"] { animation: tally .76s steps(var(--matches)) backwards; }
+
+  /* The same assembly turns, extends on its axis, then opens into three
+     layers. Leave the original SVG transforms in charge at rest. */
+  .capability-drawing[data-reveal="in"] {
+    & ellipse { stroke-dasharray: 1; animation: rings var(--art-time) var(--settle) backwards; }
+    .skill-product & path { animation: seat-scale var(--art-time) var(--settle) backwards; }
+    .skill-growth & > g > ellipse {
+      animation: rings var(--art-time) var(--settle) backwards, extend var(--art-time) var(--settle) backwards;
     }
-    & .skills > div:nth-child(2) ellipse { animation-delay: .1s; }
-    & .skills > div:nth-child(3) ellipse { animation-delay: .2s; }
+    & .ring-layer:first-of-type { --fold: -39px; }
+    /* The engravings above the last layer travel with it. */
+    .skill-leadership & > g > :nth-last-child(-n + 2) { --fold: 39px; }
+    & .ring-layer:first-of-type, .skill-leadership & > g > :nth-last-child(-n + 2) {
+      animation: separate var(--art-time) var(--fluid) backwards;
+    }
+  }
+  @media (min-width: 47rem) {
+    .skills > div:nth-child(2) .capability-drawing[data-reveal="in"] :is(ellipse, path) { animation-delay: .08s; }
+    .skills > div:nth-child(3) .capability-drawing[data-reveal="in"] :is(ellipse, path, g) { animation-delay: .16s; }
   }
 
   .changelog[data-tracking="true"] { --dial-time: .4s; --mark-time: .3s; }
-  .service-page .reveal[data-reveal="in"], .rise, .reveal[data-reveal="in"] .case-chapter h2 {
+  .service-page .reveal[data-reveal="in"], .rise, .case-story .reveal[data-reveal="in"] h2 {
     animation: measure .6s var(--out) var(--wait, 0s) backwards;
   }
 
-  /* Start the last hand movement as the visible part of the wheel arrives. */
-  .contact h2 em { display: inline-block; }
+  /* Let the closing dial open out from the hand. The two outer scales are
+     already printed as the headline enters. Only the black flutes unfold. */
+  .contact { view-timeline-name: --contact; view-timeline-inset: 0; }
   .contact .reveal[data-reveal="in"] em { animation: signature .72s var(--out) backwards; }
-  @supports (animation-timeline: view()) and (animation-range: entry-crossing 100%) {
-    .contact { view-timeline-name: --contact; view-timeline-inset: 0; }
-    /* On the SVG, leave the group's rotate free for the role switch. */
-    .contact-print > * { transform-origin: inherit; }
-    .contact-print > * {
-      animation: wind-home linear both;
-      animation-timeline: --contact;
-      animation-range: entry-crossing calc(100% - var(--rise)) entry-crossing 100%;
+  .contact-dial[data-reveal] {
+    /* Project the hand onto a line two diameters above the pivot. The ends
+       of the moving edges always clear the outside of the engraved circle. */
+    --start-angle: calc((var(--role-index) - 1) * 15deg - 30deg);
+    --origin-x: calc(50% + 200% * tan(var(--start-angle)));
+    & .contact-print > * { transform-origin: inherit; }
+  }
+  .contact-dial[data-reveal="ready"] {
+    & > g:first-child circle:nth-child(3) {
+      --end: var(--origin-x) -150%;
+      clip-path: polygon(50% 50%, var(--end), var(--end), var(--end), var(--end)) fill-box;
     }
+    & .contact-print > * { transform: rotate(-30deg); }
+  }
+  .contact-dial[data-reveal="in"] {
+    & > g:first-child circle:nth-child(-n + 2) { animation: seat-scale var(--art-time) var(--settle) backwards; }
+    /* Transition the aperture independently of the ink on the flutes. */
+    & > g:first-child circle:nth-child(3) {
+      clip-path: polygon(50% 50%, -150% 50%, -150% -150%, 250% -150%, 250% 50%) fill-box;
+      transition: clip-path 1s var(--turn);
+    }
+    /* Leave the group free to follow a role change or the email arrow. */
+    & .contact-print > * { animation: wind-home .86s var(--turn) backwards; }
   }
 
   /* Uncover the sheet from the header, leaving the close control in place. */
@@ -162,22 +244,12 @@ html.lenis, html.lenis body { height: auto; }
     transition: scale .46s var(--out), opacity var(--link-time);
   }
   .feature-spread:has(:focus-visible) .leader::after { scale: 1.2; opacity: 1; }
-  :is(.btn, .text-link):focus-visible .lucide-arrow-down path { animation: land .36s ease-in-out; }
+  :is(.btn, .text-link):focus-visible .lucide-arrow-down path { animation: land .36s var(--turn); }
   @media (hover: hover) {
     .feature-spread:hover .leader::after { scale: 1.2; opacity: 1; }
-    :is(.btn, .text-link):hover .lucide-arrow-down path { animation: land .36s ease-in-out; }
+    :is(.btn, .text-link):hover .lucide-arrow-down path { animation: land .36s var(--turn); }
   }
 }
-
-/* A keyboard follows the same arrows as a pointer, including on tablets. */
-.text-link:focus-visible::before { transform: scaleX(1); transform-origin: left; }
-.text-link:focus-visible .lucide-arrow-down { transform: translateY(17%); }
-.text-link:focus-visible .lucide-arrow-up-right { transform: translate(13%, -13%); }
-:is(.btn, .text-link):focus-visible .lucide-arrow-down-right { transform: translate(13%, 13%); }
-:is(.btn, .text-link):focus-visible .lucide-arrow-right,
-.case-card:has(:focus-visible) .subhead svg, .case-next a:focus-visible svg { transform: translateX(17%); }
-.to-top:focus-visible svg { transform: translateY(-.18em); }
-.text-link:focus-visible .lucide-copy { transform: rotate(-9deg); }
 
 @keyframes signature {
   from { transform: translate(.12em, .065em) rotate(-3deg); opacity: .82; }
@@ -186,31 +258,36 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes index-in { from { scale: .75; opacity: 0; } }
 @keyframes rim-turn { from { transform: rotate(32deg) scale(.84); opacity: .38; } }
 @keyframes aperture-turn { from { transform: rotate(-72deg) scale(.75); } }
+@keyframes catch-dial { 0% { opacity: .65; } 54% { opacity: .84; } }
 @keyframes sweep {
   from { rotate: -35deg; opacity: .84; }
   54% { opacity: .82; }
   to { rotate: 150deg; }
 }
 @keyframes wind { from { transform: rotate(0); } to { transform: rotate(42deg); } }
-@keyframes wind-home { from { transform: rotate(24deg); } to { transform: none; } }
+@keyframes wind-home { from { transform: rotate(-30deg); } }
 @keyframes trace { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
-@keyframes credit { from { translate: -.65rem 0; } }
-@keyframes measure { from { translate: 0 .28em; opacity: .74; } }
+@keyframes measure { from { translate: 0 .28em; } }
 @keyframes mark { from { transform: scaleX(.1); } }
-@keyframes date-in { from { translate: -.5rem 0; opacity: .8; } }
+@keyframes date-in { from { translate: -.5rem 0; } }
 @keyframes register { from { transform: scale(1.17) rotate(3deg); } }
 @keyframes separate-photo { from { translate: 88% -5%; rotate: 18deg; } }
 @keyframes bind { from { translate: -21% 4%; rotate: -9deg; } }
 @keyframes draw-results { from { translate: -9% 16%; opacity: .25; } }
 @keyframes go-live { from { clip-path: inset(0 100% 0 0); } }
 @keyframes score-in { from { translate: 0 40%; opacity: 0; } }
+@keyframes set-figure { from { translate: 0 1.8cqw; } }
 @keyframes tally { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes rings { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes seat-scale { from { rotate: 24deg; opacity: .5; } }
+@keyframes extend { from { transform: translateX(27px) scaleX(.18); } }
+@keyframes separate { from { translate: 0 var(--fold); } }
 @keyframes unroll { from { clip-path: inset(0 0 calc(100% - var(--header))); } to { clip-path: inset(0); } }
 @keyframes menu-item { from { translate: 0 -.65rem; opacity: .8; } }
 @keyframes land { 32% { translate: 0 -18%; } 76% { translate: 0 4%; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .scroll-progress { display: none; }
   *, *::before, *::after, *::backdrop {
     animation: none !important;
     scroll-behavior: auto !important;
