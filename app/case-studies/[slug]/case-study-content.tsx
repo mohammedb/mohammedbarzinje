@@ -70,7 +70,7 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
               </div>
               <ProjectArt art={art} feature />
             </div>
-            <CaseResults results={results} />
+            <CaseResults results={results} art={art} />
           </header>
           <div className="paper case-story">
             <div className="wrap">

@@ -46,7 +46,7 @@ export function CareerDial({ entry, current, position, count }: CareerDialProps)
                 <div className="years-range" />
                 <div className="years-hand" />
             </div>
-            <div className="years-caption">
+            <div key={entry.org} className="years-caption">
                 <span className="years-position label">
                     {String(position).padStart(2, "0")}
                     <span> / {String(count).padStart(2, "0")}</span>

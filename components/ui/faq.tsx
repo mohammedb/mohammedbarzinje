@@ -23,7 +23,7 @@ function Question({ question, answer, initialOpen }: (typeof faqs)[number] & { i
     const panelId = `${baseId}-panel`;
     const buttonId = `${baseId}-button`;
     return (
-        <li>
+        <li className="columns">
             <h3>
                 <button
                     type="button"
@@ -46,8 +46,8 @@ function Question({ question, answer, initialOpen }: (typeof faqs)[number] & { i
 
 export function Faq() {
     return (
-        <section id="faq" aria-labelledby="faq-title" className="questions wrap columns">
-            <Reveal className="question-intro">
+        <section id="faq" aria-labelledby="faq-title" className="questions wrap">
+            <Reveal className="question-intro columns">
                 <p className="folio"><span aria-hidden="true">05</span>FAQ</p>
                 <h2 id="faq-title" className="chapter-title">Questions recruiters ask.</h2>
                 <p className="note">Straight answers, so the first call can skip the basics.</p>

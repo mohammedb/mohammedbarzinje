@@ -9,22 +9,22 @@ export function CaseStudyCard({ caseStudy, index }: { caseStudy: CaseStudy; inde
     return (
         <Reveal delay={index * 0.08}>
             <article className="case-card art-target">
-                <div className="case-locator">
+                <div className="case-locator case-route">
                     <span className="folio"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{caseStudy.category}</span>
-                    <span className="date">{caseStudy.timeline}</span>
+                    <span className="text-link" aria-hidden="true"><span>Case study</span> <ArrowRight /></span>
                 </div>
                 <ProjectArt art={caseStudy.art} />
                 <h2 className="subhead">
-                    <Link href={`/case-studies/${caseStudy.slug}`} className="stretched">
+                    <Link href={`/case-studies/${caseStudy.slug}`} className="stretched" aria-label={`Read the ${caseStudy.title} case study`}>
                         {caseStudy.title}
                     </Link>
                 </h2>
+                <div className="case-byline note">
+                    <span>{caseStudy.role}</span>
+                    <span className="date">{caseStudy.timeline}</span>
+                </div>
                 <p className="intro">{caseStudy.tagline}</p>
                 <CaseResults results={caseStudy.results.slice(0, 2)} />
-                <div className="case-route note">
-                    <span>{caseStudy.role}</span>
-                    <span className="text-link">Read the case study <ArrowRight aria-hidden="true" /></span>
-                </div>
             </article>
         </Reveal>
     );
