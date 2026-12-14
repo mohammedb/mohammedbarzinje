@@ -39,12 +39,9 @@
   text-transform: uppercase;
   letter-spacing: .07em;
 }
-@media (47rem <= width < 64rem) {
-  .capability-drawing .skill-unit { font-size: 21px; }
-}
 /* Fit both lines inside the central opening. The outer ring occupies
-   318 of the drawing's 396 units, so trim its empty sides on phones. */
-@container specs (width < 41.25rem) {
+   318 of the drawing's 396 units, so trim its empty sides beside a title. */
+@container specs (width < 67rem) {
   .capability-drawing { width: 122%; margin-inline: -11%; }
   .skills .capability-drawing text:first-of-type { font-size: 101px; translate: 0 -13px; }
   .skill-growth .capability-drawing text:first-of-type { font-size: 76px; translate: 0 -14px; }

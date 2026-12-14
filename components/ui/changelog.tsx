@@ -125,6 +125,7 @@ export function Changelog() {
             aria-labelledby="experience-title"
             className="paper changelog"
             data-tracking={reading.tracking || preview !== null}
+            data-dial-position={reading.tracking ? "docked" : reading.index === 0 ? "intro" : "end"}
             data-pinned={selected === reading.index ? reading.pinned : "none"}
         >
             <div className="wrap columns">

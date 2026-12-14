@@ -319,7 +319,7 @@
   line-height: 1.35;
   letter-spacing: var(--body-track);
 }
-@container (width < 24rem) {
+@container (width < 17rem) {
   .product .product-heading :is(.date, .label) {
     font-size: clamp(.75rem, 3.52cqw, .8125rem);
     letter-spacing: .005em;
@@ -327,9 +327,6 @@
 }
 @container (width < 22rem) {
   .product .product-heading .product-role { letter-spacing: -.03em; }
-}
-@container (17rem <= width < 20.8rem) {
-  .project-dashboard .product-role { max-inline-size: 8.6em; text-wrap: balance; }
 }
 
 @media (width < 64rem) {

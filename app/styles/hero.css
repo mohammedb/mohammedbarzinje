@@ -394,7 +394,8 @@
     .cover-actions { margin-top: .7rem; }
   }
   @container cover-body (width < 20.125rem) {
-    .cover-intro { min-height: 4lh; }
+    /* A shorter pitch shares the spare line between portrait and actions. */
+    .cover-intro { min-height: 4lh; align-items: center; }
     .cover-intro [data-variant="pm"] { text-wrap: pretty; }
     .cover-actions { column-gap: .9rem; }
   }

@@ -572,21 +572,14 @@
   .product-heading .project-date { gap: .32em; font-size: var(--label-size); }
   .project-date .label::after { margin-inline: .65em .33em; }
 }
-@container (width < 24rem) {
-  .product-heading .product-role { font-size: .9375rem; letter-spacing: -.018em; }
-  .product-heading :is(.label, .project-date) { font-size: .8125rem; }
-}
-@container (width < 21.75rem) {
+@container (width < 17rem) {
   .product-role span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .product-role abbr { display: inline; }
-}
-@container (width < 17rem) {
-  .product-meta { flex-wrap: wrap; }
 }
 @media (max-width: 46.99rem) {
   .lineup-top { row-gap: 1rem; }
   .lineup-top > div:first-child, .lineup-intro { grid-column: 1 / -1; }
-  .lineup-intro { max-width: 45ch; align-items: start; }
+  .lineup-intro { max-width: 45ch; align-items: center; }
   .gallery-item {
     grid-column: 1 / -1;
     --product-size: clamp(1.9rem, 8.8vw, 2.65rem);
@@ -613,8 +606,17 @@
 }
 @media (width < 64rem) {
   .product-heading h3 { margin-inline-start: 0; }
-  .product-meta { min-height: 44px; margin-top: .25rem; justify-content: space-between; }
+  /* Keep the full job title on its own line. The live indicator and
+     date stay together, with the same space for an unlinked status. */
+  .product-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 0;
+    margin-top: .25rem;
+  }
   .product-meta .project-date { margin-block: 0; }
+  .product-meta > .label { display: flex; align-items: center; min-height: max(44px, 2.75rem); }
   .product-caption .product-description { margin-top: .25rem; text-wrap: pretty; }
   .product .text-link.secondary-link { margin-top: .5rem; }
 }
@@ -1087,29 +1089,48 @@
   .years-caption b { font-size: min(2rem, 15.5cqw); }
 }
 @media (max-width: 37.99rem), (max-width: 46.99rem) and (min-height: 31rem) {
+  /* Keep one sticky row on a phone. The dial takes the masthead's place
+     while the list is in view. Its menu stays at the same screen edge.
+     A pointer preview on an entry must not collapse the masthead. */
+  .site-header, .changelog { --menu-space: calc(44px - 9px); }
+  .site-header:has(~ main .changelog[data-dial-position="docked"]):not(:has(.skip:focus-visible, .main-nav a:focus-visible)) {
+    /* Include the menu's focus ring when Escape returns focus here. */
+    clip-path: inset(0 0 0 calc(100% - var(--edge) - var(--menu-space) - 4px));
+    & .main-nav .menu-trigger { margin-right: -9px; }
+    & .main-nav .menu-caption { display: none; }
+  }
   .changelog {
-    --bar-pad: 8px;
-    --bar-height: calc(44px + 2 * var(--bar-pad));
+    --bar-height: var(--reading-header);
+    --step-offset: calc(var(--menu-space) + var(--gutter));
   }
   .changelog .wrap { display: block; }
   .chronology { display: contents; }
   .chronology .chapter-title { max-width: 10ch; font-size: min(13vw, var(--chapter-size)); margin-block: 1rem; }
   .chronology .note { max-width: 100%; }
+  /* Reserve the dial's row on the list. It can then lift into the
+     header without moving the first entry or exposing the note above. */
   .career-control {
     position: sticky;
     z-index: 2;
-    top: var(--reading-header);
+    top: 0;
     width: auto;
-    margin: 1.5rem calc(-1 * var(--edge)) 0;
-    padding: var(--bar-pad) var(--edge);
+    margin: calc(1.5rem - var(--bar-height)) calc(-1 * var(--edge)) 0;
+    height: var(--bar-height);
+    padding-inline: var(--edge) calc(var(--edge) + var(--step-offset));
     display: flex;
     align-items: center;
-    gap: var(--gutter);
+    gap: .5rem;
     background: var(--paper);
     box-shadow: 0 1px var(--line);
+    transition: translate var(--link-time) var(--out);
   }
-  .career-dial { flex: 1; min-width: 0; display: flex; align-items: center; gap: min(.875rem, 3.6vw); }
+  .changelog[data-dial-position="intro"] .career-control { translate: 0 100%; }
+  .career-dial { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
   .years-face { flex: none; width: 44px; }
+  @media (width < 22rem) {
+    .career-dial { gap: 6px; }
+    .years-face { width: 32px; }
+  }
   .years-caption {
     position: relative;
     flex: 1;
@@ -1149,13 +1170,23 @@
   .years-track { stroke-width: 5; }
   .years-major { stroke-width: 7; }
   .years-hand::before { left: 48%; width: 4%; }
-  .career-steps { position: static; translate: none; }
-  .history {
-    --reading-edge: calc(var(--reading-header) + var(--bar-height));
-    --reading-line: calc(var(--reading-edge) + clamp(44px, 10svh, 6rem));
+  .career-steps {
+    position: static;
+    translate: var(--step-offset) 0;
+    transition: translate var(--link-time) var(--out);
   }
-  .release-target { top: calc(-1 * var(--bar-height)); }
-  .history a { scroll-margin-block-start: calc(var(--bar-height) + .5rem); }
+  .changelog[data-dial-position="docked"] .career-steps { translate: none; }
+  /* These two targets are already in the header's space. Focusing one
+     must not scroll its original position in the list back into view. */
+  .career-steps button { scroll-margin-block-start: calc(-1 * var(--bar-height)); }
+  .career-steps :focus-visible { outline-offset: 1px; }
+  .history {
+    --reading-edge: var(--bar-height);
+    --reading-line: calc(2 * var(--bar-height));
+    padding-top: var(--bar-height);
+  }
+  .release-target { top: 0; }
+  .history a { scroll-margin-block-start: .5rem; }
   .entry-role span { display: block; margin-top: .3rem; font-size: .9rem; }
   .entry-role span::before { display: none; }
 }
@@ -1192,9 +1223,6 @@
   .years-start { right: max(82%, 50% + 56px); }
   .years-end { left: max(82%, 50% + 56px); }
   .career-steps { bottom: -1.7rem; }
-}
-@media (max-width: 37.99rem) and (max-height: 31rem) {
-  .changelog { --bar-pad: 6px; }
 }
 
 .clients { padding-block: var(--project-space); }
@@ -1272,6 +1300,13 @@
 .spec-detail[data-spec="Based in"] li + li { color: var(--ink-soft); margin-top: .25rem; }
 .spec-detail[data-spec="Build stack"] ul { columns: 3 8.25rem; column-gap: var(--gutter); }
 .spec-detail[data-spec="Riddle Esports"] ul { columns: 2 19rem; column-gap: var(--gutter); }
+/* On a tablet keep the stack in three columns. The location and
+   languages share the last four tracks and the two lists end together. */
+@container specs (41.25rem <= width < 56rem) {
+  .spec-detail:is([data-spec="Open to"], [data-spec="Build stack"]) { grid-column: span 8; }
+  .spec-detail:is([data-spec="Based in"], [data-spec="Languages"]) { grid-column: span 4; }
+  .spec-detail[data-spec="Build stack"] ul { column-width: 8rem; }
+}
 @media (min-width: 47rem) {
   .spec-detail:is([data-spec="Education"], [data-spec="Riddle Esports"]) {
     grid-column: 1 / -1;
@@ -1452,12 +1487,34 @@
   .full-specs dl { display: block; }
   .spec-detail dt { margin-bottom: .63rem; }
 }
-/* Measure the whole section so the three instruments can keep a row
-   subgrid. Allow 21.25rem for this list and two gutters in a triptych. */
-@container specs (21.25rem <= width < 41.25rem) or (width >= 67rem) {
+/* Between the phone layout and the three-column spread, turn each
+   instrument into a row. The lists start on the same seam as the work
+   above. Two columns of three entries keep Product level with the rest. */
+@container specs (41.25rem <= width < 67rem) {
+  .skills { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .skills > div {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    grid-template-columns: subgrid;
+    grid-template-rows: auto auto;
+    align-items: center;
+  }
+  .skills > div + div {
+    border-top: 1px solid var(--line);
+    margin-top: calc(var(--group-space) / 2);
+    padding-top: calc(var(--group-space) / 2);
+  }
+  .skills .capability-drawing { grid-area: 1 / 1 / 3 / 3; }
+  .skills .subhead { grid-area: 1 / 3 / 2 / 7; align-self: end; margin: 0; }
+  .skill-source { grid-area: 2 / 3 / 3 / 7; align-self: start; padding: .5rem 0 0; }
+  .skills ul { grid-area: 1 / 7 / 3 / -1; border: none; padding: 0; row-gap: .375rem; }
+}
+@container specs (width >= 20.5rem) {
   .skill-product ul {
-    grid-template-columns: minmax(max-content, 38%) minmax(0, 1fr);
-    column-gap: var(--gutter);
+    /* The longest pair needs just over 19rem in Geist. Use the spare
+       width for the gutter before distributing it between the columns. */
+    grid-template-columns: minmax(max-content, .6fr) minmax(0, 1fr);
+    column-gap: clamp(.75rem, 100% - 19.25rem, var(--gutter));
     grid-template-rows: repeat(3, auto);
     grid-auto-flow: column;
   }
@@ -1485,7 +1542,6 @@
   .full-specs .disclosure > span { min-width: 0; }
   .spec-head .chapter-title, .lineup-top .chapter-title { font-size: 15vw; }
   .product-heading .subhead, .skills .subhead { font-size: 11vw; }
-  .changelog { --bar-pad: .3rem; }
   .career-control { gap: min(.35rem, 2vw); }
   .career-control .years-caption b { font-size: min(1.2rem, 7.4vw); }
   .career-control .years-org { display: none; }
