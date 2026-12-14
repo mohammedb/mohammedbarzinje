@@ -16,17 +16,18 @@
 
 /* The ellipses draw with pathLength="1", so let their strokes scale with
    their paths. Keep only the foreshortened graduations at a fixed weight. */
-.capability-drawing { stroke-width: 1.5; }
+.capability-drawing { container-type: inline-size; stroke-width: 1.5; }
 .capability-drawing path {
   vector-effect: non-scaling-stroke;
-  stroke-width: clamp(.8px, .116vw, 1.4px);
+  stroke-width: clamp(1.1px, .52cqw, 1.4px);
 }
-@media (max-width: 64rem) {
-  .capability-drawing { stroke-width: 1.75; }
-  .capability-drawing .ring-layer ellipse:nth-child(2) { display: none; }
+@container (width < 12rem) {
+  .capability-drawing .minor { display: none; }
+  .capability-drawing ellipse { stroke-width: 2; }
 }
-@media (max-width: 30rem) {
-  .capability-drawing { stroke-width: 2.2; }
+@container (width < 8.5rem) {
+  .capability-drawing .half-step { display: none; }
+  .capability-drawing ellipse { stroke-width: 2.8; }
 }
 
 .leader {
@@ -155,6 +156,33 @@
   --detail: scale(1.09) rotate(-2.7deg);
   --reflection: url("/art/dial-reflection.webp");
 }
+/* Open the dial onto the Gamers8 stage. Leave a small aperture at zero
+   opacity so the lazy image can load before the first pointer enters. */
+.festival-stage {
+  display: none;
+  object-fit: cover;
+  object-position: 35% 54%;
+  clip-path: ellipse(1% 1% at 50% 52%);
+  opacity: 0;
+  transform: scale(1.16);
+  transition: clip-path .6s var(--fluid), transform var(--art-time) var(--settle), opacity .035s .24s;
+}
+.art-target:has(:focus-visible) .festival-stage {
+  display: block;
+  clip-path: ellipse(73% 73% at 50% 52%);
+  opacity: 1;
+  transform: none;
+  transition-delay: .05s;
+}
+@media (hover: hover) {
+  .art-target .festival-stage { display: block; }
+  .art-target:hover .festival-stage {
+    clip-path: ellipse(73% 73% at 50% 52%);
+    opacity: 1;
+    transform: none;
+    transition-delay: .05s;
+  }
+}
 .embossed, .produce-scene { transition: transform .95s var(--fluid); }
 /* A second lighting pass on each model shares the exact crop with the base
    render, including the individual threads and the edges of the gold type. */
@@ -217,59 +245,110 @@
 }
 .art-dashboard {
   container-type: size;
-  background:
-    linear-gradient(125deg, #36509344, transparent 37% 68%, #445d982d),
-    linear-gradient(157deg, #92afe5, #e0edff 69%, #8daee9);
+  background: linear-gradient(145deg, #98b6e7, #d8e8ff 58%, #98b4e5);
 }
-.dashboard-scene {
-  --results-left: max(22cqw, 5.5rem);
-  --results-shift: 39cqh;
+.match-dial { object-fit: cover; }
+/* The Product Lead spread shares one sheet of acrylic with the figures.
+   Keep its rim beside the interface and the quiet center under the type. */
+@container (aspect-ratio > 2) {
+  .match-dial {
+    transform: scaleX(-1);
+    object-position: center 46%;
+    mask-image: linear-gradient(90deg, black 35%, #0003 57%, transparent 88%);
+  }
 }
-.dashboard-scene img {
+@container (aspect-ratio < 1) {
+  .match-dial {
+    transform: scaleX(-1);
+    object-position: 13% center;
+    mask-image: linear-gradient(black 23%, #000a 41%, transparent 74%);
+  }
+}
+.match-screen, .team-screen {
   position: absolute;
-  transition: transform .9s var(--fluid), clip-path .9s var(--fluid);
+  transition: transform var(--art-time) var(--fluid);
 }
+/* Keep the raised keys registered to the countdown in the full schedule.
+   Each origin is a point in the corresponding source screenshot. */
 .match-screen {
-  --detail: translateY(-1%);
-  width: 78%;
-  top: 5.5%;
-  left: 7%;
-  border-radius: 2.6% / 6%;
-  transform: rotate(-2.25deg);
-  box-shadow: 0 .48cqw .18cqw #859cc1, .25cqw 1.3cqw 2cqw #213d8e40;
+  --detail: translate(4cqw, 4cqh);
+  --window: 44% 35% 26% 36%;
+  --shadow: translate(.5%, 9.8%) scale(.29, .307);
+  width: 80cqh;
+  transform-origin: 50.5% 59%;
+  transform: translate(calc(6cqw + 1.1cqh), 3.55cqh) rotate(-5.5deg) scale(3.125);
 }
-.team-frame {
+.match-screen .dashboard-detail {
+  top: 41.5%;
+  left: 34.4%;
+  width: 32%;
+}
+/* x100 y446 is the left center of row one on the 1956 × 1108 panel. */
+.team-screen {
+  --detail: translate(calc(96cqw - 100cqh), 39cqh);
+  --window: 24.6% 5.1% 44.1%;
+  --shadow: translate(0, -8.8%) scale(.898, .324);
+  width: 100cqh;
+  transform-origin: 5.1% 40.25%;
+  transform: translate(calc(25cqw - 5.1%), calc(66.5cqh - 40.25%))
+    rotate(-5.5deg) scale(2.7);
+}
+.team-screen .dashboard-detail {
+  top: 20.76%;
+  left: 3.99%;
+  width: 92.02%;
+}
+/* Open each crop as its sheet shrinks. Move the shadow with it, without a
+   filter that would resample the demo's small type on a 1x display. */
+.dashboard-scene {
+  --unfold: var(--art-time) var(--crop-ease, cubic-bezier(.17, 1, .2, 1));
+}
+.dashboard-panel {
+  width: 100%;
+  border-radius: 3% / 6%;
+  clip-path: inset(var(--aperture, var(--window)) round 3% / 6%);
+  transition: clip-path var(--unfold);
+}
+.match-screen::before, .team-screen::before {
+  content: "";
   position: absolute;
   inset: 0;
-  filter: drop-shadow(0 .55cqw .1cqw #7e90b3) drop-shadow(.2cqw 1.2cqw 1.75cqw #10286657);
+  border-radius: 3% / 6%;
+  box-shadow:
+    0 .18cqh #f7fcff, 0 .34cqh #94afd6, 0 .54cqh #d6e5ff, 0 .78cqh #778ebb,
+    0 1.35cqh 1.5cqh #0b265449, .35cqh 2.35cqh 3.6cqh #18366669;
+  transform: var(--projection, var(--shadow));
+  transition: transform var(--unfold);
 }
-/* One result occupies x100-1856, y268-626 in the 1956 × 1108 demo. Frame it
-   at half the plate height, then pull back to show the complete panel. */
-.team-screen {
-  --detail: translate(calc(94cqw - var(--results-left) - 65.8cqh), var(--results-shift)) scale(.3);
-  max-width: none;
-  width: 264cqh;
-  top: 9cqh;
-  left: calc(var(--results-left) - 13.4cqh);
-  transform-origin: left top;
-  transform: rotate(-2.25deg);
-  clip-path: inset(24% 5% 43.4% 5% round 2.15cqh);
+.dashboard-detail {
+  position: absolute;
+  opacity: var(--relief, 1);
+  transition: opacity .16s ease calc(.35s * var(--relief, 1));
 }
 .dashboard-scene .label {
   position: absolute;
   left: 5%;
-  bottom: 8%;
-  color: #1c3152;
-  font-size: .675rem;
+  bottom: 7%;
+  color: #142644;
+  font-size: clamp(.8125rem, 2.1cqw, .875rem);
 }
-/* The wider pair needs room for the last row of the schedule above both results. */
-@container (aspect-ratio > 1.4) {
-  .dashboard-scene { --results-left: 29cqw; --results-shift: 41cqh; }
-  .match-screen { width: 67%; top: 5%; left: 5%; }
+/* Allow for the approaching sheet as well as its resting position.
+   At large text sizes give the qualifier a line below both sheets. */
+@container (width < 36rem) {
+  .dashboard-scene .label { width: min-content; overflow-wrap: normal; }
 }
-@container (width < 20rem) {
-  .dashboard-scene { --results-left: max(22cqw, 3.75rem); }
-  .dashboard-scene .label { max-width: 6ch; }
+@container (width < 17rem) {
+  .dashboard-scene { bottom: 1.5rem; container-type: size; }
+  .dashboard-scene .label { width: max-content; bottom: -1.2rem; color: var(--carbon); }
+}
+/* The side-by-side layout on short phones gives the art a taller crop.
+   Leave room for the demo label at both ends of the move. */
+@container (aspect-ratio < 1.28) {
+  .team-screen {
+    --detail: translate(calc(96cqw - 84.8cqh), 42.35cqh) rotate(0deg) scale(.84);
+    transform: translate(calc(29cqw - 5.1%), calc(67cqh - 40.25%))
+      rotate(-5.5deg) scale(2.38);
+  }
 }
 .art-produce { background-color: #efac8c; }
 .produce-scene {
@@ -277,58 +356,108 @@
   transform-origin: 40% 55%;
 }
 .art-broadcast { background: #101217; container-type: size; }
+/* Slice the 1440px monitor at the glass. The screen can change height
+   without stretching the knobs, tally light or meter. */
+.broadcast-scene {
+  border: solid transparent;
+  border-width: 5.28cqw 4.93cqw 12.99cqw;
+  border-image: url("/art/program-monitor.webp") 76 71 187 fill;
+}
+.broadcast-display {
+  position: absolute;
+  inset: 0;
+  border-radius: .5cqw;
+  overflow: hidden;
+  background: #101117;
+  mix-blend-mode: screen;
+}
+.broadcast-display::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: repeating-linear-gradient(#01030c12 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 1.4cqw .24cqw #020305;
+}
 .broadcast-controls {
   --detail: none;
   position: absolute;
-  width: 246%;
-  max-width: none;
-  transform-origin: 15% 18%;
-  transform: scale(1.12);
-  transition: transform .88s var(--fluid);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  transition: transform var(--art-time) var(--fluid);
 }
 .broadcast-program {
   position: absolute;
-  inset: -1px;
-  background: #070715;
+  inset: 0;
+  background: #03040f;
   clip-path: inset(0);
   transition: clip-path .72s var(--fluid);
 }
-/* Center the headset at x960 on the original 1280 × 720 broadcast.
-   Keep the top of the arch just below the frame on every card ratio. */
+/* A second lazy crop of the same 1280 × 720 frame. Inset the station
+   mark by four source pixels so downsampling can't pull in the backdrop. */
+.broadcast-ident {
+  position: absolute;
+  left: 5.7%;
+  top: 10.4%;
+  width: 29.5%;
+  aspect-ratio: 266 / 48;
+  overflow: hidden;
+}
+.broadcast-ident img {
+  position: absolute;
+  left: -31.58%;
+  top: -100%;
+  width: 481.2%;
+  max-width: none;
+}
 .broadcast-caster {
   position: absolute;
-  width: 100%;
-  height: max(136cqh, 112cqw);
-  top: 7%;
-  transform: translateY(-29.3%);
-  object-fit: cover;
-  object-position: right top;
-  mask-image: linear-gradient(transparent 27.9%, black 29.6%);
+  width: 132%;
+  max-width: none;
+  right: -5%;
+  bottom: -8.4%;
+  mask-image: linear-gradient(transparent 24%, black 31%);
 }
 .broadcast-score {
   position: absolute;
-  bottom: 7%;
-  left: 22%;
-  width: 56%;
-  box-shadow: 0 2px var(--accent), 0 .68cqw 2.4cqw #0008;
+  left: 5.7%;
+  bottom: 10.8%;
+  width: 49.6%;
+  box-shadow: 0 .3cqw var(--accent), 0 .85cqw 2cqw #07080a70;
+}
+@container (aspect-ratio < 1.28) {
+  .broadcast-controls { object-fit: contain; background: #1d1e22; }
+  .broadcast-caster { width: 156%; right: -11%; bottom: -4.5%; }
+  .broadcast-ident { top: 9%; width: 34%; }
 }
 
 /* Keyboard users can inspect every detail even on a touch screen. */
 @media (hover: hover) {
   .embossed::after { background-image: var(--reflection); }
-  .art-target:hover :is(.embossed, .hardback, .source-print, .produce-scene, .dashboard-scene img, .broadcast-controls) {
+  .art-target:hover :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .broadcast-controls) {
     transform: var(--detail);
   }
   .art-target:hover .embossed::after { opacity: .62; }
-  .art-target:hover .team-screen { clip-path: inset(0 round 3% / 6%); }
+  .art-target:hover .dashboard-scene {
+    --aperture: 0%;
+    --projection: none;
+    --relief: 0;
+    --crop-ease: cubic-bezier(.3, .2, .2, 1);
+  }
   .art-target:hover .broadcast-program { clip-path: inset(0 100% 0 0); }
 }
-.art-target:has(:focus-visible) :is(.embossed, .hardback, .source-print, .produce-scene, .dashboard-scene img, .broadcast-controls) {
+.art-target:has(:focus-visible) :is(.embossed, .hardback, .source-print, .produce-scene, .team-screen, .match-screen, .broadcast-controls) {
   transform: var(--detail);
 }
 .art-target:has(:focus-visible) .embossed::after {
   background-image: var(--reflection);
   opacity: .62;
 }
-.art-target:has(:focus-visible) .team-screen { clip-path: inset(0 round 3% / 6%); }
+.art-target:has(:focus-visible) .dashboard-scene {
+  --aperture: 0%;
+  --projection: none;
+  --relief: 0;
+  --crop-ease: cubic-bezier(.3, .2, .2, 1);
+}
 .art-target:has(:focus-visible) .broadcast-program { clip-path: inset(0 100% 0 0); }

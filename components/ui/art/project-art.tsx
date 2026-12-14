@@ -2,8 +2,13 @@ import Image from "next/image";
 import { LogoStage } from "@/components/ui/logo-stage";
 import type { ProductArt } from "@/lib/profile";
 import hardcover from "@/public/art/papriko-hardcover.webp";
+import matchDial from "@/public/art/match-dial.webp";
+import countdown from "@/public/art/match-countdown.webp";
+import teamForm from "@/public/art/match-form.webp";
 import team from "@/public/art/team.webp";
 import tomatoes from "@/public/art/tomatoes.webp";
+import caster from "@/public/art/studio-caster.webp";
+import scenes from "@/public/art/studio-scenes.webp";
 
 interface ArtProps {
     art: ProductArt;
@@ -19,6 +24,7 @@ export function ProjectArt({ art, feature = false }: ArtProps) {
 
     return (
         <div className={`art art-${art}`}>
+            {art === "dashboard" && <Image className="match-dial" src={matchDial} alt="" fill unoptimized />}
             <div className="art-motion">
                 {(art === "world-cup" || art === "riddle") && <LogoStage art={art} sizes={sizes} />}
                 {art === "books" && (
@@ -43,21 +49,25 @@ export function ProjectArt({ art, feature = false }: ArtProps) {
                 )}
                 {art === "dashboard" && (
                     <div className="dashboard-scene">
-                        <Image
-                            className="match-screen"
-                            src="/art/matches.webp"
-                            alt="Enkelt.ai demo schedule showing a match countdown and a scrim"
-                            width={1450}
-                            height={588}
-                            unoptimized
-                        />
-                        <div className="team-frame">
+                        <div className="match-screen">
                             <Image
-                                className="team-screen"
-                                src={team}
-                                alt="Sample team results in the Enkelt.ai dashboard"
+                                className="dashboard-panel"
+                                src="/art/matches.webp"
+                                alt="Enkelt.ai demo schedule showing a match countdown and a scrim"
+                                width={1450}
+                                height={588}
                                 unoptimized
                             />
+                            <Image className="dashboard-detail" src={countdown} alt="" unoptimized />
+                        </div>
+                        <div className="team-screen">
+                            <Image
+                                className="dashboard-panel"
+                                src={team}
+                                alt="Sample results and recent form for Riddle Main and Riddle Academy in the Enkelt.ai demo"
+                                unoptimized
+                            />
+                            <Image className="dashboard-detail" src={teamForm} alt="" unoptimized />
                         </div>
                         <span className="label">Demo data</span>
                     </div>
@@ -74,31 +84,32 @@ export function ProjectArt({ art, feature = false }: ArtProps) {
                 )}
                 {art === "broadcast" && (
                     <div className="broadcast-scene">
-                        <Image
-                            className="broadcast-controls"
-                            src="/art/control-room.webp"
-                            alt="GGWP Studio scene controls with the studio on air"
-                            width={2400}
-                            height={1500}
-                            sizes="(min-width: 1500px) 1150px, (min-width: 752px) 74vw, 210vw"
-                        />
-                        <div className="broadcast-program">
+                        <div className="broadcast-display">
                             <Image
-                                className="broadcast-caster"
-                                src="/art/studio-caster.webp"
-                                alt="GGWP Studio virtual commentator wearing a headset"
-                                width={1280}
-                                height={720}
+                                className="broadcast-controls"
+                                src={scenes}
+                                alt="GGWP Studio scene controls with the studio on air"
                                 unoptimized
                             />
-                            <Image
-                                className="broadcast-score"
-                                src="/art/studio-tie.webp"
-                                alt="GGWP demo score showing FJG and NLE tied 1-1"
-                                width={380}
-                                height={84}
-                                unoptimized
-                            />
+                            <div className="broadcast-program">
+                                <Image
+                                    className="broadcast-caster"
+                                    src={caster}
+                                    alt="GGWP Studio’s virtual commentator on an illustrated broadcast monitor"
+                                    unoptimized
+                                />
+                                <span className="broadcast-ident">
+                                    <Image src={caster} alt="" unoptimized />
+                                </span>
+                                <Image
+                                    className="broadcast-score"
+                                    src="/art/studio-tie.webp"
+                                    alt="GGWP demo score showing FJG and NLE tied 1-1"
+                                    width={380}
+                                    height={84}
+                                    unoptimized
+                                />
+                            </div>
                         </div>
                     </div>
                 )}
