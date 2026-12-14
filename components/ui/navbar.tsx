@@ -20,6 +20,10 @@ const links = [
     { label: "Contact", id: "contact" },
 ];
 
+function readingLine() {
+    return Math.min(window.innerHeight * 0.35, 300);
+}
+
 function SectionLink({
     id,
     onHome,
@@ -54,6 +58,7 @@ export function Navbar() {
     const onHome = path === "/";
     const dialog = useRef<HTMLDialogElement>(null);
     const closeButton = useRef<HTMLButtonElement>(null);
+    const place = useRef<{ section: HTMLElement; top: number; progress: number; width: number } | null>(null);
     // Skip the offscreen dial and artwork on first paint. Once opened,
     // keep them mounted through the exit transition and subsequent visits.
     const [menuState, setMenuState] = useState<"idle" | "open" | "closed">("idle");
@@ -71,7 +76,17 @@ export function Navbar() {
         let frame = 0;
         const read = () => {
             frame = 0;
-            const line = Math.min(window.innerHeight * 0.35, 300);
+            const line = readingLine();
+            // Rotation can shorten the gallery by several screens. Keep a
+            // visible heading in place, or follow the reader into the chapter.
+            const saved = menu?.open && place.current;
+            if (saved && saved.width !== window.innerWidth) {
+                saved.width = window.innerWidth;
+                const { top, height } = saved.section.getBoundingClientRect();
+                const target = saved.top < 0 ? line - saved.progress * height : Math.min(saved.top, line - 1);
+                const delta = top - target;
+                if (Math.abs(delta) >= 1) window.scrollBy({ top: Math.round(delta), behavior: "instant" });
+            }
             const bottom = Math.ceil(window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2;
             const section = sections.findLast((s) => s.getBoundingClientRect().top <= line);
             const active = onHome && bottom ? "contact" : section?.id ?? "";
@@ -113,6 +128,14 @@ export function Navbar() {
     const show = (event: React.MouseEvent<HTMLButtonElement>) => {
         const menu = dialog.current;
         if (!menu) return;
+        const section = onHome && window.scrollY > 0 && document.getElementById(current || "top");
+        if (section) {
+            const { top, height } = section.getBoundingClientRect();
+            const progress = (readingLine() - top) / height;
+            place.current = { section, top, progress, width: window.innerWidth };
+        } else {
+            place.current = null;
+        }
         event.currentTarget.focus({ preventScroll: true });
         menu.showModal();
         menu.scrollTop = 0;
@@ -126,9 +149,10 @@ export function Navbar() {
             <nav className="wrap main-nav" aria-label="Main">
                 <Wordmark onHome={onHome} />
                 <ul className="nav-list">
-                    {links.slice(0, -1).map(({ label, id }) => (
+                    {links.slice(0, -1).map(({ label, id }, index) => (
                         <li key={id}>
                             <SectionLink id={id} onHome={onHome} aria-current={id === current ? "location" : undefined}>
+                                <span aria-hidden="true" className="nav-number">0{index + 1}</span>
                                 {label}
                             </SectionLink>
                         </li>
@@ -149,6 +173,7 @@ export function Navbar() {
                         className="menu-trigger"
                         onClick={show}
                     >
+                        <span className="menu-caption">Menu</span>
                         <span className="menu-lines" aria-hidden="true" />
                     </button>
                 </div>
@@ -165,6 +190,7 @@ export function Navbar() {
                     <div className="menu-top">
                         <Wordmark onHome={onHome} onClick={close} />
                         <button ref={closeButton} className="menu-trigger" type="button" aria-label="Close menu" onClick={close}>
+                            <span className="menu-caption">Close</span>
                             <span className="menu-lines" aria-hidden="true" />
                         </button>
                     </div>

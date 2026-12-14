@@ -64,16 +64,14 @@
   min-height: 44px;
   font-size: clamp(1rem, .9rem + .42vw, 1.35rem);
   line-height: 1.05;
-  font-weight: 590;
-  letter-spacing: -.042em;
+  font-weight: 620;
+  letter-spacing: -.044em;
 }
-.brand-mark {
+.wordmark .brand-mark {
   width: clamp(1.9rem, 2.55vw, 2.7rem);
   height: auto;
   color: var(--accent);
-}
-/* Advance by a single blade per chapter. The home link turns back to twelve. */
-.wordmark .brand-mark {
+  /* Advance one blade per chapter. The home link turns back to twelve. */
   transform: rotate(calc(var(--nav-chapter, 0) * 15deg));
   transition: transform var(--role-time) var(--fluid);
 }
@@ -92,40 +90,72 @@
 .wordmark:focus-visible > span::after,
 .site-header .text-link:focus-visible::before { transform: scaleX(1); transform-origin: left; }
 .wordmark:active .brand-mark { scale: .92; }
-.nav-list { display: none; justify-content: center; gap: clamp(1.94rem, 2.45vw, 2.65rem); }
+.nav-list { display: none; justify-content: center; gap: clamp(2rem, 2.45vw, 2.65rem); }
 .nav-list a {
   display: inline-flex;
   align-items: center;
   position: relative;
   min-height: 44px;
   min-width: 44px;
-  padding-inline: 1.2rem .35rem;
-  margin-inline: -1.2rem -.35rem;
+  padding-inline: 1.25rem .25rem;
+  margin-inline: -1.25rem -.25rem;
   color: var(--action-ink, var(--ink-soft));
-  font-size: clamp(.925rem, 1.1vw, 1.05rem);
-  font-weight: 505;
-  letter-spacing: -.024em;
-  transition: color var(--link-time);
+  font-size: clamp(.95rem, 1.23vw, 1.15rem);
+  font-weight: 565;
+  letter-spacing: -.033em;
 }
-/* The pointer marks the chapter. Hover adds a rule under the label. */
+/* The current chapter trades its folio for the portrait's index hand.
+   Both sit in the link's padding so the underline only follows the title. */
+.nav-number {
+  display: none;
+  position: absolute;
+  left: .5rem;
+  width: 1rem;
+  text-align: center;
+  font: 550 .75rem/1 var(--mono);
+  letter-spacing: -.025em;
+  color: var(--action-ink, var(--muted));
+  transition: color var(--link-time), transform var(--link-time) var(--out);
+  transform: translateX(calc(-.125rem * var(--engaged, 0)));
+}
+/* Preview a destination with the same open ring as the menu's dial. */
+.nav-number::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  border: 1px solid;
+  border-radius: 50%;
+  translate: -50% -50%;
+  transform: scale(calc(.75 + .25 * var(--engaged, 0)));
+  opacity: var(--engaged, 0);
+  transition: transform .32s var(--out), opacity var(--link-time);
+}
+@container (width >= 68rem) {
+  .nav-list a { padding-inline-start: 2rem; margin-inline-start: -.5rem; }
+  .nav-list a:not([aria-current]) .nav-number { display: block; }
+}
 .nav-list a[aria-current]::before, .nav-contact[aria-current]::after {
   position: absolute;
   content: "";
   top: 50%;
-  right: calc(100% - .8rem);
+  left: .5rem;
   translate: 0 -50%;
   animation: nav-index .34s var(--out);
 }
 .nav-list a[aria-current] { color: var(--action-ink, var(--ink)); }
 .nav-list a[aria-current]::before, .nav-contact[aria-current]::after, .config-index::after {
-  width: .75rem;
-  height: .375rem;
-  border: none;
-  border-radius: 0;
-  background: radial-gradient(circle at 25% 50%, var(--carbon) .0625rem, transparent .08rem), var(--accent);
-  clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%);
+  width: 1rem;
+  height: .5rem;
+  background: radial-gradient(circle at 25% 50%, var(--carbon) 8%, transparent 12%), var(--accent);
+  clip-path: polygon(0 0, 72% 0, 100% 50%, 72% 100%, 0 100%);
 }
-.nav-contact[aria-current]::after { right: calc(100% + .4rem); }
+.nav-contact[aria-current]::after { left: auto; right: calc(100% + .45em); }
+@container (width < 68rem) {
+  .nav-list a[aria-current]::before { left: 0; width: .875rem; height: .4375rem; }
+}
 @keyframes nav-index {
   from { opacity: 0; transform: translateX(-.32rem) scaleX(.5); }
 }
@@ -134,27 +164,30 @@
   .wordmark:hover > span::after { transform: scaleX(1); transform-origin: left; }
 }
 .nav-actions {
-  --disc-size: 1.6em;
+  --disc-size: 1.7em;
+  --disc-gap: .6em;
   justify-content: flex-end;
-  gap: clamp(1.4rem, 2.15vw, 2.3rem);
+  gap: clamp(1.9rem, 2.4vw, 2.5rem);
 }
+.nav-actions .text-link { min-height: clamp(44px, 2.75rem, var(--header) - 12px); }
 .quick-cv {
   min-width: 44px;
-  font-size: clamp(.925rem, 1.025vw, .98rem);
-  color: var(--accent);
-  gap: .28em;
+  font-size: clamp(.95rem, 1.09vw, 1.02rem);
+  font-weight: 540;
+  letter-spacing: -.026em;
+  color: var(--action-ink, var(--ink-soft));
+  gap: .32em;
   transition: color var(--link-time), transform .4s var(--out), opacity .25s, visibility .3s;
 }
-.cv-verb, .nav-contact { display: none; }
-.quick-cv::before { right: 1.48em; }
+.cv-verb, .menu-caption { display: none; }
 .quick-cv[data-visible="false"] { visibility: hidden; opacity: 0; transform: translateY(-5px); }
 .nav-contact {
-  gap: .62em;
-  font-size: clamp(1rem, 1.19vw, 1.12rem);
-  font-weight: 570;
-  letter-spacing: -.025em;
+  gap: var(--disc-gap);
+  font-size: clamp(1rem, 1.23vw, 1.15rem);
+  font-weight: 605;
+  letter-spacing: -.033em;
 }
-.nav-contact::before { right: calc(var(--disc-size) + .62em); }
+.nav-contact::before { right: calc(var(--disc-size) + var(--disc-gap)); }
 .nav-arrow {
   display: grid;
   place-items: center;
@@ -173,22 +206,13 @@
   height: 1.02em;
   stroke-width: 2.2;
 }
-.quick-cv .nav-arrow svg { --arrow-x: 0%; }
-/* At phone widths the CV is the only quick action. Give it the disc
-   in place of Contact while there's room for a full-size label. */
-@container (19rem <= width < 28rem) {
-  .quick-cv { font-size: 1rem; gap: .5em; color: var(--action-ink, var(--ink)); }
-  .quick-cv::before { right: calc(var(--disc-size) + .5em); }
-}
-@container not (19rem <= width < 28rem) {
-  .quick-cv .nav-arrow { display: contents; color: inherit; }
-  .quick-cv .nav-arrow svg { width: 1.2em; height: 1.2em; stroke-width: 1.9; --arrow-y: 18%; }
-}
 .menu-trigger {
   min-width: 44px;
   min-height: 44px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
   margin-right: -9px;
   border-radius: 50%;
   transition: color .22s;
@@ -210,6 +234,7 @@
   transition: transform .32s var(--out);
 }
 .menu-lines::after { transform: translateY(4px) scaleX(.76); }
+.main-nav .menu-trigger:focus-visible .menu-lines::after { transform: translateY(4px); }
 @media (hover: hover) {
   .menu-trigger:hover { color: var(--accent); }
   .main-nav .menu-trigger:hover .menu-lines::after { transform: translateY(4px); }
@@ -221,25 +246,61 @@
   .menu-top .menu-lines::after { transform: translateY(4px) scaleX(.76); }
 }
 
-@container (width >= 28rem) {
-  .nav-contact { display: inline-flex; }
-  .quick-cv { color: var(--action-ink, var(--ink-soft)); font-weight: 500; }
-}
 @container (width >= 32rem) { .cv-verb { display: inline; } }
+@media (min-height: 23rem) {
+  @container (width >= 38rem) {
+    .site-header .menu-trigger {
+      margin-right: 0;
+      border-radius: .2rem;
+      font-weight: 555;
+      font-size: 1rem;
+      letter-spacing: -.025em;
+    }
+    .menu-trigger:focus-visible { outline-offset: 4px; }
+    .menu-caption { display: block; }
+  }
+}
 @container header (width >= 64rem) {
-  /* Reserve the first link's extended hit area even with wide text spacing. */
-  .main-nav { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 1.875rem; }
+  .main-nav { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 2rem; }
   .nav-list { display: flex; }
   .main-nav .menu-trigger { display: none; }
 }
-@container header (width < 20rem) {
-  .skip:focus + .main-nav .nav-actions { opacity: 0; pointer-events: none; }
+/* At the first desktop sizes the five links need room for wide text spacing. */
+@container header (min-width: 64rem) and (max-width: 67.99rem) {
+  .cv-verb { display: none; }
 }
-@container (width < 19rem) {
-  .wordmark { font-size: min(1rem, 5.6cqw); gap: min(.35rem, 2cqw); }
-  .wordmark .brand-mark { width: 10cqw; }
-  .nav-actions { gap: min(.4rem, 2.4cqw); }
-  .quick-cv { font-size: min(.925rem, 5.5cqw); }
+@container (width < 28rem) {
+  /* Keep both name lines and all three tap targets fixed as the CV appears. */
+  .wordmark { font-size: min(1rem, 5cqw); gap: min(.45rem, 1.75cqw); line-height: 1; }
+  .wordmark > span { width: min-content; }
+  .wordmark .brand-mark { width: min(2.15rem, 9cqw); }
+  .nav-actions {
+    container: dock / inline-size;
+    flex: 1;
+    max-width: 12.875rem;
+    justify-content: space-between;
+    --disc-gap: .42em;
+    gap: 2px;
+  }
+  .nav-contact { font-size: .97rem; }
+  .nav-contact[aria-current]::after { width: .875em; height: .4375em; }
+  /* Short screens can reach Contact before the footer takes over the CV. */
+  .quick-cv[data-visible="true"] + .nav-contact[aria-current]::after { display: none; }
+  .quick-cv[data-visible="true"] + .nav-contact[aria-current]::before { transform: scaleX(1); }
+  .quick-cv { gap: .2em; }
+}
+@container dock (width < 12rem) {
+  .nav-contact { color: var(--accent); font-size: min(1rem, 9cqw); }
+  .nav-contact .nav-arrow { display: none; }
+  .nav-contact::before { right: 0; }
+  .quick-cv { font-size: min(.95rem, 9.5cqw); margin-left: clamp(0px, 65cqw - 102px, 19px); }
+}
+@container (width < 17.5rem) {
+  .wordmark .brand-mark { display: none; }
+  .wordmark { font-size: min(1rem, 5.75cqw); }
+}
+@container header (width < 28rem) {
+  .skip:focus + .main-nav .nav-actions { opacity: 0; pointer-events: none; }
 }
 
 html:has(.nav-sheet[open]) { overflow: hidden; }
@@ -454,6 +515,8 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
   text-wrap: balance;
 }
 .menu-feature .stack { align-items: center; }
+/* A two-position change must leave a gap beside the small print mid-wipe. */
+.menu-feature .stack:not([aria-hidden]) .variant { translate: calc(var(--travel) * .125rem) 0; }
 .menu-feature .art { aspect-ratio: 1.44; }
 .menu-feature svg {
   width: 1.2em;
@@ -553,6 +616,9 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
   .menu-tools { margin-block: 0; }
   .menu-role .config-small .cfg-seg, .menu-bottom .text-link { font-size: clamp(.78rem, 1.85vw, 1rem); }
   .menu-bottom { --foot: env(safe-area-inset-bottom); }
+  @container tools (width >= 13rem) {
+    .menu-tools .menu-bottom { display: flex; }
+  }
   .menu-feature { grid-template-columns: 25% 1fr auto; gap: .6rem; font-size: clamp(1rem, 2.1vw, 1.375rem); }
   .menu-feature .note { font-size: clamp(.8125rem, 1.72vw, 1rem); }
   /* Enlarged text can leave less than a phone's width in each column. */
@@ -569,18 +635,18 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
   .chapter-scale .label { padding-right: .4rem; }
   .menu-copy svg { display: none; }
 }
-@media (min-width: 31.25rem) and (height < 24rem) {
+@media (min-width: 31.25rem) and (max-height: 23.99rem) {
   /* Leave space around the 44px links for the full focus outline. */
   .menu-top { height: 3.25rem; }
-  .menu-top .wordmark:focus-visible, .menu-cases:focus-visible { outline-offset: 2px; }
+  .menu-top :focus-visible, .menu-cases:focus-visible { outline-offset: 2px; }
 }
-@media (min-width: 31.25rem) and (height < 23rem) {
+@media (min-width: 31.25rem) and (max-height: 22.99rem) {
   @container header (width >= 27rem) {
     .menu-index { position: static; }
     .menu-cases { position: absolute; right: calc(var(--edge) + 3.75rem); top: .25rem; z-index: 2; }
   }
 }
-@media (min-width: 31.25rem) and (height < 22.5rem) {
+@media (min-width: 31.25rem) and (max-height: 22.49rem) {
   .menu-feature .note { display: none; }
   .menu-feature { min-height: 44px; }
 }
@@ -590,6 +656,7 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
 }
 
 .config {
+  --config-mark: var(--accent);
   container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -616,21 +683,20 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
 .config-index::after {
   content: "";
   position: absolute;
-  width: .675rem;
-  top: auto;
-  bottom: .15rem;
+  width: .8125rem;
+  height: .4375rem;
+  bottom: .1875rem;
   left: 50%;
   translate: -50% 0;
   rotate: -90deg;
-  box-shadow: none;
 }
 .cfg-seg {
   position: relative;
   min-height: 3.35rem;
   color: var(--muted);
   font-size: clamp(.8125rem, 1.24vw, 1.125rem);
-  letter-spacing: -.025em;
-  font-weight: 520;
+  letter-spacing: -.03em;
+  font-weight: 555;
   padding: .5rem .125rem .78rem;
   line-height: 1.25;
   text-wrap: balance;
@@ -647,7 +713,7 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
   width: .5rem;
   height: .5rem;
   border-radius: 50%;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--config-mark);
   background: var(--raised);
   transform: scale(0);
   transition: transform .28s var(--out);
@@ -677,6 +743,10 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
     --canvas: Canvas;
   }
   .scroll-progress, .config-index::after { background: Highlight; }
+  .nav-list a[aria-current]::before, .nav-contact[aria-current]::after {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
   .cfg-seg[aria-checked="true"], .menu-index [aria-current], .main-nav [aria-current] {
     text-decoration: underline;
     text-underline-offset: .18em;
