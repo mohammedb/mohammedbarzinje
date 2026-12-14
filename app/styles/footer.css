@@ -1,9 +1,16 @@
+.contact, .footer { --footer-pad: clamp(1.85rem, 2.8vw, 3rem); }
 .contact {
   --wheel: min(64vw, 62rem);
   --rise: calc(var(--wheel) * .398);
   --base: clamp(4rem, 4.9vw, 5.5rem);
-  --headroom: clamp(3rem, 3.5vw, 4rem);
+  --headroom: clamp(3rem, 4.2vw, 4.5rem);
   --address-gap: 1rem;
+  /* Finish a short window on one spread. On tall screens let the FAQ
+     stay in view instead of stretching the space around the invitation. */
+  --footer-height: calc(2 * var(--footer-pad) + 2.75rem);
+  --contact-limit: 58rem;
+  display: flex;
+  min-height: min(var(--contact-limit), 100svh - var(--header) - var(--footer-height));
   padding: var(--headroom) 0 var(--base);
   /* Let the header cover part of the lead-in on a direct jump to Contact. */
   scroll-margin-top: min(0px, 1.25rem - var(--headroom));
@@ -11,7 +18,12 @@
   isolation: isolate;
   overflow: clip;
 }
-.contact .wrap { container-type: inline-size; }
+.contact .wrap {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+}
 .contact-head, .contact-availability, .contact-actions, .footer-id, .footer nav {
   display: flex;
   align-items: center;
@@ -31,26 +43,31 @@
   border-radius: 50%;
   background: currentColor;
 }
-.contact h2 {
-  font-size: 10.8cqw;
+/* Fit the ink to the wrap. The slanted s needs a little more space than
+   a straight word break, especially when it closes the first line. */
+#contact-title {
+  font-size: 10.46cqw;
   font-weight: 555;
   line-height: 1;
   letter-spacing: var(--display-track);
+  text-indent: -.035em;
   margin: .24em 0 .41em -.045em;
 }
-.contact h2 em { font-size: 1.18em; line-height: 1; margin-inline: .015em; }
+#contact-title em { font-size: 1.18em; line-height: 1; margin-inline: .064em .015em; }
 .contact-body {
   position: relative;
   align-content: start;
   min-height: calc(var(--rise) - var(--base));
 }
 .contact-body .intro, .contact-direct { grid-column: 1 / 6; }
-.contact-body .intro { max-width: 21.5em; text-wrap: balance; }
+.contact-body .intro { max-width: 21.5em; }
+.contact-body .intro p { text-wrap: balance; }
 .contact-body .intro span { display: inline-block; max-width: 100%; }
+.contact-body .intro strong { font-weight: 640; }
 .contact-actions { margin-top: clamp(1.65rem, 2.6vw, 2.75rem); }
 .contact-actions .btn-dark {
+  --rim: .75rem;
   font-size: clamp(1.125rem, 1.6vw, 1.625rem);
-  min-height: 4.5rem;
   padding-inline-start: 1.9rem;
   gap: 2.6rem;
 }
@@ -95,6 +112,9 @@
   width: var(--wheel);
   max-width: none;
 }
+@media (min-width: 72rem) and (orientation: landscape) {
+  .contact-dial { translate: -50% 105%; }
+}
 .contact-print, .brief-stamp path {
   rotate: calc((var(--role-index) - 1) * 15deg);
   transition: rotate var(--role-motion);
@@ -111,7 +131,7 @@
   }
 }
 @keyframes ink-flutes {
-  from { stroke-dasharray: 54 46; stroke-dashoffset: 27; }
+  from { stroke-dasharray: 36 64; stroke-dashoffset: 18; }
 }
 /* Point in the same direction as the email arrow. */
 .contact-direct:has(.btn-dark:focus-visible) + .contact-dial .contact-print { rotate: 45deg; }
@@ -127,6 +147,8 @@ html:has(.brief[open]) { overflow: hidden; }
   --accent: var(--lime);
   container-type: inline-size;
   --inset: clamp(1.25rem, 5vw, 2.75rem);
+  /* Keep all six fields above the copy bar on a short laptop. */
+  --brief-gap: clamp(.5rem, 6.25svh - 2.375rem, 1rem);
   width: min(43rem, 100% - 2rem);
   max-width: none;
   max-height: calc(100dvh - 2rem);
@@ -142,18 +164,18 @@ html:has(.brief[open]) { overflow: hidden; }
   /* Keep the paper opaque as it settles over the large type behind it. */
   .brief[open] { animation: present-note .34s var(--out) backwards; }
   .brief[open]::backdrop { animation: dim-contact .26s ease-out; }
-  .brief[open] .brief-stamp path { animation: set-index var(--role-motion); }
+  .brief[open] .brief-stamp path { animation: align-stamp var(--role-motion); }
 }
 @keyframes present-note { from { transform: translateY(1rem) scale(.985); } }
 @keyframes dim-contact { from { opacity: 0; } }
-@keyframes set-index { from { transform: rotate(-24deg); } }
+@keyframes align-stamp { from { transform: rotate(-24deg); } }
 .brief-head, .brief-head h3 { display: flex; align-items: center; gap: 1rem; }
 .brief-head {
   justify-content: space-between;
-  padding: .68rem var(--inset);
+  padding: calc(.68 * var(--brief-gap)) var(--inset);
   border-bottom: 1px solid var(--line);
 }
-.brief-head .brand-mark { width: 1.8rem; color: var(--ink); }
+.brief-head .brand-mark { width: 1.8rem; height: auto; color: var(--ink); }
 .brief-head button {
   display: grid;
   place-items: center;
@@ -173,7 +195,7 @@ html:has(.brief[open]) { overflow: hidden; }
 .brief-head button:focus-visible, .brief-foot .btn-dark:focus-visible { color: var(--ink); background: var(--accent); }
 .brief-body {
   overflow-y: auto;
-  padding: 1.85rem var(--inset);
+  padding: calc(1.85 * var(--brief-gap)) var(--inset);
   overscroll-behavior: contain;
   scrollbar-color: var(--muted) transparent;
   scrollbar-width: thin;
@@ -195,7 +217,7 @@ html:has(.brief[open]) { overflow: hidden; }
 }
 .brief-note::selection, .brief-fields::selection { background-color: transparent; }
 .brief-identity {
-  --photo: clamp(3.25rem, 13cqw, 5.5rem);
+  --photo: clamp(3.25rem, 13cqw, 4.5rem + var(--brief-gap));
   min-height: var(--photo);
   position: relative;
   padding-right: calc(var(--photo) + 1rem);
@@ -234,13 +256,13 @@ html:has(.brief[open]) { overflow: hidden; }
 .brief-identity strong { color: var(--ink); font-weight: 560; }
 .brief-location { display: inline-block; }
 .brief-paragraph {
-  margin-top: .85rem;
+  margin-top: calc(.85 * var(--brief-gap));
   color: var(--ink-soft);
   line-height: 1.5;
   text-wrap: balance;
 }
 .brief-identity + .brief-paragraph {
-  margin-top: 1.5rem;
+  margin-top: calc(1.5 * var(--brief-gap));
   font-size: clamp(1.0625rem, 2.9cqw, 1.25rem);
   letter-spacing: -.024em;
   color: var(--ink);
@@ -249,15 +271,15 @@ html:has(.brief[open]) { overflow: hidden; }
 }
 .brief-fields {
   --key-width: 7.5rem;
-  margin-top: 1.35rem;
-  padding-top: 1.1rem;
+  margin-top: calc(1.35 * var(--brief-gap));
+  padding-top: calc(1.1 * var(--brief-gap));
   border-top: 1px solid var(--line);
 }
-.brief-fields + .brief-fields { margin-top: 1rem; }
+.brief-fields + .brief-fields { margin-top: var(--brief-gap); }
 .brief-field {
   padding-left: var(--key-width);
   white-space: normal;
-  line-height: 1.58;
+  line-height: 1.5;
 }
 .brief-key {
   display: inline-block;
@@ -272,7 +294,7 @@ html:has(.brief[open]) { overflow: hidden; }
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 1rem;
-  padding: 1.1rem var(--inset);
+  padding: calc(1.1 * var(--brief-gap)) var(--inset);
   border-top: 1px solid var(--line);
 }
 /* Keep the button still as feedback replaces a wrapping hint, even on repeat taps. */
@@ -320,12 +342,17 @@ html:has(.brief[open]) { overflow: hidden; }
   .brief-foot .btn { min-height: 44px; padding-block: .4rem; }
 }
 .footer {
-  padding-block: clamp(1.85rem, 2.8vw, 3rem);
+  padding-block: var(--footer-pad);
   align-items: center;
   font-size: var(--note-size);
 }
 .footer-id { grid-column: 1 / 5; gap: 1rem; }
-.footer-id .brand-mark { width: clamp(2rem, 3vw, 2.75rem); }
+.footer-id .brand-mark {
+  width: clamp(2rem, 3vw, 2.75rem);
+  height: auto;
+  color: var(--accent);
+  transition: transform var(--role-motion);
+}
 .footer-id p:first-child { font-weight: 530; letter-spacing: -.022em; }
 .footer-id p:last-child { color: var(--muted); font-size: max(.9375em, .84rem); margin-top: .12rem; }
 .footer nav { grid-column: 5 / 11; gap: 0 1rem; justify-content: space-between; flex-wrap: wrap; }
@@ -357,17 +384,20 @@ html:has(.brief[open]) { overflow: hidden; }
   .to-top:hover .top-disc { background: var(--accent); color: var(--accent-ink); }
   .footer:has(.to-top:hover) .brand-mark { transform: rotate(-45deg); }
 }
+@media (min-width: 100rem) and (min-height: 62rem) {
+  .contact { --wheel: min(64vw, 69rem); }
+}
 @media (min-width: 64rem) and (max-height: 59rem) and (min-aspect-ratio: 5/3),
-       (min-width: 64rem) and (max-height: 53rem) {
+       (min-width: 64rem) and (max-height: 49.99rem) {
+  .contact, .footer { --footer-pad: clamp(1.25rem, 10svh - 3.25rem, 2.5rem); }
   .contact { --wheel: min(64vw, 99svh, 62rem); --base: clamp(2rem, 9svh - 2rem, 3rem); --headroom: 2.25rem; --address-gap: .5rem; }
-  .contact h2 { margin-block: .16em .27em; }
+  #contact-title { margin-block: .16em .27em; }
   .contact-actions { margin-top: 1.25rem; }
-  .footer { padding-block: clamp(1.25rem, 10svh - 3.25rem, 2.5rem); }
 }
 @media (max-width: 71.99rem) {
   .contact { --base: 3rem; }
   .contact-body .intro { max-width: 17em; }
-  .contact-actions .btn-dark { gap: 1.6rem; min-height: 3.75rem; }
+  .contact-actions .btn-dark { --rim: .575rem; gap: 1.6rem; }
   .contact-actions .btn.btn-dark > svg { width: min(2.6rem, 52px); height: min(2.6rem, 52px); padding: min(.55rem, 11px); }
 }
 
@@ -375,47 +405,55 @@ html:has(.brief[open]) { overflow: hidden; }
 @media (max-width: 39.99rem), (orientation: portrait) {
   .contact {
     --wheel: min(111vw, 90rem);
-    --rise: clamp(max(4.5rem, 18vw), 100svh - 48vw - 32rem, 41vw);
+    --contact-limit: min(177vw, 90rem);
+    --rise: clamp(max(4.5rem, 19vw), 100svh - 48vw - 32rem, 41vw);
     --base: calc(var(--rise) + 1.2rem);
     --headroom: 2.25rem;
     --address-gap: .65rem;
   }
-  .contact h2 {
-    font-size: 18.75cqw;
+  #contact-title {
+    font-size: 18.18cqw;
+    line-height: 1.026;
     margin: .34em 0 .38em -.02em;
     text-indent: -.06em;
   }
+  #contact-title em { margin-inline-start: .09em; }
   /* Keep “the” on the second line even before the display fonts arrive. */
-  .contact h2 span { display: block; text-indent: 0; }
+  #contact-title span { display: block; text-indent: 0; }
   .contact-head { --label-size: .75rem; }
+  .contact-availability { letter-spacing: 0; }
   .contact-head .folio span::after { width: 1.2rem; }
   .contact-body .intro, .contact-direct { grid-column: 1 / -1; }
   .contact-body .intro { max-width: 23em; }
   .contact-body .intro .contact-place { display: inline; }
   .contact-actions { margin-top: 1.45rem; }
-  .contact-actions .btn.btn-dark { width: min(100%, 17.25rem); gap: 2rem; min-height: min(3.6rem, 80px); padding-left: 1.3rem; }
+  .contact-direct { --email-width: min(100%, 17.25rem); }
+  .contact-actions .btn.btn-dark { --rim: .625rem; gap: 2rem; padding-left: 1.3rem; }
   .contact-actions .btn.btn-dark > svg { width: min(2.35rem, 46px); height: min(2.35rem, 46px); }
   .copy-email { font-size: 1.0625rem; }
   .contact-dial { grid-column: 1 / -1; left: 50%; }
 }
 @media (orientation: portrait) and (min-width: 40rem) {
   .contact {
+    --contact-limit: min(128vw, 90rem);
     --rise: clamp(23vw, 100svh - 64vw - 21rem, min(39vw, 34rem));
     --base: calc(var(--rise) + min(6vw, 5rem));
     --headroom: var(--chapter-space);
   }
-  .contact h2 { margin-block: .3em .41em; }
+  #contact-title { margin-block: .3em .41em; }
   .contact-head { --label-size: .875rem; }
+  .contact-availability { letter-spacing: var(--status-track); }
   .contact-body { align-items: center; }
   .contact-body .intro { grid-column: 1 / 7; max-width: 17em; font-size: clamp(1.125rem, 2.7vw, 1.625rem); }
-  .contact-direct { grid-column: 7 / -1; justify-self: end; width: min(100%, clamp(18rem, 36.5vw, 20.5rem)); }
+  .contact-direct { --email-width: 100%; grid-column: 7 / -1; justify-self: end; width: min(100%, clamp(18rem, 40vw, 21rem)); }
   .contact-actions { margin-top: 0; }
-  .contact-actions .btn.btn-dark { width: 100%; min-height: 4.25rem; padding-left: 1.55rem; font-size: 1.3125rem; }
+  .contact-actions .btn.btn-dark { --rim: .75rem; padding-left: 1.55rem; font-size: 1.3125rem; }
   .contact-actions .btn.btn-dark > svg { width: 2.8rem; height: 2.8rem; }
   .copy-email { font-size: clamp(1rem, 2.23vw, 1.25rem); }
 }
 
 @media (max-width: 71.99rem), (orientation: portrait) {
+  .contact { --footer-height: 10rem; }
   .footer {
     grid-template-columns: minmax(0, 1fr) auto;
     container-type: inline-size;
@@ -435,8 +473,8 @@ html:has(.brief[open]) { overflow: hidden; }
   }
   @container (15rem <= width < 17rem) {
     .footer-id { gap: .38rem; font-size: .8125rem; }
-    .footer-id .brand-mark { width: 1.45rem; }
-    .footer .to-top { margin-right: -.6rem; }
+    .footer-id .brand-mark { width: 1.25rem; }
+    .footer .to-top { justify-content: flex-end; }
     .footer .to-top > span:first-child, .footer .to-top::before { display: none; }
     .footer nav { column-gap: .5rem; }
     .footer nav .text-link { gap: .25em; font-size: .84rem; }
@@ -449,16 +487,20 @@ html:has(.brief[open]) { overflow: hidden; }
   }
 }
 @media (max-width: 39.99rem) {
+  .contact { --footer-height: 10.75rem; }
   .footer { row-gap: .6rem; padding-block: 1rem max(.75rem, env(safe-area-inset-bottom)); }
   .footer nav { padding-top: .4rem; }
   @media (max-height: 50rem), (max-width: 24rem) {
-    .contact { --base: calc(var(--rise) + .75rem); --headroom: 1.75rem; --address-gap: .34rem; }
-    .contact h2 { margin-block: .24em .3em; }
+    .contact { --footer-height: 10rem; --base: calc(var(--rise) + .75rem); --headroom: 1.75rem; --address-gap: .34rem; }
+    #contact-title { margin-block: .24em .3em; }
     .contact-actions { margin-top: 1.1rem; }
-    .contact-actions .btn.btn-dark { min-height: 3.375rem; }
+    .contact-actions .btn.btn-dark { --rim: .5rem; }
     .footer { row-gap: .45rem; padding-block: .75rem max(.6rem, env(safe-area-inset-bottom)); }
     .footer nav { padding-top: .25rem; }
   }
+}
+@media (33.25rem <= width < 40rem) {
+  .contact { --footer-height: 8rem; }
 }
 @media (max-width: 23rem) {
   .contact-head { --label-size: .6875rem; --label-track: .02em; gap: .4rem; }
@@ -467,6 +509,9 @@ html:has(.brief[open]) { overflow: hidden; }
   .copy-email { font-size: 1rem; }
   .footer { column-gap: .5rem; }
   .footer-id { overflow-wrap: anywhere; }
+}
+@media (max-width: 19.25rem) {
+  .footer { column-gap: 0; }
 }
 /* Leave space for the full address and its copy icon on a folded phone. */
 @container (width < 17rem) {
@@ -479,45 +524,103 @@ html:has(.brief[open]) { overflow: hidden; }
 /* On a short phone or a square tablet let the line run all the way across. */
 @media (min-aspect-ratio: 4/5) and (orientation: portrait),
        (max-width: 33.99rem) and (max-height: 44rem),
-       (min-width: 31rem) and (max-width: 39.99rem) {
+       (min-width: 31rem) and (max-width: 39.99rem) and (min-aspect-ratio: 3/5) {
   .contact { --rise: clamp(23vw, 100svh - 36vw - 23.5rem, 40vw); }
-  .contact h2 { font-size: 10.8cqw; margin: .4em 0 .58em -.045em; text-indent: -.035em; }
-  .contact h2 span { display: inline; }
+  #contact-title { font-size: 10.46cqw; line-height: 1; margin: .4em 0 .58em -.045em; text-indent: -.035em; }
+  #contact-title em { margin-inline-start: .064em; }
+  #contact-title span { display: inline; }
   @media (max-width: 30.99rem) {
     .contact { --rise: clamp(20vw, 100svh - 12vw - 33rem, 40vw); }
   }
 }
 @media (max-width: 33.99rem) and (max-height: 38rem),
        (max-width: 30.99rem) and (44rem < height <= 46.5rem) {
-  .contact h2 { margin-block-end: .4em; }
+  #contact-title { margin-block-end: .4em; }
   @media (height > 44rem) {
-    .contact h2 { margin-block: .2em .23em; }
+    #contact-title { margin-block: .2em .23em; }
   }
   .contact-actions { margin-top: .875rem; }
-  .contact-actions .btn.btn-dark { min-height: 3rem; }
+  .contact-actions .btn.btn-dark { --rim: .4rem; }
   .footer { row-gap: .375rem; padding-block: .5rem max(.5rem, env(safe-area-inset-bottom)); }
   .footer nav { padding-top: .125rem; }
 }
 
-@media (min-width: 34rem) and (max-width: 46.99rem) and (orientation: landscape),
-       (min-width: 47rem) and (max-width: 63.99rem) and (max-height: 42rem) {
-  .contact { --wheel: 54vw; --rise: calc(var(--wheel) * .4); --base: 1.4rem; --headroom: 1.5rem; --address-gap: .35rem; }
-  .contact h2 { font-size: min(10.8cqw, 20svh); margin-block: .15em .24em; }
-  .contact-body .intro, .contact-direct { grid-column: 1 / 7; }
-  .contact-dial { grid-column: 7 / -1; left: 60%; }
-  .contact-actions { margin-top: .875rem; }
-  .contact-actions .btn.btn-dark { min-height: 3rem; width: auto; }
-  .copy-email { font-size: 1rem; }
+@media (34rem <= width < 72rem) and (orientation: landscape) and (max-height: 46.25rem) {
   .footer { row-gap: .65rem; padding-block: 1rem max(.75rem, env(safe-area-inset-bottom)); }
   .footer nav { padding-top: .45rem; }
   @media (max-height: 25rem) {
-    .contact { --headroom: 1rem; --base: 1.2rem; }
     .footer { row-gap: .375rem; padding-block: .5rem max(.5rem, env(safe-area-inset-bottom)); }
     .footer nav { padding-top: .25rem; }
+  }
+}
+@media (min-width: 34rem) and (max-width: 46.99rem) and (orientation: landscape),
+       (min-width: 47rem) and (max-width: 63.99rem) and (max-height: 42rem) {
+  .contact { --wheel: 54vw; --rise: calc(var(--wheel) * .4); --base: 1.4rem; --headroom: 1.5rem; --address-gap: .35rem; }
+  #contact-title { font-size: min(10.46cqw, 20svh); margin-block: .15em .24em; }
+  .contact-body .intro, .contact-direct { grid-column: 1 / 7; }
+  .contact-dial { grid-column: 7 / -1; left: 60%; }
+  .contact-actions { margin-top: .875rem; }
+  .contact-actions .btn.btn-dark { --rim: .4rem; }
+  .copy-email { font-size: 1rem; }
+  @media (max-height: 25rem) {
+    .contact { --headroom: 1rem; --base: 1.2rem; }
   }
   @media (max-width: 39rem) {
     .contact { --wheel: 44vw; }
     .contact-body .intro, .contact-direct { grid-column: 1 / 8; }
     .contact-dial { grid-column: 8 / -1; }
+  }
+}
+
+/* A landscape phone can put the invitation, email and print side by side.
+   Leave room for the whole address before increasing the dial radius. */
+@media (41rem <= width < 72rem) and (max-height: 33rem) {
+  .contact {
+    --wheel: clamp(17vw, 68vw - 22rem, min(28vw, 17rem));
+    --rise: calc(var(--wheel) * .37);
+    --base: 1rem;
+    --headroom: 1rem;
+    --address-gap: .25rem;
+    --footer-height: 4rem;
+  }
+  #contact-title { font-size: min(10.46cqw, clamp(3.25rem, 32svh - 3.75rem, 5.5rem)); margin-block: .125em .2em; }
+  .contact-body { align-items: center; }
+  .contact-body .intro { grid-column: 1 / 6; font-size: 1.0625rem; max-width: none; }
+  .contact-direct { grid-column: 6 / 11; }
+  @container (width >= 37rem) {
+    .contact-direct { min-width: 17.5rem; }
+  }
+  .contact-actions { margin-top: 0; }
+  .contact-actions .btn.btn-dark { --rim: .4rem; }
+  .contact-dial { grid-column: 11 / -1; left: 50%; }
+  .footer {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-block: .625rem max(.625rem, env(safe-area-inset-bottom));
+    column-gap: .875rem;
+  }
+  .footer-id { grid-column: 1 / 3; }
+  .footer .to-top { grid-area: 1 / 3; }
+  @media (width < 50rem) {
+    .contact { --footer-height: 7.5rem; --base: .75rem; --address-gap: 0rem; }
+    #contact-title { font-size: clamp(2.75rem, 100svh - 19.5rem, 3.5rem); }
+    .contact-body .intro { font-size: 1rem; }
+    .footer { padding-block: .5rem max(.5rem, env(safe-area-inset-bottom)); row-gap: .375rem; }
+    .footer nav { padding-top: .25rem; }
+  }
+  @container (width < 41rem) {
+    .contact-dial { left: 67%; }
+  }
+  /* At twice the text size, leave space above both rows for the credit. */
+  @container (width < 32rem) {
+    .footer nav .text-link { min-height: max(44px, 1.875em); }
+    .footer nav .text-link::before { bottom: .2em; }
+  }
+  /* Only join the links to the credit line when all four fit. */
+  @container (width >= 45rem) {
+    .footer-id { grid-column: 1; font-size: .84rem; gap: .6rem; }
+    .footer-id .brand-mark { width: 2rem; }
+    .footer nav { grid-column: 2; border: none; padding: 0; column-gap: .75rem; }
+    .footer nav .text-link { font-size: .875rem; gap: .25rem; }
+    .footer .to-top > span:first-child, .footer .to-top::before { display: none; }
   }
 }

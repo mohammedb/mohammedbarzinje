@@ -3,18 +3,41 @@
 import { ArrowUpRight, Copy } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { copyText } from "@/components/ui/toast";
-import { profile } from "@/lib/profile";
+import { CONFIGS, type ConfigId } from "@/lib/config";
+import { configurations, profile } from "@/lib/profile";
 
 const [mailbox, domain] = profile.email.split("@");
 
-// Eight bands of light across the 144 flutes of the portrait dial. Every
-// flute has a 100-unit pitch. Split the space between neighboring edges
-// evenly so the centers stay registered with the scale as the ink changes.
-const widths = [80, 80, 78, 74, 66, 54, 42, 34, 30, 28, 30, 34, 42, 54, 66, 74, 78, 80];
-const flutes = widths.map((width, i) => {
-    const next = widths[(i + 1) % widths.length];
-    return `${width} ${100 - (width + next) / 2}`;
-}).join(" ");
+// Eight reflections around the 144 flutes of the portrait dial. The
+// inside bevel catches the light where the face is in shadow.
+const widths = [60, 56, 50, 40, 32, 24, 18, 14, 12, 12, 12, 14, 18, 24, 32, 40, 50, 56];
+
+function engraving(bands: number[]) {
+    // Keep the centers on a 100-unit pitch as the ink changes width.
+    const strokeDasharray = bands.map((width, i) => {
+        const next = bands[(i + 1) % bands.length];
+        return `${width} ${100 - (width + next) / 2}`;
+    }).join(" ");
+    return { pathLength: 14400, strokeDasharray, strokeDashoffset: bands[0] / 2 };
+}
+
+const face = engraving(widths);
+const bevel = engraving(widths.map((width) => 80 - width));
+// Leave the three divisions centered on noon open for the role markers.
+const scale = ".028 .972 ".repeat(20) + ".028 3.972";
+
+function Invitation({ active }: { active: ConfigId }) {
+    const role = (id: ConfigId) => {
+        const label = configurations[id].label;
+        return id === active ? <strong>{label}</strong> : label;
+    };
+
+    return (
+        <p className="variant" data-variant={active}>
+            Open to <span>{role("pm")},</span> <span>{role("lead")}</span> and <span>{role("ai")}</span> roles. Based in <span className="contact-place">{profile.location},</span> working with teams across Europe.
+        </p>
+    );
+}
 
 export function Contact() {
     return (
@@ -28,9 +51,9 @@ export function Contact() {
                     <h2 id="contact-title">Let’s <em>ship</em> <span>the next one.</span></h2>
                 </Reveal>
                 <div className="columns contact-body">
-                    <p className="intro">
-                        Open to <span>Senior PM,</span> <span>Product Lead</span> and <span>AI product</span> roles. Based in <span className="contact-place">{profile.location},</span> working with teams across Europe.
-                    </p>
+                    <div className="stack intro">
+                        {CONFIGS.map((id) => <Invitation key={id} active={id} />)}
+                    </div>
                     <div className="contact-direct">
                         <div className="contact-actions">
                             <a href={`mailto:${profile.email}`} className="btn btn-dark">
@@ -53,15 +76,24 @@ export function Contact() {
                         </button>
                     </div>
                     <svg className="contact-dial" viewBox="0 0 720 312" fill="none" aria-hidden="true">
-                        {/* Five ticks and six flutes per division, as on the cover. */}
+                        {/* Four minor ticks and one index per division, as on the cover. */}
                         <g transform="translate(360 360)" stroke="currentColor">
-                            <circle r="342" pathLength="120" strokeWidth="15" strokeDasharray=".082 .918" strokeDashoffset=".041" />
-                            <circle r="347" pathLength="24" strokeWidth="25" strokeDasharray=".028 .972" strokeDashoffset=".014" />
-                            <circle className="contact-flutes" r="244" pathLength="14400" strokeWidth="164" strokeDasharray={flutes} strokeDashoffset={widths[0] / 2} />
-                            <circle r="154" strokeWidth="1" />
+                            <circle r="342" pathLength="120" strokeWidth="15" strokeDasharray=".082 .918 .082 .918 .082 .918 .082 1.918" strokeDashoffset="-.959" />
+                            <circle r="347" pathLength="24" strokeWidth="25" strokeDasharray={scale} strokeDashoffset="4.014" />
+                            <circle className="contact-flutes" r="261" strokeWidth="130" {...face} />
+                            <circle className="contact-flutes" r="185" strokeWidth="16" {...bevel} />
+                            {/* Keep the uninked part of the scale readable ahead of the hand. */}
+                            <circle r="261" pathLength="144" strokeWidth="130" strokeDasharray=".065 .935" strokeDashoffset=".0325" />
+                            <circle r="185" pathLength="144" strokeWidth="16" strokeDasharray=".14 .86" strokeDashoffset=".07" />
+                            <circle r="169" />
+                            {CONFIGS.map((id, i) => (
+                                <g key={id} transform={`rotate(${(i - 1) * 15})`}>
+                                    <circle cy="-346" r="4.6" strokeWidth="1.7" />
+                                </g>
+                            ))}
                         </g>
                         <g className="contact-print">
-                            <path d="M348 0h24l-12 360Z" fill="currentColor" stroke="var(--accent)" strokeWidth="5" paintOrder="stroke" />
+                            <path d="M348 0h24l-12 360Z" fill="currentColor" stroke="var(--accent)" strokeWidth="11" paintOrder="stroke" />
                             <circle cx="360" cy="14" r="4.6" fill="var(--accent)" />
                         </g>
                     </svg>
