@@ -12,6 +12,21 @@ interface RevealProps {
 // Wait for an offscreen observation before playing anything. This also queues
 // the display:none gallery card if it returns to the lineup after a role change.
 let observer: IntersectionObserver | undefined;
+let details: IntersectionObserver | undefined;
+
+function detailInView(entry: IntersectionObserverEntry) {
+    const { target, boundingClientRect: box, intersectionRect: shown, rootBounds } = entry;
+    const height = Math.min(box.height, rootBounds?.height ?? box.height);
+    // The bottom of Contact cuts the SVG at a different height on every
+    // screen. Wait for most of the exposed arc, even on a shallow phone crop.
+    const contact = target.closest(".contact");
+    if (contact) {
+        const arc = Math.min(height, contact.getBoundingClientRect().bottom - box.top);
+        return shown.height >= arc * 0.6;
+    }
+    return shown.height >= height * 0.3;
+}
+
 function watch(entries: IntersectionObserverEntry[], source: IntersectionObserver) {
     for (const entry of entries) {
         const el = entry.target as HTMLElement | SVGElement;
@@ -19,7 +34,10 @@ function watch(entries: IntersectionObserverEntry[], source: IntersectionObserve
             el.dataset.reveal = "ready";
             continue;
         }
-        if (el.dataset.reveal === "ready") el.dataset.reveal = "in";
+        if (el.dataset.reveal === "ready") {
+            if (source === details && !detailInView(entry)) continue;
+            el.dataset.reveal = "in";
+        }
         source.unobserve(el);
     }
 }
@@ -31,26 +49,27 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
         if (!el || !("IntersectionObserver" in window)) return;
         // Track entrances even in reduced motion. CSS keeps them still and
         // an OS preference change can enable the remaining ones in place.
-        observer ??= new IntersectionObserver(watch, { rootMargin: "0px 0px 24px" });
-        // On phones the last diagram and the tally can be a full swipe below
-        // the top of their section. Start each drawing at its own leading edge.
-        const targets = [el, ...el.querySelectorAll<HTMLElement | SVGElement>(".capability-drawing, .match-record .record-figures")];
-        for (const target of targets) observer.observe(target);
+        observer ??= new IntersectionObserver(watch);
+        observer.observe(el);
 
-        // The contact print sits outside the heading. Wait until more than
-        // the thin outer scale has entered before opening the fan.
+        // A card can be a full swipe taller than its picture. Wait for the
+        // actual subject to enter before turning the page or running the tally.
+        const targets = [...el.querySelectorAll<HTMLElement | SVGElement>(
+            ".capability-drawing, .match-record .record-figures, .book-study .book-pair, .dashboard-scene, .broadcast-scene"
+        )];
         const dial = el.closest(".contact")?.querySelector<SVGElement>(".contact-dial");
-        const print = dial && new IntersectionObserver(watch, { rootMargin: "0px 0px -48px" });
-        if (print) print.observe(dial);
+        if (dial) targets.push(dial);
+        details ??= new IntersectionObserver(watch, { threshold: [0.15, 0.3, 0.45, 0.6] });
+        for (const target of targets) details.observe(target);
 
         // Tab navigation should land immediately on a finished, visible target.
         const finish = () => {
+            observer?.unobserve(el);
+            delete el.dataset.reveal;
             for (const target of targets) {
-                observer?.unobserve(target);
+                details?.unobserve(target);
                 delete target.dataset.reveal;
             }
-            print?.disconnect();
-            if (dial) delete dial.dataset.reveal;
         };
         el.addEventListener("focusin", finish, { once: true });
         return () => {
