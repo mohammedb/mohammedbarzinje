@@ -25,12 +25,14 @@
 .brief-body:focus-visible { box-shadow: inset 0 0 0 4px var(--focus-space); }
 
 /* A tap, a keyboard selection and a fine pointer all cue the same direction. */
-:where(a, button):is(:focus-visible, :active) {
+:where(a, button):is(:focus-visible, :active),
+.case-card:has(.stretched:is(:focus-visible, :active)) .case-route {
   --engaged: 1;
   --action-ink: var(--link-ink);
 }
 @media (hover: hover) {
-  :where(a, button):hover {
+  :where(a, button):hover,
+  .case-card:has(.stretched:hover) .case-route {
     --engaged: 1;
     --action-ink: var(--link-ink);
   }
@@ -75,10 +77,22 @@
 .btn-sm { min-height: 2.75rem; padding: .625rem min(1rem, 16px); font-size: .90625rem; gap: min(.65rem, 12px); }
 .btn-primary {
   color: var(--accent-ink);
-  background-color: color-mix(in srgb, var(--paper) calc(32% * var(--engaged, 0)), var(--accent));
+  background-color: var(--accent);
   --disc: var(--carbon);
   --arrow: var(--accent);
 }
+/* The sheet descends with the arrow. Both fills keep the label legible. */
+.btn-primary[download] {
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-position: top;
+  background-repeat: no-repeat;
+  background-size: 100% calc(100% * var(--engaged, 0));
+  transition: background-size .32s var(--turn), transform .28s var(--out);
+}
+@media (min-width: 64rem) {
+  .cover-actions :is(.btn, .text-link) { font-size: 1.0625rem; }
+}
+.menu-bottom .btn-primary { font-size: 1.0625rem; }
 .btn-dark {
   color: var(--paper);
   background-color: color-mix(in srgb, var(--surface-hi) calc(100% * var(--engaged, 0)), var(--carbon));
@@ -93,12 +107,15 @@
   transition: transform .28s var(--out);
 }
 
-/* The rim belongs to the button. Move only the arrow inside the disc. */
+/* Reserve the disc's own track. The label centers in the remaining space
+   even when the menu or email address sets the width of the button. */
 .btn:is(.btn-primary, .btn-dark):not(.btn-sm):has(> svg) {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: center;
   min-height: 44px;
   padding-block: var(--rim);
   padding-inline-end: var(--rim);
-  justify-content: space-between;
 }
 .btn:is(.btn-primary, .btn-dark):not(.btn-sm) > svg {
   width: min(2.5rem, 60px);
@@ -112,33 +129,37 @@
 }
 /* Draw the tray in the icon's own view, including in the quick CV and footer.
    Explore work and the career stepper keep their plain directional arrows. */
-a[download] > .lucide-arrow-down {
-  --arrow-y: 0%;
+a[download] .lucide-arrow-down {
+  --tray-stroke: clamp(1.4px, .105em, 2.3px);
   overflow: visible;
   background-image:
-    linear-gradient(to right, currentColor 10%, transparent 10% 90%, currentColor 90%),
-    linear-gradient(to top, currentColor 35%, transparent 35%);
+    linear-gradient(to right, currentColor var(--tray-stroke), transparent var(--tray-stroke) calc(100% - var(--tray-stroke)), currentColor 0),
+    linear-gradient(to top, currentColor var(--tray-stroke), transparent var(--tray-stroke));
   background-origin: content-box;
   background-position: center bottom;
-  background-size: 80% calc(23% + 6% * var(--engaged, 0));
+  background-size: calc(72% + 12% * var(--engaged, 0)) 22%;
   background-repeat: no-repeat;
   transition: background-size var(--link-time) var(--fluid);
 }
-a[download] > .lucide-arrow-down path {
+a[download] .lucide-arrow-down path {
   transform-origin: center;
-  transform: translateY(calc(-13% + 9% * var(--engaged, 0))) scale(.9);
-  stroke-width: 2.1;
-  transition: transform .26s var(--out);
+  transform: translateY(calc(-20% + 21% * var(--engaged, 0))) scale(.88);
+  stroke-width: 2.2;
+  transition: transform .32s var(--turn);
 }
-.text-link[download]:focus-visible > .lucide-arrow-down { transform: none; }
+.text-link[download] .lucide-arrow-down { transform: none; }
 :is(.btn-dark, .feature-links .stretched) > .lucide-arrow-up-right { scale: 1; }
-.feature-links .text-link.stretched > svg.lucide { transform: none; }
+/* Switch both inks at once. A crossfade briefly erases the arrow. */
+:is(.feature-links .text-link.stretched, .case-route .text-link) > svg.lucide {
+  transform: none;
+  transition: none;
+}
 :is(.btn-dark, .feature-links .stretched) > .lucide-arrow-up-right path {
   transform-origin: center;
   transform: translate(calc(10% * var(--engaged, 0)), calc(-10% * var(--engaged, 0))) scale(1.13);
   transition: transform .26s var(--out);
 }
-.feature-links .stretched > .lucide-arrow-right path {
+:is(.feature-links .stretched, .case-route .text-link) > .lucide-arrow-right path {
   transform: translateX(calc(12% * var(--engaged, 0)));
   transition: transform .26s var(--out);
 }
@@ -178,22 +199,22 @@ a[download] > .lucide-arrow-down path {
   position: relative;
   --email-width: min(100%, clamp(16rem, 20.5vw, 20rem));
 }
-.contact-actions .btn-dark {
+.contact-direct .contact-actions .btn.btn-dark {
   --rim: .66rem;
   --link-ink: var(--accent);
   color: var(--action-ink, var(--paper));
   width: var(--email-width);
+  padding-inline-start: 1.1em;
+  gap: .8em;
   transition: color var(--link-time), background-color var(--link-time), transform .28s var(--out);
+  @media (max-width: 71.99rem) { --rim: .575rem; }
+  @media (max-width: 39.99rem) { --rim: .5rem; font-size: 1.25rem; }
 }
-@media (max-width: 71.99rem) {
-  .contact-actions .btn-dark { --rim: .575rem; }
+@media (max-width: 39.99rem) {
+  .contact-direct { --email-width: min(100%, 17.25rem); }
 }
-@media (max-width: 46.99rem) {
-  .contact-actions .btn.btn-dark {
-    --rim: .4rem;
-    padding-inline-start: 1.35rem;
-    gap: .9rem;
-  }
+@media (orientation: portrait) and (min-width: 40rem) {
+  .contact-direct { --email-width: 100%; }
 }
 
 /* Leave the hit rectangle still, including links stretched over a whole plate. */
@@ -214,9 +235,19 @@ a[download] > .lucide-arrow-down path {
 }
 .text-link:has(> :where(svg:not(.lucide-arrow-left)))::before { right: calc(1.2em + .5rem); }
 .cover-data .text-link::before { right: calc(1.2em + .85rem); }
-.quick-cv.text-link::before, .menu-bottom .text-link::before { right: 1.45em; }
-.footer nav .text-link::before { right: calc(1em + .3rem); }
+.menu-bottom .text-link::before { right: 1.45em; }
+.footer nav .text-link::before { right: calc(1em + .35rem); }
 .text-link:has(> .lucide-arrow-left)::before { left: calc(1.2em + .5rem); transform-origin: right; }
+/* A fine resting rule keeps the quieter action discoverable on touch,
+   including when a narrow menu drops the copy icon. */
+@media (hover: none) {
+  :is(.cover-actions, .cover-data, .summary-control, .menu-bottom) .text-link:not(:has(.copy-confirmation)) {
+    text-decoration: underline 1px var(--action-ink, var(--line-strong));
+    text-underline-offset: .3em;
+    text-decoration-skip-ink: none;
+    &::before { display: none; }
+  }
+}
 /* The pointer marks a location. The underline follows the hover target. */
 .main-nav .nav-list a {
   background: linear-gradient(currentColor, currentColor) left calc(50% + .75em) /
@@ -224,10 +255,19 @@ a[download] > .lucide-arrow-down path {
   transition: color var(--link-time), background-size var(--link-time) var(--fluid);
 }
 .feature-links .text-link.secondary-link { color: var(--action-ink, var(--ink-soft)); }
-.feature-links .text-link.stretched {
-  text-decoration: underline 1px color-mix(in srgb, currentColor calc(100% * var(--engaged, 0)), transparent);
-  text-underline-offset: .32em;
-  transition: text-decoration-color .22s;
+.case-meta a.project-date { color: var(--action-ink, var(--ink)); }
+/* The project hit area extends beyond the type. Underline the words only,
+   including wrapped labels, without moving the arrow's circular housing. */
+.art-target :is(.feature-links .text-link.stretched, .case-card .case-route .text-link) {
+  color: var(--action-ink, var(--ink));
+  text-decoration: underline .09em color-mix(in srgb, currentColor calc(100% * var(--engaged, 0)), transparent);
+  text-underline-offset: .3em;
+  text-decoration-skip-ink: none;
+  transition: color var(--link-time), text-decoration-color var(--link-time);
+}
+@media (hover: hover) {
+  .art-target .feature-links .stretched:not(:hover, :focus-visible) svg,
+  .case-card:not(:hover, :focus-within) .case-route .text-link svg { color: var(--accent); }
 }
 .lucide-arrow-up-right { --arrow-x: 14%; --arrow-y: -14%; }
 .lucide-arrow-down-right { --arrow-x: 14%; --arrow-y: 14%; }
@@ -235,12 +275,10 @@ a[download] > .lucide-arrow-down path {
 .lucide-arrow-up { --arrow-y: -18%; }
 .lucide-arrow-right { --arrow-x: 20%; }
 .lucide-arrow-left { --arrow-x: -20%; }
-:where(.text-link, .menu-content nav a, .stretched, .entry h3 a[href], .case-next a, .career-steps button) svg.lucide {
+:where(.text-link, .menu-content nav a, .stretched, .entry h3 a[href], .case-meta .project-date, .case-next a, .career-steps button) svg.lucide {
   transform: translate(calc(var(--arrow-x, 0%) * var(--engaged, 0)), calc(var(--arrow-y, 0%) * var(--engaged, 0)));
   transition: transform .28s var(--out);
 }
-/* Switch the inks together. A color crossfade briefly erases the arrow. */
-.feature-links .text-link.stretched > svg { transition: transform var(--link-time) var(--out); }
 .lucide-copy { overflow: visible; }
 .lucide-copy rect {
   transform: translate(calc(9% * var(--engaged, 0)), calc(9% * var(--engaged, 0)));
@@ -250,7 +288,7 @@ a[download] > .lucide-arrow-down path {
 .contact-direct .copy-email {
   --copy-size: 1.35em;
   display: flex;
-  min-width: var(--email-width);
+  width: var(--email-width);
   padding-block: .625em;
   gap: .4em;
   justify-content: space-between;
@@ -317,13 +355,31 @@ a[download] > .lucide-arrow-down path {
 
 /* The small index rides the same pre-paint track as the role underline. */
 .feature-heading .config { z-index: 2; }
+.feature-heading .config .cfg-seg { --accent: var(--lime); }
 .cfg-seg { overflow-wrap: anywhere; }
 .full-specs { container-type: inline-size; }
 .config .cfg-seg:is(:focus-visible, :active) {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
-.config .cfg-seg:focus-visible { outline-offset: -5px; box-shadow: inset 0 0 0 3px var(--focus-space); }
+/* Let the focus frame clear the moving pointer on the bottom track. */
+@container (width >= 12rem) {
+  .config .cfg-seg[role="radio"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  .cfg-seg:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: .32rem .24rem .82rem;
+    border-radius: .2rem;
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -1px;
+    box-shadow: 0 0 0 2px var(--focus-space);
+    pointer-events: none;
+  }
+}
 @media (max-width: 37.99rem) {
   .feature-heading .cfg-seg { font-size: clamp(.875rem, 3.72vw, 1rem); }
 }
@@ -342,10 +398,39 @@ a[download] > .lucide-arrow-down path {
     top: 0;
     transform: translateY(calc(100% * var(--role-index)));
   }
+  .config .cfg-seg:focus-visible { outline-offset: -5px; box-shadow: inset 0 0 0 3px var(--focus-space); }
   .full-specs button.disclosure { font-size: min(1.24rem, 12cqw); }
 }
 @media (hover: none) {
   .config .cfg-seg:hover:not(:active, :focus-visible) { color: var(--muted); background: transparent; }
+}
+
+/* The initial Senior PM view has no data-config. Its print is live, even
+   though motion.css also uses that attribute to hide outgoing controls. */
+:root:not([data-config]) .feature-spread[data-variant="pm"] .art-toggle { visibility: inherit; }
+
+/* A light keyline separates the controls from dark photos. Keep the
+   footprint smaller than the tap target and the open view easy to close. */
+.art .art-toggle::before, .book-comparison .book-toggle::before {
+  border-color: color-mix(in srgb, var(--ink) 64%, transparent);
+}
+.art .art-toggle[aria-pressed="true"]::before { border-color: var(--carbon); }
+.art .art-toggle svg { stroke-width: 2; }
+.book-comparison .book-toggle:is(:active, :focus-visible) { color: var(--accent); }
+.book-comparison .book-pair input:focus-visible + .book-divider svg {
+  outline-width: 2px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--carbon);
+  scale: 1;
+}
+@media (hover: hover) {
+  .book-comparison .book-toggle:hover { color: var(--accent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art .art-toggle, .book-comparison .book-toggle {
+    transition: scale var(--link-time) var(--out);
+  }
+  .book-comparison .book-toggle:active { scale: .96; }
 }
 
 /* The plus folds down to a minus. Crosses are reserved for dismissing a dialog. */
@@ -379,15 +464,19 @@ a[download] > .lucide-arrow-down path {
 .disclosure svg path:last-child { transform-origin: center; transition: transform .38s var(--fluid); }
 .disclosure[aria-expanded="true"] svg { background-color: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .disclosure[aria-expanded="true"] svg path:last-child { transform: rotate(90deg); }
-.disclosure:focus-visible { outline: none; box-shadow: none; }
-.disclosure:focus-visible::before {
+/* Frame the visible label without touching neighboring rules or captions.
+   Keep the entire padded link available to a finger. */
+:is(.disclosure, .case-meta a):focus-visible { outline: none; box-shadow: none; }
+.disclosure:focus-visible::before, .case-meta a:focus-visible::after {
   content: "";
   position: absolute;
   inset: .625rem -.45rem;
   outline: 2px solid var(--focus-ring);
   border-radius: var(--corner);
   box-shadow: 0 0 0 2px var(--focus-space);
+  pointer-events: none;
 }
+.case-meta a:focus-visible::after { inset: .4rem -.35rem; }
 .panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .48s var(--fluid), opacity .4s; }
 .panel[inert] { grid-template-rows: 0fr; opacity: 0; }
 .panel > div { min-height: 0; overflow: hidden; }
@@ -444,14 +533,14 @@ a[download] > .lucide-arrow-down path {
 }
 @media (max-width: 42rem) {
   .cookie-banner { padding-block: .625rem; }
+  .cookie-banner .wrap { gap: .75rem; }
   .cookie-banner .note { font-size: .8125rem; line-height: 1.36; text-wrap: balance; }
   .cookie-banner .label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .cookie-actions .btn { padding-inline: .625rem; font-size: .84375rem; }
+  .cookie-actions .btn { padding-inline: min(.625rem, 2.5vw); font-size: .875rem; }
 }
-@container (width <= 22rem) {
+@container (width < 20rem) {
   .cookie-banner .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .cookie-banner .note { text-wrap: pretty; }
-  .cookie-actions .btn { padding-inline: min(.625rem, 3vw); }
 }
 
 /* A single message replaces its predecessor, including on rapid repeat taps. */
@@ -574,7 +663,7 @@ a[download] > .lucide-arrow-down path {
   width: min(100%, 20rem);
   min-height: 2.75rem;
 }
-.contact-direct .manual-copy { margin-top: 1.1rem; }
+.contact-direct .manual-copy { width: min(100%, var(--email-width) + 44px + .25rem); }
 .menu-bottom .manual-copy { width: min(100%, 23rem); }
 .manual-copy .label {
   grid-area: 1 / 1;
@@ -589,12 +678,16 @@ a[download] > .lucide-arrow-down path {
   min-width: 0;
   width: 100%;
   padding-top: 1.08rem;
+  padding-inline: .25rem;
   font-size: 1rem;
   line-height: 1.4;
   border-radius: .2rem;
   resize: none;
 }
+.manual-copy .label { padding-left: .25rem; }
+.manual-copy textarea:focus-visible { outline-offset: 1px; box-shadow: 0 0 0 1px var(--focus-space); }
 .manual-copy button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
@@ -603,9 +696,22 @@ a[download] > .lucide-arrow-down path {
   justify-self: end;
   color: var(--action-ink, var(--ink));
 }
+.manual-copy button::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--action-ink, var(--control-line));
+}
 .manual-copy button svg { transform: rotate(calc(90deg * var(--engaged, 0))); transition: transform .32s var(--out); }
 @container (width < 17.5rem) {
   .manual-copy textarea { min-height: 4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+/* Give the address the full row in compact landscape menus. */
+@container (15rem <= width < 17.5rem) {
+  .menu-bottom .manual-copy .label { padding-top: .7rem; }
+  .menu-bottom .manual-copy button { grid-area: 1 / 2; align-self: start; z-index: 1; }
+  .menu-bottom .manual-copy textarea { grid-column: 1 / -1; padding-top: 2.4rem; line-height: 1.3; }
 }
 @container (width < 12rem) {
   .manual-copy textarea { min-height: 5.5rem; }
@@ -619,20 +725,20 @@ a[download] > .lucide-arrow-down path {
   border-radius: var(--corner);
   box-shadow: inset 0 0 0 1px var(--control-line), 0 4px 20px #08090626;
 }
-@media (min-width: 47rem) and (max-width: 71.99rem) {
-  .contact-direct .manual-copy { margin-top: .4rem; }
-}
-@media (max-width: 46.99rem) {
-  .contact-direct .manual-copy { margin-top: .65rem; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .notice > div, .manual-copy, .copy-confirmation .lucide-check { animation: notice-in .24s var(--out); }
+  .notice > div { animation: notice-in .24s var(--out); }
+  :is(.notice, .copy-confirmation) .lucide-check path {
+    stroke-dasharray: 24;
+    animation: mark-copied .3s var(--fluid);
+  }
 }
+@keyframes mark-copied { from { stroke-dashoffset: 24; } }
 @keyframes notice-in {
   from { opacity: 0; transform: translateY(.32rem); }
 }
 @media (forced-colors: active) {
-  :focus-visible, .disclosure:focus-visible::before { outline-color: Highlight; }
+  :focus-visible, .disclosure:focus-visible::before, .case-meta a:focus-visible::after,
+  .cfg-seg:focus-visible::before { outline-color: Highlight; }
   .btn, .manual-copy, .notice > div { border: 1px solid ButtonText; }
   .cookie-actions { outline: 1px solid ButtonText; outline-offset: -1px; }
   .copy-email::after { border-bottom: 1px solid ButtonText; }
