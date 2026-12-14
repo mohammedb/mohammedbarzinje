@@ -214,6 +214,12 @@
     padding-block: 1.25rem;
   }
   .cover-art { margin-right: -9.25vw; }
+  /* Keep the optical edge of the B and the period at the dial's origin
+     without shifting the heading box past the tablet margin. */
+  @media (min-height: 36.01rem) {
+    .cover-title { width: 2.945em; margin-left: 0; }
+    .cover-built { text-indent: -.081em; }
+  }
   .portrait { --photo: min(165%, 800px, var(--room) * 1.14); }
   .portrait-crop {
     top: calc(50% - var(--photo) * .355);
@@ -287,7 +293,7 @@
     --size: min(20.85cqw, 8.6rem);
     display: flex;
     flex-direction: column;
-    padding: 1.2rem 0 1.4rem;
+    padding: 1.5rem 0;
   }
   .cover-title {
     display: flex;
@@ -297,13 +303,14 @@
     white-space: nowrap;
     letter-spacing: -.065em;
     line-height: 1;
-    margin-top: .98rem;
+    margin: 1.25rem 0 0;
   }
+  .cover-built { text-indent: -.08em; }
   .cover-title em { line-height: .76; margin: 0 -.066em 0 auto; }
   .cover-art {
     /* Start the moving ring at the period above the top of the print.
        Only the lower edge needs trimming, at whole device pixels. */
-    --art-gap: .75rem;
+    --art-gap: 1rem;
     --rise: calc(4cqw + 1.4rem);
     box-sizing: content-box;
     overflow-y: clip;
@@ -344,10 +351,10 @@
   }
   .portrait-dial .dial-rim { mask-image: url("/art/dial-graduations.svg"); }
   .portrait-crop { top: calc(4cqw + min(1.3rem, 5.5cqh) - var(--photo) * .1); }
-  .cover-intro { margin-top: 1.15rem; font-size: clamp(1rem, 4.2vw, 1.3rem); }
-  .cover-actions { margin-top: 1.18rem; max-width: 25rem; justify-content: space-between; }
+  .cover-intro { margin-top: 1.25rem; font-size: clamp(1rem, 4.2vw, 1.3rem); line-height: 1.44; }
+  .cover-actions { margin-top: 1.25rem; max-width: 25rem; justify-content: space-between; }
   .cover-actions .btn { min-width: 54%; min-height: 3rem; padding-inline: 1.15rem; gap: 1.15rem; justify-content: space-between; }
-  .cover-data { padding-block: 1rem; }
+  .cover-data { padding-block: 1.25rem; }
   .cover-data dl {
     width: 100%;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -369,7 +376,7 @@
   @media (max-height: 68rem) {
     :root[data-cookie-choice] .cover-stage { min-height: var(--room); }
   }
-  @media (aspect-ratio > 1/2) and (max-height: 68rem) {
+  @media (min-aspect-ratio: 1/2) and (max-height: 68rem) {
     .cover-stage { min-height: var(--room); }
   }
   @media (max-height: 47rem) {
@@ -412,7 +419,7 @@
 /* A narrow tablet has room for two columns beneath the portrait.
    Keep both actions on the opening page while the arc fills the frame. */
 @container cover (33rem <= width < 45rem) {
-  @media (min-height: 41rem) and (aspect-ratio > 1/2) {
+  @media (min-height: 41rem) and (min-aspect-ratio: 1/2) {
     .cover-stage {
       display: grid;
       grid-template-columns: minmax(0, 1fr) max-content;

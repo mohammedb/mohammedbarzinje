@@ -294,7 +294,7 @@
   .quick-cv[data-visible="true"] + .nav-contact[aria-current]::before { transform: scaleX(1); }
   .quick-cv { gap: .2em; }
 }
-@container dock (width < 12rem) {
+@container dock (width < 11.5rem) {
   .nav-contact { color: var(--accent); font-size: min(1rem, 9cqw); }
   .nav-contact .nav-arrow { display: none; }
   .nav-contact::before { right: 0; }
@@ -498,6 +498,7 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
 .menu-role .label { color: var(--ink-soft); }
 .menu-feature {
   display: grid;
+  min-height: 44px;
   grid-template-columns: min(24%, 11dvh) 1fr auto;
   align-items: center;
   gap: clamp(.55rem, 3vw, 1.5rem);
@@ -597,7 +598,6 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
   .menu-feature {
     margin-top: .35rem;
     grid-template-columns: min(20%, 9dvh) 1fr auto;
-    min-height: 44px;
   }
   .menu-feature .note { display: none; }
   @media (height < 39.5rem) {
@@ -642,18 +642,17 @@ html:has(.nav-sheet[open]) { overflow: hidden; }
 }
 @media (min-width: 31.25rem) and (max-height: 23.99rem) {
   /* Leave space around the 44px links for the full focus outline. */
-  .menu-top { height: 3.25rem; }
+  .menu-top { height: 3.5rem; }
   .menu-top :focus-visible, .menu-cases:focus-visible { outline-offset: 2px; }
 }
 @media (min-width: 31.25rem) and (max-height: 22.99rem) {
   @container header (width >= 27rem) {
     .menu-index { position: static; }
-    .menu-cases { position: absolute; right: calc(var(--edge) + 3.75rem); top: .25rem; z-index: 2; }
+    .menu-cases { position: absolute; right: calc(var(--edge) + 3.75rem); top: .375rem; z-index: 2; }
   }
 }
 @media (min-width: 31.25rem) and (max-height: 22.49rem) {
   .menu-feature .note { display: none; }
-  .menu-feature { min-height: 44px; }
 }
 @container tools (width < 13rem) {
   .menu-bottom { flex-direction: column; }

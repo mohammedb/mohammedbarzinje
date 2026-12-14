@@ -332,8 +332,17 @@
   .project-dashboard .product-role { max-inline-size: 8.6em; text-wrap: balance; }
 }
 
-@media (20rem <= width < 38rem) {
-  .feature-spread[data-variant="lead"] h3 { font-size: 9vw; }
+@media (width < 64rem) {
+  #faq-title, #specs-title, #experience-title, #work-title { margin-inline: 0; }
+  #faq-title { text-indent: -.035em; }
+}
+@media (47rem <= width < 64rem) {
+  /* The fallback is slightly wider. Keep the period on the first
+     line without borrowing space from the facing introduction. */
+  #work-title { font-size: calc((100cqw - var(--gutter)) * .107); }
+}
+@media (width < 47rem) {
+  #work-title { font-size: min(8rem, 21.5cqw); }
 }
 
 /* Keep this selector local to the numeral so the SVG use inherits the

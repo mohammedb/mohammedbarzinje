@@ -70,7 +70,6 @@
 .case-card:has(.stretched:is(:hover, :focus-visible)) .text-link { text-decoration: underline 1px; text-underline-offset: .3em; }
 @container (width < 21rem) {
   .case-route .text-link span { display: none; }
-  .case-byline { column-gap: .6rem; }
 }
 
 /* The brief and the product sit together. The result strip belongs to the opening view. */
@@ -279,12 +278,22 @@
   :is(.case-challenge, .case-tools, .case-outcome) > :is(h2, p, ul) { grid-column: auto; }
   .case-solution p { margin-top: 0; }
 }
+@media (width < 64rem) {
+  .case-masthead { padding-bottom: var(--chapter-space); }
+  .case-next { padding-block: var(--chapter-space); }
+  .case-card .subhead { margin: 1rem 0 0; }
+  .case-index-title h1, .case-title h1, .case-stats dd { margin-left: 0; }
+  .case-story { --chapter-gap: var(--project-space); }
+  @container (width < 24rem) {
+    .case-byline { flex-direction: column; align-items: start; gap: .25rem; }
+  }
+}
 @media (max-width: 46.99rem) {
   .case-index-title { margin-bottom: 2.5rem; }
   .case-index-title h1 { font-size: min(17vw, 6.75rem); }
-  .case-pair { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .case-pair { grid-template-columns: minmax(0, 1fr); gap: var(--project-space); }
   .case-card .case-stats { margin-top: 1.5rem; }
-  .case-card .subhead { margin-top: .55em; font-size: clamp(2.1rem, 9.3vw, 3.75rem); }
+  .case-card .subhead { font-size: clamp(2.1rem, 9.3vw, 3.75rem); }
   .case-locator { gap: .6rem; }
   .case-locator .folio span::after { width: 1.5rem; }
   .case-cover { row-gap: 1.75rem; }

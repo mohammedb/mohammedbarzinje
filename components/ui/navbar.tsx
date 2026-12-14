@@ -24,6 +24,35 @@ function readingLine() {
     return Math.min(window.innerHeight * 0.35, 300);
 }
 
+// Rotation can put two projects side by side or move the dial out of
+// the timeline. Keep the item at the reading line, even when the tablet
+// switches navigation modes and the dialog closes during the resize.
+function readingPlace(line: number, bottom: boolean) {
+    if (window.scrollY <= 0) return null;
+    if (bottom) return () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+    // The right half of the timeline holds the jobs, clear of the sticky dial.
+    const hit = document.elementFromPoint(window.innerWidth * 0.6, line);
+    const block = hit?.closest<HTMLElement>(
+        ".product-caption, .gallery-item, .history > li, .skills > div, " +
+        ".spec-detail, .answers li, .case-card, main section, main header"
+    );
+    // A stretched title also receives taps on the image above its caption.
+    const item = block?.matches(".product-caption") && block.getBoundingClientRect().top > line
+        ? block.closest<HTMLElement>(".gallery-item")
+        : block;
+    if (!item) return null;
+    const before = item.getBoundingClientRect();
+    const progress = (line - before.top) / before.height;
+    return (nextLine: number) => {
+        if (!item.isConnected) return;
+        const { top, height } = item.getBoundingClientRect();
+        if (!height) return;
+        const target = before.top < 0 ? nextLine - progress * height : Math.min(before.top, nextLine - 1);
+        const delta = Math.round(top - target);
+        if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+    };
+}
+
 function SectionLink({
     id,
     onHome,
@@ -58,7 +87,6 @@ export function Navbar() {
     const onHome = path === "/";
     const dialog = useRef<HTMLDialogElement>(null);
     const closeButton = useRef<HTMLButtonElement>(null);
-    const place = useRef<{ section: HTMLElement; top: number; progress: number; width: number } | null>(null);
     // Skip the offscreen dial and artwork on first paint. Once opened,
     // keep them mounted through the exit transition and subsequent visits.
     const [menuState, setMenuState] = useState<"idle" | "open" | "closed">("idle");
@@ -73,21 +101,33 @@ export function Navbar() {
         const trigger = header?.querySelector<HTMLButtonElement>(".main-nav .menu-trigger");
         const downloads = Array.from(document.querySelectorAll("main a[download], footer a[download]"));
         const sections = links.map(({ id }) => document.getElementById(id)).filter((s) => s !== null);
+        const compact = window.matchMedia("(any-pointer: coarse), (max-width: 63.99rem)");
+        let restore: ReturnType<typeof readingPlace> = null;
+        let width = window.innerWidth;
+        let lastY = -1;
         let frame = 0;
+        let settling = 0;
         const read = () => {
             frame = 0;
             const line = readingLine();
-            // Rotation can shorten the gallery by several screens. Keep a
-            // visible heading in place, or follow the reader into the chapter.
-            const saved = menu?.open && place.current;
-            if (saved && saved.width !== window.innerWidth) {
-                saved.width = window.innerWidth;
-                const { top, height } = saved.section.getBoundingClientRect();
-                const target = saved.top < 0 ? line - saved.progress * height : Math.min(saved.top, line - 1);
-                const delta = top - target;
-                if (Math.abs(delta) >= 1) window.scrollBy({ top: Math.round(delta), behavior: "instant" });
+            if (width !== window.innerWidth && restore) {
+                restore(line);
+                // WebKit may finish native scroll anchoring one frame after
+                // laying out the new columns. Only correct the residual.
+                cancelAnimationFrame(settling);
+                settling = requestAnimationFrame(() => {
+                    restore?.(readingLine());
+                    lastY = window.scrollY;
+                    settling = 0;
+                });
             }
+            width = window.innerWidth;
             const bottom = Math.ceil(window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 2;
+            if (window.scrollY !== lastY && !settling) {
+                if (!compact.matches) restore = null;
+                else if (!document.querySelector("dialog[open]")) restore = readingPlace(line, bottom);
+            }
+            lastY = window.scrollY;
             const section = sections.findLast((s) => s.getBoundingClientRect().top <= line);
             const active = onHome && bottom ? "contact" : section?.id ?? "";
             const edge = header?.offsetHeight ?? 0;
@@ -120,6 +160,7 @@ export function Navbar() {
             menu?.removeEventListener("keydown", cycleFocus);
             window.removeEventListener("scroll", update);
             window.removeEventListener("resize", update);
+            cancelAnimationFrame(settling);
             cancelAnimationFrame(frame);
         };
     }, [onHome]);
@@ -128,14 +169,6 @@ export function Navbar() {
     const show = (event: React.MouseEvent<HTMLButtonElement>) => {
         const menu = dialog.current;
         if (!menu) return;
-        const section = onHome && window.scrollY > 0 && document.getElementById(current || "top");
-        if (section) {
-            const { top, height } = section.getBoundingClientRect();
-            const progress = (readingLine() - top) / height;
-            place.current = { section, top, progress, width: window.innerWidth };
-        } else {
-            place.current = null;
-        }
         event.currentTarget.focus({ preventScroll: true });
         menu.showModal();
         menu.scrollTop = 0;

@@ -134,10 +134,10 @@ function Hero() {
   return (
     <section className="relative pt-40 md:pt-52 pb-20 md:pb-28 px-4 md:px-8">
       <div className="max-w-[1180px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 items-end">
-          <div className="md:col-span-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-6 lg:gap-14 items-end">
+          <div className="md:col-span-7 lg:col-span-8">
             <Reveal>
-              <div className="eyebrow mb-6">
+              <div className="eyebrow mb-6 max-lg:text-sm">
                 <span className="dot" />
                 Nettside for lokale bedrifter <span className="text-[var(--ink-mute)] ml-1">/ Sarpsborg</span>
               </div>
@@ -184,7 +184,7 @@ function Hero() {
           </div>
 
           {/* Price callout card */}
-          <Reveal delay={0.2} className="md:col-span-4">
+          <Reveal delay={0.2} className="md:col-span-5 lg:col-span-4">
             <div className="bezel-shell">
               <div className="bezel-core p-7 md:p-8 flex flex-col gap-5">
                 <span className="text-[11px] uppercase tracking-[0.22em] text-[var(--ink-mute)] inline-flex items-center gap-2">
@@ -194,7 +194,7 @@ function Hero() {
 
                 {/* Engangspris */}
                 <div>
-                  <div className="font-medium text-[40px] md:text-[48px] tracking-[-0.04em] leading-[0.95] text-[var(--ink)]">
+                  <div className="font-medium text-[min(10vw,40px)] md:text-[4.5vw] lg:text-[48px] tracking-[-0.04em] leading-[0.95] text-[var(--ink)]">
                     {PRICE}
                   </div>
                   <div className="mt-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ink-mute)]">

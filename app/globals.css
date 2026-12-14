@@ -46,6 +46,18 @@
 :root[data-config="lead"] { --role-index: 1; }
 :root[data-config="ai"] { --role-index: 2; }
 
+/* Carry one reading edge from the masthead to the sign-off. Artwork can
+   bleed past it, but the copy on top of the print uses the same inset. */
+@media (width < 64rem) {
+  :root {
+    --edge: clamp(20px, 6.15vw, 3rem);
+    --chapter-space: clamp(4.5rem, 11.5vw, 6rem);
+    --group-space: calc(var(--chapter-space) / 2);
+    --project-space: clamp(3.5rem, 7.5vw, 4rem);
+    --gutter: clamp(1rem, 2.85vw, 1.5rem);
+  }
+}
+
 @media (min-width: 64rem) {
   :root { --header: 4.75rem; }
 }

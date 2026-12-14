@@ -441,6 +441,10 @@ html:has(.brief[open]) { overflow: hidden; }
     --headroom: var(--chapter-space);
   }
   #contact-title { margin-block: .3em .41em; }
+  @media (max-width: 63.99rem) {
+    #contact-title { margin-inline-start: 0; text-indent: -.08em; }
+    #contact-title span { text-indent: -.02em; }
+  }
   .contact-head { --label-size: .875rem; }
   .contact-availability { letter-spacing: var(--status-track); }
   .contact-body { align-items: center; }
@@ -450,6 +454,11 @@ html:has(.brief[open]) { overflow: hidden; }
   .contact-actions .btn.btn-dark { --rim: .75rem; padding-left: 1.55rem; font-size: 1.3125rem; }
   .contact-actions .btn.btn-dark > svg { width: 2.8rem; height: 2.8rem; }
   .copy-email { font-size: clamp(1rem, 2.23vw, 1.25rem); }
+  @container (width < 32rem) {
+    .contact-body .intro, .contact-direct { grid-column: 1 / -1; }
+    .contact-direct { justify-self: start; width: min(100%, 21rem); }
+    .contact-actions { margin-top: 1.5rem; }
+  }
 }
 
 @media (max-width: 71.99rem), (orientation: portrait) {
@@ -487,17 +496,20 @@ html:has(.brief[open]) { overflow: hidden; }
   }
 }
 @media (max-width: 39.99rem) {
-  .contact { --footer-height: 10.75rem; }
-  .footer { row-gap: .6rem; padding-block: 1rem max(.75rem, env(safe-area-inset-bottom)); }
-  .footer nav { padding-top: .4rem; }
-  @media (max-height: 50rem), (max-width: 24rem) {
-    .contact { --footer-height: 10rem; --base: calc(var(--rise) + .75rem); --headroom: 1.75rem; --address-gap: .34rem; }
-    #contact-title { margin-block: .24em .3em; }
-    .contact-actions { margin-top: 1.1rem; }
-    .contact-actions .btn.btn-dark { --rim: .5rem; }
-    .footer { row-gap: .45rem; padding-block: .75rem max(.6rem, env(safe-area-inset-bottom)); }
-    .footer nav { padding-top: .25rem; }
+  /* On a short phone crop more of the print, keeping the two lines
+     of the invitation and the full-height actions together. */
+  .contact {
+    --footer-height: 13.5rem;
+    --rise: clamp(5rem, 100svh - 35vw - 39rem, 37vw);
+    --base: calc(var(--rise) + 1.5rem);
+    --headroom: var(--chapter-space);
+    --address-gap: .75rem;
   }
+  #contact-title { margin: 1.5rem 0; text-indent: -.055em; font-size: 17.9cqw; }
+  .contact-actions { margin-top: 1.5rem; }
+  .contact-direct { --email-width: min(100%, 24rem); }
+  .footer { padding-block: 1.5rem max(1.5rem, env(safe-area-inset-bottom)); }
+  .footer nav { row-gap: .5rem; padding-top: 1rem; }
 }
 @media (33.25rem <= width < 40rem) {
   .contact { --footer-height: 8rem; }
@@ -521,28 +533,13 @@ html:has(.brief[open]) { overflow: hidden; }
   .contact-direct .copy-email > svg { margin-left: 0; }
 }
 
-/* On a short phone or a square tablet let the line run all the way across. */
+/* On a square tablet let the line run all the way across. */
 @media (min-aspect-ratio: 4/5) and (orientation: portrait),
-       (max-width: 33.99rem) and (max-height: 44rem),
        (min-width: 31rem) and (max-width: 39.99rem) and (min-aspect-ratio: 3/5) {
   .contact { --rise: clamp(23vw, 100svh - 36vw - 23.5rem, 40vw); }
   #contact-title { font-size: 10.46cqw; line-height: 1; margin: .4em 0 .58em -.045em; text-indent: -.035em; }
   #contact-title em { margin-inline-start: .064em; }
   #contact-title span { display: inline; }
-  @media (max-width: 30.99rem) {
-    .contact { --rise: clamp(20vw, 100svh - 12vw - 33rem, 40vw); }
-  }
-}
-@media (max-width: 33.99rem) and (max-height: 38rem),
-       (max-width: 30.99rem) and (44rem < height <= 46.5rem) {
-  #contact-title { margin-block-end: .4em; }
-  @media (height > 44rem) {
-    #contact-title { margin-block: .2em .23em; }
-  }
-  .contact-actions { margin-top: .875rem; }
-  .contact-actions .btn.btn-dark { --rim: .4rem; }
-  .footer { row-gap: .375rem; padding-block: .5rem max(.5rem, env(safe-area-inset-bottom)); }
-  .footer nav { padding-top: .125rem; }
 }
 
 @media (34rem <= width < 72rem) and (orientation: landscape) and (max-height: 46.25rem) {
