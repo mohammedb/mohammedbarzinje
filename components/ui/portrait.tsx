@@ -7,10 +7,13 @@ import { portraitPreview } from "@/components/ui/hero/preview";
 import { Reflection } from "@/components/ui/hero/reflection";
 import { profile } from "@/lib/profile";
 
-// Inline the hand-traced silhouette at build time so even the preview
-// can paint without waiting for a separate CSS mask request.
+// Keep the preview on the frame while the full image decodes. An image's
+// own placeholder can clear a frame or two before the photo paints.
 const mask = readFileSync(join(process.cwd(), "public/art/profile-mask.svg"), "base64");
-const cropStyle = { "--portrait-mask": `url(data:image/svg+xml;base64,${mask})` } as CSSProperties;
+const cropStyle = {
+    "--portrait-mask": `url(data:image/svg+xml;base64,${mask})`,
+    backgroundImage: `url(${portraitPreview})`,
+} as CSSProperties;
 
 export function Portrait() {
     return (
@@ -23,7 +26,6 @@ export function Portrait() {
                         alt={`Portrait of ${profile.name}`}
                         width={800}
                         height={800}
-                        placeholder={portraitPreview}
                         unoptimized
                         preload
                     />

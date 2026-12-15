@@ -4,6 +4,13 @@ export function Reflection() {
     return (
         <svg className="portrait-reflection" viewBox="0 0 800 800" fill="none" aria-hidden="true">
             <defs>
+                {/* A single unsharp mask for the whole print. Keep its radius
+                    proportional to the 800px source at every display density. */}
+                <filter id="portrait-detail" primitiveUnits="objectBoundingBox"
+                    x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+                    <feGaussianBlur stdDeviation=".00108" result="soft" />
+                    <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1.66" k3="-.66" />
+                </filter>
                 <radialGradient id="wire-glint">
                     <stop stopColor="var(--ink)" />
                     <stop offset=".15" stopColor="var(--ink)" stopOpacity=".78" />

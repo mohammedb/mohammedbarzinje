@@ -3,6 +3,19 @@ import { Portrait } from "@/components/ui/portrait";
 import { CONFIGS } from "@/lib/config";
 import { configurations, profile } from "@/lib/profile";
 
+// The opening phrase gives the role before the examples in each pitch.
+function Pitch({ text }: { text: string }) {
+    const end = text.includes(": ") ? text.indexOf(": ") + 1 : text.indexOf(" with ");
+    if (end < 1) return text;
+
+    return (
+        <>
+            <strong>{text.slice(0, end)}</strong>
+            {text.slice(end)}
+        </>
+    );
+}
+
 export function Hero() {
     return (
         <section id="top" aria-labelledby="hero-title" className="cover">
@@ -23,16 +36,16 @@ export function Hero() {
                     </div>
                     <div className="stack cover-intro intro">
                         {CONFIGS.map((id) => (
-                            <p key={id} data-variant={id} className="variant">{configurations[id].pitch}</p>
+                            <p key={id} data-variant={id} className="variant">
+                                <Pitch text={configurations[id].pitch} />
+                            </p>
                         ))}
                     </div>
                     <div id="hero-actions" className="cover-actions">
-                        <a href={profile.cv} download={profile.cvFileName} className="btn btn-ghost">
+                        <a href={profile.cv} download={profile.cvFileName} className="btn btn-primary">
                             Download CV <ArrowDown size={19} aria-hidden="true" />
                         </a>
-                        <a href="#highlights" className="text-link">
-                            View work <ArrowDown size={18} aria-hidden="true" />
-                        </a>
+                        <a href="#highlights" className="text-link">View work</a>
                     </div>
                 </div>
             </div>

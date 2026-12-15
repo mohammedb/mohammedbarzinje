@@ -8,10 +8,13 @@
   --status-size: clamp(.845rem, 1vw, .975rem);
 }
 :root[data-cookie-choice] .cover { --consent-space: 4.25rem; }
-/* The short phone notice wraps to three lines. Only reserve another
-   row for its buttons when they actually stack in controls.css. */
-@media (20rem <= width <= 24rem) {
+/* The notice wraps on small phones and just above the compact
+   breakpoint in controls.css. Below 20rem its buttons need a full row. */
+@media (20rem <= width <= 25rem) {
   :root[data-cookie-choice] .cover { --consent-space: 4.65rem; }
+}
+@media (42rem < width < 45rem) {
+  :root[data-cookie-choice] .cover { --consent-space: 5.5rem; }
 }
 @media (width < 20rem) {
   :root[data-cookie-choice] .cover { --consent-space: 6.75rem; }
@@ -45,10 +48,10 @@
   letter-spacing: var(--display-track);
   font-weight: 555;
   line-height: .91;
-  margin-left: -.055em;
 }
-/* Reserve the first two words at their Geist width through the font swap. */
-.cover-built { display: block; min-width: 2.9em; text-indent: -.026em; }
+/* Reserve the Geist measure through the font swap. Hang only the left
+   bearing of the B so the title box stays on the shared page edge. */
+.cover-built { display: block; min-width: 2.9em; text-indent: -.081em; }
 .cover-title em {
   display: block;
   width: fit-content;
@@ -64,22 +67,33 @@
   color: var(--ink-soft);
 }
 .cover-intro > .variant { max-inline-size: none; }
+.cover-intro strong { color: var(--ink); font-weight: var(--role-weight); }
 .cover-intro [data-variant="pm"] { text-wrap: wrap; }
-.cover-intro [data-variant="ai"] { text-wrap: balance; }
+.cover-intro :is([data-variant="lead"], [data-variant="ai"]) { text-wrap: balance; }
 .cover-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem clamp(1.45rem, 2.5vw, 2.8rem);
 }
-.cover-actions .btn {
-  color: var(--ink);
-  background-color: color-mix(in srgb, var(--accent) calc(6% * var(--engaged, 0)), transparent);
-  border-color: var(--action-ink, var(--line-strong));
+.cover-actions .text-link { min-width: 4.8em; min-height: max(44px, 2.75rem); }
+@media (hover: hover) {
+  /* Give the text-only action a hairline under the shared hover rule. */
+  .cover-actions .text-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 .6rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
 }
-.cover-actions .btn svg { color: var(--accent); }
-/* The local fallback sets "View work" a little narrower than Geist. */
-.cover-actions .text-link { min-width: calc(6em + .5rem); justify-content: space-between; }
+@media (max-width: 63.99rem), (max-height: 40rem) {
+  .cover-actions .btn { --rim: .375rem; }
+  .cover-actions .btn.btn-primary > svg {
+    width: min(2.25rem, 48px);
+    height: min(2.25rem, 48px);
+    padding: min(.46rem, 10px);
+  }
+}
 
 /* The photograph, graduated ring and light all share a square. Register
    the bridge of the glasses at x=397 in the original 800px photograph. */
@@ -87,6 +101,7 @@
 .portrait {
   --photo: min(108%, 800px);
   --origin: 0% 50%;
+  --opening-gap: calc(.7 * var(--gutter)) 0px;
   --zero: -90deg;
   --step: 15deg;
   --direction: 1;
@@ -108,9 +123,11 @@
 .portrait-dial .dial-rotor::before { opacity: .65; }
 .portrait-dial .dial-rim {
   opacity: .7;
-  /* Leave one opening in the scale for the full stop. */
+  /* Leave an opening in the scale for the full stop. Let the ticks
+     disappear behind the hair before they meet the silhouette. */
   mask-image: url("/art/dial-graduations.svg"),
-    conic-gradient(from -97.5deg, transparent 4deg, black 23deg 337deg, transparent 356deg);
+    conic-gradient(from -97.5deg, transparent 6deg, black 22deg 56deg,
+      transparent 76deg 104deg, black 124deg 338deg, transparent 354deg);
   mask-composite: intersect;
 }
 /* Light a single flute instead of placing a second pointer on the rim. */
@@ -129,12 +146,28 @@
   left: calc(50% - var(--photo) * .49625);
   top: calc(50% - var(--photo) * .535);
   aspect-ratio: 1;
+  background-size: 100% 100%;
   mask-image: var(--portrait-mask), linear-gradient(black 85%, transparent 99.5%);
   mask-size: 100% 100%;
   mask-composite: intersect;
 }
-.portrait-crop img { width: 100%; height: auto; filter: grayscale(1) contrast(1.1) brightness(1.035); }
-.portrait-reflection { position: absolute; inset: 0; width: 100%; color: var(--accent); opacity: .38; }
+.portrait-crop img {
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) contrast(1.13) brightness(1.025) url("#portrait-detail");
+}
+/* Deepen the shade opposite the key light, under the glints and inside
+   the original silhouette. The jacket picks up the color of the dial. */
+.portrait-crop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(100deg, transparent 44%, rgb(0 0 0 / 24%) 61%, transparent 75%),
+    linear-gradient(transparent 61%, rgb(0 0 0 / 16%) 78%);
+}
+.portrait-reflection { position: absolute; inset: 0; z-index: 2; width: 100%; color: var(--accent); opacity: .38; }
 .cover-stage::after, .cover-art::after {
   position: absolute;
   pointer-events: none;
@@ -163,61 +196,63 @@
   }
   .cover-stage::after { content: ""; }
   .cover-stage > :not(.cover-art) { grid-column: 1; }
-  .cover-title { width: 3em; margin-top: clamp(1.5rem, 1.85vw, 2rem); }
-  .cover-intro { margin-top: .6rem; padding-top: calc(var(--size) * .25); line-height: 1.4; }
+  .cover-title {
+    width: 2.945em;
+    letter-spacing: calc(var(--display-track) + .002em);
+    margin-top: clamp(1.5rem, 1.85vw, 2rem);
+  }
+  .cover-intro { margin-top: .8rem; padding-top: calc(var(--size) * .25); line-height: 1.4; }
   .cover-actions { margin-top: clamp(1.5rem, 2vw, 2.15rem); }
   .cover-art { grid-area: 2 / 2; }
   .portrait {
-    --origin: calc(-1 * var(--gutter) - .058 * var(--size)) 50%;
+    --point-radius: calc(.058 * var(--size));
+    --origin: calc(-1 * var(--gutter) - var(--point-radius)) 50%;
     top: calc(100% - .114 * var(--size));
     margin-top: -50%;
   }
 }
 
-@container cover (45rem <= width < 64rem) and (width >= 83svh) {
-  .cover-stage {
-    --title-measure: calc((100cqw - var(--gutter)) / 2);
-    min-height: clamp(32rem, var(--room), min(112vw, 61rem));
-    padding-block: 1.25rem;
-  }
-  .cover-art { margin-right: -9.25vw; }
-  /* Keep the B on the tablet margin and the period at the end of column six. */
-  @media (min-height: 36.01rem) {
-    .cover-title { width: 2.945em; margin-left: 0; }
-    .cover-built { text-indent: -.081em; }
-  }
-  .portrait { --photo: min(165%, 800px, var(--room) * 1.14); }
-  .portrait-crop {
-    top: calc(50% - var(--photo) * .355);
-    mask-image: var(--portrait-mask), linear-gradient(90deg, transparent 6%, black 19%);
-  }
-  .portrait-dial { mask-image: linear-gradient(black 75%, transparent 91%); }
-  /* Four balanced lines in Geist and its fallback keep the actions still. */
-  .cover-intro { font-size: clamp(1rem, 2.3vw, 1.2rem); max-width: min(100%, 15.8em); }
-  .cover-intro p.variant { text-wrap: balance; }
-  .cover-actions { column-gap: 1.125rem; }
-  .cover-actions .btn { padding-inline: 1.1rem; gap: .75rem; }
-  @media (max-height: 45rem) {
-    .cover-stage { min-height: var(--room); padding-block: .9rem; }
-    .cover-title { margin-top: 1.25rem; }
-    .portrait-crop { top: calc(50% - var(--photo) * .42); }
-  }
-  @media (min-height: 51rem) {
-    .availability { font-size: clamp(.94rem, 1.85vw, 1.05rem); }
-    .cover-title { margin-top: 2.8rem; }
-    .cover-intro {
-      font-size: clamp(1.125rem, 2.58vw, 1.42rem);
-      line-height: 1.42;
-      margin-top: 1.5rem;
+/* On squarer tablets share the width equally. Distribute spare height
+   between the lines and controls. */
+@media (height > 36rem) {
+  @container cover (45rem <= width < 64rem) and (width >= 83svh) {
+    .cover-stage {
+      --title-measure: calc((100cqw - var(--gutter)) / 2);
+      --size: min(var(--title-fit), var(--room) * .242);
+      --space: clamp(0px, (var(--room) - 46vw - 10rem) / 9, 1rem);
+      min-height: min(var(--room), 104vw, 57rem);
+      padding-block: .75rem calc(.75rem + 2.75 * var(--space));
     }
-    .cover-actions { margin-top: 2.25rem; }
+    .availability { font-size: clamp(.92rem, 1.85vw, 1.05rem); }
+    .cover-title { margin-top: calc(1rem + 1.75 * var(--space)); }
+    .cover-art { margin-right: -13vw; max-width: calc(var(--room) * 1.025); }
+    .portrait { --photo: min(192%, 67rem, var(--room) * 1.27); }
+    .portrait-crop {
+      top: calc(50% - var(--photo) * .443);
+      mask-image: var(--portrait-mask), linear-gradient(90deg, transparent 15%, black 27%),
+        linear-gradient(black 83%, transparent 99%);
+    }
+    .portrait-dial { mask-image: linear-gradient(black 75%, transparent 91%); }
+    .cover-intro {
+      max-width: min(100%, 17.8em);
+      font-size: clamp(1rem, min(2.45vw, var(--room) * .034), 1.5rem);
+      line-height: 1.42;
+      margin-top: calc(.6rem + var(--space));
+    }
+    .cover-intro [data-variant="pm"] { text-wrap: pretty; }
+    .cover-intro [data-variant="lead"] strong { display: inline-block; }
+    .cover-actions { margin-top: calc(1.125rem + 1.25 * var(--space)); column-gap: 1.4rem; }
+    .cover-actions .btn { padding-inline-start: 1.1rem; gap: .75rem; }
   }
 }
 
-/* Give the portrait a complete frame, up to the resolution of the print. */
+/* The gaze sits between the two baselines. Push the crown above the
+   rim and take spare height out of the jacket, keeping the dial still. */
 @container cover (width >= clamp(64rem, 83svh, 75rem)) {
   .cover .wrap { min-height: min(var(--room), 70vw, 63rem); }
-  .cover-art { max-width: max(30rem, var(--room) * 1.1); }
+  .cover-art { max-width: max(25rem, var(--room) * 1.07); }
+  .portrait { --photo: min(136%, var(--room) * 1.23, 67rem); }
+  .portrait-crop { top: calc(50% - var(--photo) * .35 - .84 * var(--size)); }
   @media (max-height: 53rem) {
     .cover-stage {
       --size: min(var(--title-fit), var(--room) * .28);
@@ -226,25 +261,25 @@
     .cover-title { margin-top: 1.45rem; }
     .cover-intro { font-size: clamp(1rem, min(1.6vw, 2.8svh), 1.42rem); }
     .cover-actions { margin-top: 1.5rem; }
-    .portrait { --photo: min(108%, 800px, 92svh); }
   }
   @media (max-height: 43rem) {
     .cover-stage { --size: min(var(--title-fit), var(--room) * .26); }
     .cover-title, .cover-actions { margin-top: 1rem; }
     .cover-intro { font-size: clamp(1rem, 2.65svh, 1.25rem); }
-    .portrait { --photo: min(108%, var(--room) * 1.07); }
+    .portrait { --photo: min(136%, var(--room) * 1.14); }
   }
 }
 
 /* Phones and upright tablets share a single line and a central portrait.
-   Let the shoulders take up spare height, keeping the eyes in one place. */
+   Ease the spaces open together as more vertical room becomes available. */
 @container cover (width < clamp(45rem, 83svh, 75rem)) {
   .cover .wrap { min-height: min(var(--room), 67rem); }
   .cover-stage {
     --size: 20.85cqw;
+    --space: clamp(0px, (var(--room) - 33rem) / 12, 1rem);
     display: flex;
     flex-direction: column;
-    padding: 1.5rem 0;
+    padding-block: calc(.625rem + 1.125 * var(--space)) calc(1rem + 1.25 * var(--space));
   }
   .cover-title {
     display: flex;
@@ -252,47 +287,48 @@
     align-items: baseline;
     gap: 0 .16em;
     white-space: nowrap;
-    letter-spacing: -.065em;
     line-height: 1;
-    margin: 1.25rem 0 0;
+    margin: calc(.625rem + .625 * var(--space)) 0 0;
   }
-  .cover-built { text-indent: -.08em; }
   .cover-title em { line-height: .76; margin: 0 -.066em 0 auto; }
   .cover-art {
     /* Start the moving ring at the period above the top of the print.
        Only the lower edge needs trimming, at whole device pixels. */
-    --art-gap: 1rem;
-    --rise: calc(4cqw + 1.4rem);
+    --art-gap: calc(.625rem + var(--space));
     box-sizing: content-box;
     overflow-y: clip;
-    padding-top: var(--rise);
-    margin-top: calc(var(--art-gap) - var(--rise));
+    padding-top: calc(4cqw + var(--art-gap));
+    margin-top: -4cqw;
     container-type: size;
     flex: 1 0 auto;
-    /* A definite flex basis lets the crop resolve the available height. */
-    height: min(81cqw, 30rem, max(13rem, var(--room) - var(--size) - 19rem));
+    /* Start with the minimum crop. Flex gives the photograph all the
+       space left by the introduction, actions and first-visit notice. */
+    height: max(7rem, 40cqw);
     max-height: min(123cqw, 38rem);
   }
   .cover-art::after {
     content: "";
-    height: 26%;
+    height: 20%;
   }
   .portrait {
-    --zero: 35deg;
+    /* Measure from the dial center back to the period. The default hand
+       points there even when a short screen constrains the diameter. */
+    --diameter: min(136cqw, 165cqh, 60rem);
+    --offset: calc(.05 * var(--diameter));
+    --point-y: calc(var(--art-gap) + .125cqw + var(--offset));
+    --zero: atan2(48.7cqw, .5 * var(--diameter) + var(--point-y));
     --step: 7.5deg;
     --direction: -1;
-    /* The period is 1.3% in from the right edge of the line, even
-       when the available height makes the dial narrower than the line. */
-    --origin: calc(50% + 48.7cqw) calc(-1 * var(--art-gap) - .125cqw);
-    --drop: 7%;
-    --photo: min(111%, 139cqh, 800px);
-    width: min(126cqw, 162cqh, 43rem);
+    --origin: calc(50% + 48.7cqw) calc(-1 * var(--point-y));
+    --opening-gap: 0px 7.5cqw;
+    --photo: min(164cqw, 145cqh, 65rem);
+    width: var(--diameter);
     left: 50%;
-    translate: -50% 0;
-    top: 1.4rem;
+    translate: -50% var(--offset);
+    top: var(--art-gap);
   }
-  .portrait-dial { mask-image: linear-gradient(black 65%, transparent 76%); }
-  .portrait-dial .dial-rotor { mask-image: linear-gradient(transparent, black 9%); }
+  .portrait-dial { mask-image: linear-gradient(black 75%, transparent 89%); }
+  .portrait-dial .dial-rotor { mask-image: linear-gradient(transparent 4%, black 17%); }
   .portrait-dial .dial-face {
     background: conic-gradient(from -90deg, #e8ff9a, #a7c43e 7deg, #364126 25deg, #121311 75deg,
       #272a1f 105deg, #393a2f 165deg, #1b1e17 202deg, #777b63 255deg, #181b14 305deg, #3d4a22 339deg, #e8ff9a);
@@ -301,37 +337,31 @@
     background: linear-gradient(var(--accent), rgb(204 250 80 / 50%) 27%, transparent 55%);
   }
   .portrait-dial .dial-rim { mask-image: url("/art/dial-graduations.svg"); }
-  .portrait-crop { top: calc(4cqw + min(1.3rem, 5.5cqh) - var(--photo) * .1); }
-  .cover-intro { margin-top: 1.25rem; font-size: clamp(1rem, 4.2vw, 1.3rem); line-height: 1.44; }
-  .cover-actions { margin-top: 1.25rem; max-width: 25rem; justify-content: space-between; }
-  .cover-actions .btn { min-width: 54%; min-height: 3rem; padding-inline: 1.15rem; gap: 1.15rem; justify-content: space-between; }
-  @media (height >= 49rem) and (max-width: 44.99rem) {
-    .cover-art { --art-gap: 1.65rem; }
-    .cover-actions { margin-top: 1.65rem; }
-    :root:not([data-cookie-choice]) .cover-stage { padding-block: 1.75rem 2.25rem; }
+  .portrait-crop { top: calc(min(1.3rem, 5.5cqh) - var(--photo) * .1 - var(--offset)); }
+  .cover-intro {
+    margin-top: calc(.75rem + .5 * var(--space));
+    font-size: clamp(1rem, 4.2vw, 1.3rem);
+    line-height: 1.44;
   }
-  @media (max-height: 47rem) {
-    .cover-stage { padding-block: .68rem 1rem; min-height: var(--room); }
-    .cover-title { margin-top: .68rem; }
-    .cover-intro { margin-top: .8rem; }
-    .cover-actions { margin-top: .85rem; }
-    .cover-art { --art-gap: .56rem; height: min(80cqw, max(7rem, var(--room) - 22rem)); }
-    /* Crop the spokes at the edges before shrinking the face. */
-    .portrait { width: min(127cqw, 202cqh); --photo: min(111%, 150cqh, 800px); }
+  .cover-actions {
+    margin-top: calc(.875rem + .75 * var(--space));
+    max-width: 25rem;
+    justify-content: space-between;
   }
+  .cover-actions .btn { min-width: 59%; padding-inline-start: min(1.35rem, 5cqw); gap: min(1rem, 3cqw); }
   @media (max-height: 37rem) and (orientation: portrait) {
     .cover-title { margin-top: .5rem; }
     .cover-intro { margin-top: .55rem; }
     .cover-actions { margin-top: .7rem; }
   }
-  @container cover-body (width < 20.125rem) {
-    /* A shorter pitch shares the spare line between portrait and actions. */
-    .cover-intro { min-height: 4lh; align-items: center; }
-    .cover-intro [data-variant="pm"] { max-inline-size: 19.25em; text-wrap: pretty; }
+  /* Keep the full role on the first line, and the three introductions
+     on the same four lines through a font swap or a change of role. */
+  @container cover (width < 33rem) {
+    .cover-intro { font-size: clamp(1rem, 4.78vw, 1.25rem); min-height: 4lh; align-items: center; }
+    .cover-intro p.variant { max-inline-size: 17.8em; }
+    .cover-intro [data-variant="pm"] { text-wrap: pretty; }
+    .cover-intro [data-variant="lead"] strong { display: inline-block; }
     .cover-actions { column-gap: .9rem; }
-  }
-  @container cover-body (width <= 18.5rem) {
-    .cover-actions .btn { padding-inline: .875rem; gap: .65rem; }
   }
   @container cover-body (width < 17.5rem) {
     .availability { gap: .2rem .5rem; }
@@ -339,26 +369,29 @@
     .location::before { content: none; }
     .cover-actions { column-gap: .5rem; }
     .cover-actions a { font-size: .91rem; }
-    .cover-actions .btn { padding-inline: .65rem; gap: .45rem; }
+    .cover-actions .btn { padding-inline-start: .65rem; gap: .45rem; }
   }
   @container cover-body (width < 15.6rem) {
     .cover-intro { min-height: 5lh; }
+    .cover-actions .btn { width: 100%; padding-inline-start: .45rem; gap: .25rem; }
   }
   @container cover-body (width < 13rem) {
     .cover-intro { min-height: 6lh; }
   }
 
-  /* The tablet sets the introduction and the actions side by side. */
-  @media (min-width: 33rem) and (min-height: 41rem) and (min-aspect-ratio: 1/2) {
+  /* Use the reader's text size to decide when the introduction fits
+     beside the actions. Give the artwork a definite row height so
+     the portrait keeps its proportions even at large text sizes. */
+  @container cover (width >= 33rem) {
     .cover-stage {
       display: grid;
       grid-template-columns: minmax(0, 1fr) max-content;
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-rows: auto auto minmax(15rem, 1fr) auto;
       column-gap: 1.5rem;
     }
     .availability, .cover-title, .cover-art { grid-column: 1 / -1; }
-    .cover-art { height: auto; min-height: 13rem; }
-    .portrait { width: min(126cqw, 218cqh, 43rem); --photo: min(111%, 150cqh, 800px); }
+    .cover-art { --art-gap: max(4cqw, 1.5rem); height: auto; }
+    .portrait { --diameter: min(110cqw, 165cqh, 60rem); }
     .cover-intro { margin-top: 1rem; font-size: clamp(1.05rem, 3vw, 1.22rem); align-self: center; }
     .cover-intro p.variant { text-wrap: balance; }
     .cover-actions { margin-top: 1rem; flex-direction: column; gap: .25rem; align-self: center; }
@@ -370,19 +403,19 @@
     }
     .availability { font-size: clamp(.94rem, 1.85vw, 1.05rem); }
     .cover-title { margin-top: 1.75rem; }
-    .cover-art { --art-gap: 2.4rem; min-height: 45cqw; max-height: 49rem; }
+    .cover-art { --art-gap: 2.4rem; max-height: 49rem; }
     .cover-art::after { height: 22%; }
-    .portrait { width: min(120cqw, 152cqh, 55rem); --photo: min(112%, 136cqh, 800px); }
-    .portrait-dial { mask-image: linear-gradient(black 66%, transparent 85%); }
     .cover-intro { font-size: clamp(1.2rem, 2.8vw, 1.55rem); max-width: 21em; }
     .cover-intro p.variant { text-wrap: pretty; }
-    .cover-actions .btn { min-height: 3.5rem; padding-inline: 1.5rem; }
+    .cover-actions .btn { padding-inline-start: 1.5rem; }
   }
 }
 
 /* A shallow landscape screen fits a single line beside the face. */
-@container cover (width >= 35rem) {
-  @media (max-height: 36rem) and (orientation: landscape), (max-height: 40rem) and (min-width: 75rem) {
+@container cover (width >= 30rem) {
+  @media (max-height: 36rem) and (orientation: landscape),
+         (max-width: 44.99rem) and (orientation: landscape),
+         (max-height: 40rem) and (min-width: 75rem) {
     .cover-stage {
       --size: min(8.85vw, 16svh, 9rem);
       --stage-width: min(var(--measure), 100vw - 2 * var(--edge));
@@ -407,14 +440,37 @@
       flex-wrap: wrap;
       white-space: nowrap;
       line-height: 1;
+      letter-spacing: var(--display-track);
       gap: 0 .21em;
       margin-top: var(--title-gap);
     }
     .cover-title em { margin: 0; line-height: .76; }
-    .cover-intro { padding: 0; margin-top: 1.1rem; max-width: min(42vw, 25em); font-size: clamp(1rem, 1.84vw, 1.25rem); }
-    .cover-actions { gap: 1.25rem; margin-top: 1.15rem; justify-content: flex-start; }
-    .cover-actions .btn { min-width: auto; min-height: 2.85rem; padding: .7rem .82rem; gap: .65rem; }
-    .cover-art { grid-area: 1 / 2 / 5; container-type: size; height: auto; max-height: none; padding: 0; margin: 0; overflow: visible; }
+    .cover-intro {
+      min-height: 0;
+      padding: 0;
+      margin-top: 1.1rem;
+      max-width: min(42vw, 21.25em);
+      font-size: clamp(1rem, 1.84vw, 1.25rem);
+      line-height: 1.36;
+    }
+    .cover-intro p.variant { max-inline-size: none; text-wrap: pretty; }
+    .cover-actions {
+      flex-direction: row;
+      gap: 1.25rem;
+      margin-top: 1.15rem;
+      justify-content: flex-start;
+    }
+    .cover-actions .btn { min-width: auto; padding-inline-start: .95rem; gap: .65rem; }
+    .cover-art {
+      grid-area: 1 / 2 / 5;
+      container-type: size;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      padding: 0;
+      margin: 0;
+      overflow: visible;
+    }
     .cover-art::after { content: none; }
     .portrait {
       --zero: -90deg;
@@ -427,8 +483,8 @@
       --origin:
         calc(50% - var(--face-x) - var(--copy-width) + 4.675 * var(--size))
         calc(50% - var(--face-y) + var(--status-height) + var(--title-gap) + .8 * var(--size));
-      --photo: 108%;
-      --drop: 0%;
+      --photo: clamp(var(--room) * .91, 146%, var(--room) * 1.33);
+      --opening-gap: calc(.7 * var(--gutter)) 0px;
       width: clamp(11rem, min(44vw, var(--room) - .875rem), 37rem);
       left: var(--face-x);
       top: var(--face-y);
@@ -436,26 +492,38 @@
       translate: -50% -50%;
     }
     .portrait-crop {
-      top: -3%;
-      mask-image: var(--portrait-mask), linear-gradient(black 78%, transparent 99%);
+      top: calc(50% - var(--photo) * .435);
+      mask-image: var(--portrait-mask), linear-gradient(90deg, transparent 14%, black 28%),
+        linear-gradient(black 83%, transparent 99%);
     }
     @media (max-height: 22.5rem), (max-width: 39rem) {
-      .cover-stage { --copy-width: calc(.52 * var(--stage-width)); --title-gap: .45rem; padding-block: .65rem; }
-      .cover-intro { margin-top: .95rem; max-width: 45vw; }
-      .cover-actions { column-gap: .7rem; margin-top: .75rem; }
+      .cover-stage { --copy-width: max(15.25rem, .52 * var(--stage-width)); --title-gap: .45rem; padding-block: .55rem; }
+      .portrait { width: min(100%, var(--room) - 1rem); }
+      .cover-intro { margin-top: .82rem; max-width: min(100%, 20em); }
+      .cover-actions { column-gap: .7rem; margin-top: .65rem; }
+      .cover-actions .btn { --rim: .25rem; gap: .5rem; }
+      .availability { gap: .35rem; }
+    }
+    @media (width < 35rem) {
+      .cover-stage { --copy-width: max(16.5rem, .56 * var(--stage-width)); }
+      .portrait { --face-x: 54cqw; }
+      .cover-intro { margin-top: .6rem; }
+      .cover-actions { margin-top: .55rem; }
     }
     :root[data-cookie-choice] {
       & .cover-stage {
         --size: min(8.85vw, 15.5svh);
-        --copy-width: clamp(.52 * var(--stage-width), 21rem, .64 * var(--stage-width));
+        --copy-width: clamp(.52 * var(--stage-width), 21rem, .67 * var(--stage-width));
         --title-gap: .36rem;
         padding-block: .4rem;
       }
       & .cover-intro { max-width: 21.25em; margin-top: .95rem; }
       & .cover-actions { margin-top: .6rem; }
       & .portrait { width: min(100%, var(--room) - .5rem); }
-      @media (max-height: 21.5rem) {
-        & .cover-stage { --status-height: 0rem; --title-gap: 0rem; }
+      /* On the shortest screens with the notice still in view, pair
+         the availability with the portrait to keep both actions on screen. */
+      @media (max-height: 23rem), (42rem < width < 45rem) and (max-height: 24rem) {
+        & .cover-stage { --size: min(8.85vw, 14svh); --status-height: 0rem; --title-gap: 0rem; }
         & .cover-stage .availability {
           position: absolute;
           inset: .35rem 0 auto var(--copy-width);
@@ -464,9 +532,20 @@
         }
         & .location { width: 100%; text-align: center; }
         & .location::before { content: none; }
-        & .portrait { --face-x: 50cqw; --face-y: calc(50cqh + 1.25rem); width: min(94%, var(--room) - 2.5rem); }
-        & .cover-intro { margin-top: .8rem; }
+        & .portrait {
+          --face-x: 50cqw;
+          --face-y: calc(50cqh + 1.25rem);
+          --photo: min(128%, (var(--room) - 2.5rem) * 1.25);
+          width: min(94%, var(--room) - 2.5rem);
+        }
+        & .cover-intro { margin-top: .67rem; }
         & .cover-actions { margin-top: .44rem; }
+        & .cover-actions .btn { --rim: .25rem; }
+        @media (width < 35rem), (42rem < width < 45rem) and (max-height: 21.5rem) {
+          & .cover-stage { --size: 11svh; padding-block: .25rem; }
+          & .cover-intro { line-height: 1.28; }
+          & .cover-stage .availability { font-size: .8125rem; }
+        }
       }
     }
   }
@@ -476,26 +555,24 @@
    continues around the flutes and returns across the two lenses. */
 @media (prefers-reduced-motion: no-preference) {
   .cover .cover-title em { animation: sign-cover .52s var(--turn) .08s backwards; }
-  .portrait .portrait-crop, .portrait-dial .dial-rim { animation: none; }
-  .portrait-print { --dial-opening: 1.35s cubic-bezier(.39,.06,.18,1) .12s; }
+  .portrait-dial .dial-rim { animation: none; }
+  .portrait-print::before, .portrait .portrait-dial {
+    transform-origin: var(--origin);
+    animation: open-instrument var(--dial-opening) backwards, show-dial var(--dial-opening) backwards;
+  }
   .portrait-print::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    transform-origin: var(--origin);
     background: repeating-conic-gradient(from -5deg, var(--accent) 0 10deg, transparent 10.4deg 14.6deg, var(--accent) 15deg);
     mask-image: radial-gradient(closest-side,
       transparent 43%, black 43.5% 47%, transparent 47.5% 50%, black 50.5% 86%,
       transparent 86.5% 89%, black 89.5% 91%, transparent 91.5% 94%, black 94.5% 99.5%, transparent);
     opacity: 0;
-    animation: open-index var(--dial-opening);
+    animation-name: open-instrument, open-index;
   }
-  .portrait .portrait-dial {
-    transform-origin: var(--origin);
-    animation: open-instrument var(--dial-opening) backwards;
-  }
-  .portrait .portrait-dial::after { animation: set-cover-index .45s var(--out) .83s backwards; }
+  .portrait .portrait-dial::after { animation: set-cover-index .52s var(--turn) .81s backwards; }
   .portrait .portrait-dial .dial-face { animation: light-metal 1.18s var(--settle) .6s backwards; }
   .portrait .portrait-dial .dial-face::after {
     content: "";
@@ -514,20 +591,33 @@
   .lens-pass { animation: lens-return .8s ease-in-out 1.43s; }
 }
 @keyframes sign-cover { from { color: var(--ink); } }
-@keyframes open-index {
-  from { transform: scale(0); }
-  8% { opacity: 0; }
-  26% { opacity: .96; translate: 0 var(--drop, 0%); }
-  53% { opacity: 0; translate: 0 0; }
-  to { transform: scale(1); opacity: 0; }
-}
+/* A single trajectory keeps the two prints in register. Make room for
+   the italic as the small circle clears the period, then open at speed. */
 @keyframes open-instrument {
-  from { transform: scale(0); opacity: 0; }
-  30% { opacity: 0; }
-  52% { opacity: 1; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0);
+    translate: var(--point-radius, 0px) 0;
+    animation-timing-function: cubic-bezier(.34,.1,.72,.39);
+  }
+  15% { translate: var(--opening-gap); }
+  26% {
+    transform: scale(.245);
+    translate: var(--opening-gap);
+    animation-timing-function: cubic-bezier(.25,.5,.29,1);
+  }
+  65% { translate: 0 0; }
+  to { transform: scale(1); }
 }
-@keyframes set-cover-index { from { opacity: 0; } }
+@keyframes open-index {
+  from, 4% { opacity: 0; }
+  14%, 33% { opacity: .95; }
+  55%, to { opacity: 0; }
+}
+@keyframes show-dial { from, 25% { opacity: 0; } 41%, to { opacity: 1; } }
+@keyframes set-cover-index {
+  from { transform: translateY(-78%) scaleY(.23); opacity: 0; }
+  42% { opacity: 1; }
+}
 @keyframes light-metal { from, 42% { opacity: .94; } }
 @keyframes scan-flutes {
   from { transform: rotate(0); opacity: 1; }
