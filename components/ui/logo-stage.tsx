@@ -7,7 +7,7 @@ import riddle from "@/public/art/riddle.webp";
 const marks = {
     "world-cup": {
         src: worldCup,
-        alt: "Illustration of the Esports World Cup wordmark on a gold dial engraved with Gamers8, Riyadh and 2023-2024",
+        alt: "Gamers8 and the Esports World Cup, Riyadh, 2023-2024. Four groups of seven gold marks illustrate being on site within four weeks.",
     },
     riddle: {
         src: riddle,

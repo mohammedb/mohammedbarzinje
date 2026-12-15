@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <!-- The headset and shoulder seams follow the 1280 x 720 program frame. -->
+  <defs>
+    <linearGradient id="lights" gradientUnits="userSpaceOnUse" x1="810" y1="0" x2="1115" y2="0">
+      <stop stop-color="#caff38"/>
+      <stop offset=".36" stop-color="#dbff85"/>
+      <stop offset=".67" stop-color="#dbff85" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffb220"/>
+    </linearGradient>
+    <radialGradient id="lime">
+      <stop stop-color="#befe25"/>
+      <stop offset=".4" stop-color="#96dd03" stop-opacity=".43"/>
+      <stop offset="1" stop-color="#8adb00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amber">
+      <stop stop-color="#ffb220" stop-opacity=".9"/>
+      <stop offset=".48" stop-color="#ffa816" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ee9400" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse fill="url(#lime)" cx="811" cy="257" rx="153" ry="145"/>
+  <ellipse fill="url(#lime)" cx="901" cy="190" rx="176" ry="85"/>
+  <ellipse fill="url(#lime)" cx="781" cy="378" rx="59" ry="124"/>
+  <ellipse fill="url(#lime)" cx="848" cy="430" rx="36" ry="147" opacity=".48"/>
+  <ellipse fill="url(#lime)" cx="746" cy="557" rx="170" ry="79" transform="rotate(-25 746 557)"/>
+  <ellipse fill="url(#amber)" cx="1109" cy="278" rx="116" ry="125"/>
+  <ellipse fill="url(#amber)" cx="1136" cy="390" rx="44" ry="113"/>
+  <ellipse fill="url(#amber)" cx="1175" cy="570" rx="129" ry="67" transform="rotate(28 1175 570)"/>
+  <path stroke="url(#lights)" stroke-width="5" d="M807 336C822 262 887 210 960 210C1033 210 1098 260 1115 338"/>
+  <path stroke="url(#lights)" stroke-width="3" opacity=".67" d="M801 337H846M1076 339H1118M823 417Q827 443 853 447M718 616L740 604L766 578Q769 574 775 573L831 557L839 466M1086 523L1089 556L1145 571Q1151 573 1155 578L1177 600"/>
+  <path stroke="url(#lights)" stroke-width="7" d="M802 336Q798 384 801 434M1118 338Q1126 383 1118 436"/>
+  <path stroke="url(#lights)" stroke-width="2" opacity=".75" d="M863 295Q890 225 955 218M982 220Q1044 232 1064 299M902 356V348Q902 342 909 342H930M986 353V349Q986 344 991 344H1005M904 446Q906 433 919 430"/>
+</svg>

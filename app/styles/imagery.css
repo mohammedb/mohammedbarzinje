@@ -18,6 +18,21 @@
 }
 .lucide-arrow-up-right, .lucide-arrow-down-right { scale: 1.13; }
 
+@media (forced-colors: active) {
+  /* Reverse white silhouettes against the system canvas, including
+     the knockout inside the Heroic shield. */
+  .clients ul { filter: invert(1); mix-blend-mode: difference; }
+  /* Preserve the drawn tray and give it the same ink as the link. */
+  a:is(.btn, .text-link)[download] .lucide-arrow-down {
+    forced-color-adjust: none;
+    color: LinkText;
+    background-color: Canvas;
+  }
+  /* Keep each image's illuminated layers together. The switches,
+     captions and adjacent type still use the system palette. */
+  .portrait-dial, .broadcast-program { forced-color-adjust: none; }
+}
+
 /* A colored print pairs a count with the same number of visible marks.
    Keep type outside the SVG so the shorter phone edition can reset it. */
 .capability-drawing {
@@ -197,7 +212,29 @@
 }
 .art-world-cup .embossed {
   --detail: scale(1.09) rotate(-2.7deg);
-  --reflection: url("/art/dial-reflection.webp");
+  --reflection: url("/art/dial-reflection.webp?v=4");
+  isolation: isolate;
+}
+/* The mask projects the 28 brass faces from the model's camera. Apply
+   the same entrance transform to both passes, then leave the print alone. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal[data-reveal="in"] .product .art-world-cup .embossed::before,
+  :root:is(:not([data-config]), [data-config="pm"]) .feature-set[data-reveal="in"] .art-world-cup .embossed::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    mask: url("/art/riyadh-days.svg") center / cover no-repeat;
+    background: linear-gradient(90deg, transparent 47%, #fff4d3 50%, #241305c9 50.5%) 0 0 / 200% 100%;
+    animation:
+      register var(--art-time) var(--settle) var(--wait, 0s) backwards,
+      light-weeks .84s linear .12s backwards;
+  }
+  @keyframes light-weeks {
+    from { background-position: 70% 0; opacity: 1; }
+    to { background-position: 5% 0; opacity: 1; }
+  }
 }
 /* Open the dial onto the Gamers8 stage. Leave a small aperture at zero
    opacity so the lazy image can load before the first pointer enters. */
@@ -319,38 +356,66 @@
   transition: transform var(--inspect), opacity .27s var(--turn) calc(.14s * (1 - var(--closeup)));
 }
 .team-screen {
+  --cap: calc(2cqw + 12cqw * var(--closeup));
   top: calc(44% - 3.6cqw);
   left: var(--demo-inset);
   width: 114%;
   max-width: none;
   transform-origin: top left;
-  transform: translate(calc((-2cqw - var(--demo-inset)) * var(--closeup)), calc((4cqh - 15.1cqw) * var(--closeup)))
+  /* The trophy sits 5.9cqw into the enlarged source. Align it to the
+     demo caption without leaving a sliver of blue beside the crop. */
+  transform: translate(calc(-1 * max(var(--demo-inset), 5.9cqw) * var(--closeup)), calc((6cqh - 15.1cqw) * var(--closeup)))
     scale(calc(.444 + .556 * var(--closeup)));
-  /* Trim between the two rows before the crop reaches its final size. */
-  clip-path: inset(0 calc(40% * var(--closeup)) calc(41.5% * var(--closeup)) 0 round 2cqw);
+  /* End between the two rows. Curve the right edge into the scale so
+     a square corner never peeks out above it on a short display. */
+  clip-path: inset(0 calc(47% * var(--closeup)) calc(41.5% * var(--closeup)) 0 round 2cqw var(--cap) var(--cap) 2cqw);
   transition: transform var(--inspect), clip-path .46s var(--turn) calc(.18s * (1 - var(--closeup)));
 }
 .result-lens {
+  --enlargement: .27;
   position: absolute;
-  width: 64%;
+  width: 52%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--match-paper);
   box-shadow: 0 0 0 1.5cqw var(--match-paper);
   top: 50%;
-  left: 77.5%;
+  left: 78.7%;
   translate: -50% -50%;
-  transform: translateX(calc((1 - var(--closeup)) * 1cqw)) scale(calc(.56 + .44 * var(--closeup)));
+  transform: translate(calc(-7.5cqw * var(--closeup)), var(--drop, 0px))
+    scale(calc(.69 + var(--enlargement) * var(--closeup)));
   transition: transform var(--inspect);
 }
+/* Leave the whole circumference clear of the 44px switch, including
+   the last few marks on the smallest phones. */
+@media (hover: none) {
+  .result-lens {
+    --enlargement: .25;
+    --drop: calc(2cqh + 3cqh * var(--closeup));
+    left: 77%;
+  }
+  @container (width < 24rem) {
+    .result-lens { --enlargement: .19; }
+  }
+  @container (width < 21.5rem) {
+    .result-lens { --enlargement: .11; }
+  }
+  @container (width < 18rem) {
+    .result-lens { --enlargement: .08; --drop: min(10cqw, 44px - 10cqw); }
+  }
+  @media (width <= 31rem) {
+    .result-lens { --drop: clamp(0px, 72px - 14cqw, 18px); }
+  }
+}
 .match-scale { position: absolute; width: 100%; inset: 0; }
+.match-tens { opacity: var(--closeup); transition: opacity .36s var(--turn); }
 .result-lens b {
   position: absolute;
   inset: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 21.5cqw;
+  font-size: 17.8cqw;
   line-height: 1;
   font-weight: 640;
   letter-spacing: -.04em;
@@ -381,6 +446,8 @@
   --detail: scale(1.105) rotate(3deg);
   transform-origin: 40% 55%;
 }
+/* Keep the bottom of the ticket clear of the cut, even in the 1.7:1 cover. */
+.art.art-produce .produce-scene > img { object-position: 50% 62%; }
 .art-broadcast { background: #1d1e22; container-type: size; }
 .broadcast-controls {
   --detail: translateY(-50%);
@@ -407,13 +474,15 @@
   container-type: size;
   position: relative;
   overflow: hidden;
-  background: #0f1014;
+  background: radial-gradient(ellipse 42% 80% at 50% 70%, #202316, transparent), #0f1014;
   --meter-size: min(98cqw, 200cqh);
 }
 .broadcast-score {
   max-width: none;
   width: 108%;
   margin-left: -5.8%;
+  height: 19cqw;
+  object-fit: cover;
   border-top: 1px solid #46474d;
 }
 .broadcast-meter {
@@ -425,32 +494,43 @@
 }
 .broadcast-meter text { fill: var(--ink); font: 550 12px var(--mono); }
 @media (prefers-reduced-motion: no-preference) {
-  .meter-signal { transition: stroke-dashoffset .56s var(--out) .46s; }
+  .meter-signal { transition: stroke-dashoffset .56s var(--turn) .4s; }
+  .broadcast-scene[data-reveal="ready"] .broadcast-caster::after { opacity: .24; }
+  .broadcast-scene[data-reveal="in"] .broadcast-caster::after { transition: opacity .56s var(--turn) .4s; }
 }
-/* Center the headset at x961 in the 1280px frame. Anchor the shoulders
-   to the score and keep a gap between the headset and the inner channel. */
+/* Center the headset at x961 in the 1280px feed. The ear cups catch
+   the two colors of the meter. Clip both passes with the same tracing. */
 .broadcast-caster {
   position: absolute;
-  max-width: none;
-  width: calc(var(--meter-size) * .75);
-  bottom: calc(var(--meter-size) * -.019);
+  width: calc(var(--meter-size) * 1.32);
+  bottom: calc(var(--meter-size) * -.088);
   left: 50%;
   translate: -75.08% 0;
-  mask: url("/art/caster-mask.svg") center / 100% 100% no-repeat;
-  filter: grayscale(1) contrast(1.06);
+  mask: url("/art/caster-mask.svg?v=4") center / 100% 100% no-repeat;
+}
+.broadcast-caster img {
+  width: 100%;
+  filter: grayscale(.71) contrast(1.11) brightness(1.06);
+}
+.broadcast-caster::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: url("/art/studio-light.svg") center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
 }
 .broadcast-ident {
   position: absolute;
   left: 4%;
-  top: 9%;
-  width: 21%;
+  top: 8%;
+  width: 20%;
   mix-blend-mode: lighten;
   filter: contrast(1.23);
 }
 .broadcast-live {
   position: absolute;
   right: 4.5%;
-  top: 9%;
+  top: 8%;
   display: flex;
   align-items: center;
   gap: .5em;
@@ -468,13 +548,13 @@
 }
 @container (width < 31rem) {
   .broadcast-meter text { display: none; }
-  .broadcast-ident { width: 27%; }
+  .broadcast-ident { width: 24%; }
 }
 @media (hover: none) {
   .broadcast-live {
     right: auto;
     left: 5%;
-    top: calc(9% + 5.6cqw);
+    top: calc(8% + 4.8cqw);
     font-size: clamp(10px, 3.1cqw, 14px);
     line-height: 1.3;
   }
@@ -519,7 +599,8 @@
 @media (width <= 31rem) {
   .feature-plate :is(.art-toggle, .book-toggle) { left: var(--edge); top: 1rem; }
   .art-broadcast .art-toggle, .art-dashboard .art-toggle { right: var(--edge); top: 1rem; }
-  .broadcast-ident, .broadcast-live { left: var(--edge); }
+  .broadcast-live { left: var(--edge); }
+  .broadcast-ident { left: calc(var(--edge) - 1cqw); }
   .platform-print .dashboard-scene { --demo-inset: var(--edge); }
 }
 @media (hover: hover) {

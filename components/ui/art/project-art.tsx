@@ -56,7 +56,7 @@ export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) 
                     <div className="produce-scene">
                         <Image
                             src={tomatoes}
-                            alt="Illustration of a ReddMaten label on an imperfect tomato for the marketplace concept"
+                            alt="ReddMaten marketplace concept. A tag on an imperfect tomato shows a sample listing from a local Norwegian grower, 500 g for 18 kr."
                             fill
                             sizes={sizes}
                         />

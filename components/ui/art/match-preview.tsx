@@ -9,23 +9,30 @@ const demoPerformance = 68;
 const divisions = 100;
 
 function PerformanceDial() {
-    const mark = demoPerformance * 360 / divisions;
+    // Center the hand on the last lit division. A curved cut separates
+    // each ten, leaving six complete groups and eight single marks.
+    const mark = (demoPerformance - .5) * 360 / divisions;
     return (
         <div className="result-lens">
             <svg viewBox="-100 -100 200 200" className="match-scale" fill="none" aria-hidden="true">
-                <g transform="rotate(-90)" strokeWidth="30" strokeDashoffset="-.16">
-                    <circle r="92" pathLength={divisions} strokeDasharray=".68 .32" stroke="var(--blue)" strokeWidth="14" />
+                <g transform="rotate(-90)" strokeDashoffset="-.15">
+                    <circle r="90" pathLength={divisions} strokeDasharray=".7 .3" stroke="var(--blue)" strokeWidth="18" />
                     <circle
-                        r="84"
+                        r="82"
                         pathLength={divisions}
-                        strokeDasharray={`${".68 .32 ".repeat(demoPerformance)}0 ${divisions - demoPerformance}`}
+                        strokeDasharray={`${".7 .3 ".repeat(demoPerformance)}0 ${divisions - demoPerformance}`}
                         stroke="currentColor"
+                        strokeWidth="34"
                     />
-                    <circle r="83" stroke="var(--match-paper)" strokeWidth="2" />
-                    <g transform={`rotate(${mark})`}>
-                        <path d="M66 -2H100V2H66L61 0Z" fill="currentColor" />
-                        <circle cx="94" r="1.35" fill="var(--match-paper)" />
-                    </g>
+                </g>
+                <g className="match-tens" stroke="var(--match-paper)" strokeWidth="3.6">
+                    {Array.from({ length: divisions / 10 }, (_, i) => (
+                        <path key={i} transform={`rotate(${36 * i})`} d="M0 -100V-65M0 -94Q34 -86 38 -52" />
+                    ))}
+                </g>
+                <g transform={`rotate(${mark})`}>
+                    <path d="M-2 -99H2L3.3 -66 0 -60 -3.3 -66Z" fill="currentColor" />
+                    <circle cy="-72" r="2" fill="var(--match-paper)" />
                 </g>
             </svg>
             <Image src={ring} alt={`Riddle Main team performance, ${demoPerformance}% in the Orgside demo`} unoptimized />
