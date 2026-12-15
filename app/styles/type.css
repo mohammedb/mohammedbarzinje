@@ -174,13 +174,35 @@
     }
   }
 
-  /* Match the ink widths on the two lines of the chronology. */
-  #experience-title { letter-spacing: -.044em; min-inline-size: min(100%, 5.42em); text-indent: -.044em; }
-  #experience-title::first-line {
-    font-size: .906em;
-    font-weight: var(--chapter-light);
-    letter-spacing: -.048em;
-    line-height: 1;
+  /* Keep 2015 unbroken for speech and selection. The mark sits over
+     the actual zero, with equal space on either side at cap height. */
+  #experience-title {
+    font-size: 4.96cqw;
+    font-weight: 430;
+    letter-spacing: -.057em;
+    line-height: .98;
+    text-indent: -.045em;
+  }
+  .start-year {
+    display: block;
+    position: relative;
+    margin-top: .075em;
+    font-size: 3.27em;
+    font-weight: 580;
+    line-height: .85;
+    letter-spacing: -.067em;
+    text-indent: -.037em;
+    white-space: nowrap;
+  }
+  .start-year > span { opacity: 0; margin-inline: .078em; }
+  .start-year .brand-mark {
+    position: absolute;
+    top: .05em;
+    left: .546em;
+    width: .74em;
+  }
+  @container opening (width < 33rem) {
+    #experience-title { font-size: min(12.25cqw, 4.75rem); }
   }
   #faq-title {
     margin-inline-start: -.064em;
@@ -216,14 +238,11 @@
     font-weight: 590;
     letter-spacing: var(--status-track);
   }
-  .product-heading :is(.date, .label) {
+  .product-heading .label {
     font-size: var(--caption-size);
     font-weight: 525;
     letter-spacing: .015em;
   }
-  /* A standalone status shares the date link's 2.75rem less two .55rem
-     margins, so the captions across the gutter start on the same line. */
-  .product-heading > .label { line-height: 1.65rem; }
   .folio {
     --folio-gap: clamp(.5rem, 1vw, .75rem);
     display: inline-flex;
@@ -278,26 +297,17 @@
   }
 }
 
-/* Follow the chronology column when it cannot hold the usual minimum type. */
-@media (min-width: 47rem) and (min-height: 39.01rem) {
-  .chronology > div:first-child { container-type: inline-size; }
-  @container (width < 18rem) {
-    #experience-title { font-size: min(18.5cqw, 3rem); }
-  }
-}
-
-/* Give the role the same weight it carries in the changelog. A status
-   inside the date reads as part of a single monospaced reference. */
+/* The product credit links to its full role in the changelog. */
 .feature-credit .note { font-weight: 510; letter-spacing: var(--body-track); }
 .product-heading .product-role {
-  color: var(--ink);
-  font-size: clamp(.9375rem, 4.15cqw, var(--body-size));
-  font-weight: var(--role-weight);
+  color: color-mix(in srgb, var(--ink) 62%, var(--ink-soft));
+  font-size: clamp(.9375rem, 5.95cqw, var(--body-size));
+  font-weight: 515;
   line-height: 1.35;
   letter-spacing: var(--body-track);
 }
 @container (width < 17rem) {
-  .product .product-heading :is(.date, .label) {
+  .product .product-heading .label {
     font-size: clamp(.75rem, 3.52cqw, .8125rem);
     letter-spacing: .005em;
   }

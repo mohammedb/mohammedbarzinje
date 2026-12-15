@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useId } from "react";
 import { ProjectArt } from "@/components/ui/art/project-art";
@@ -110,21 +110,28 @@ function LineupArt({ art }: Pick<Product, "art">) {
     return <ProjectArt art={art} inspect />;
 }
 
-// Use the same PM abbreviation as the World Cup credit on short lines.
-// Retain the full title for assistive technology and the abbreviation hint.
-function RoleCredit({ role }: Pick<Product, "role">) {
-    const short = role.replace("Product Manager", "PM");
-    if (short === role) return <p className="note product-role">{role}</p>;
+// The title visits the project. The credit goes straight to its dates
+// and responsibilities in the changelog. GGWP has no separate entry.
+function RoleCredit({ product }: { product: Product }) {
+    const release = releases.find((item) => item.project === product.art);
+    const { role, status } = product;
     return (
-        <p className="note product-role">
-            <span>{role}</span>
-            <abbr title={role} aria-hidden="true">{short}</abbr>
-        </p>
+        <div className="product-meta">
+            {release ? (
+                <a
+                    className="note product-role secondary-link"
+                    href={`#${release.id}`}
+                    aria-label={`${role}, ${product.name}, ${product.period ?? "Now"} in the changelog`}
+                >
+                    {role}
+                </a>
+            ) : <span className="note product-role">{role}</span>}
+            {status && <span className="label" data-live={status.live}>{status.label}</span>}
+        </div>
     );
 }
 
 function ProductCard({ product }: { product: Product }) {
-    const release = releases.find((item) => item.project === product.art);
     const isRecord = product.art === "riddle";
     // Keep the score and tournament name intact on short lines without
     // changing the spaces in the original sentence for copying.
@@ -133,9 +140,6 @@ function ProductCard({ product }: { product: Product }) {
             index % 2 ? <span key={part} className="whitespace-nowrap">{part}</span> : part
         )
         : product.description;
-    const status = product.status && (
-        <span className="label" data-live={product.status.live}>{product.status.label}</span>
-    );
     return (
         <Reveal>
             <article className="art-target product">
@@ -147,20 +151,7 @@ function ProductCard({ product }: { product: Product }) {
                                 <span>{product.name}</span><ArrowUpRight aria-hidden="true" />
                             </a>
                         </h3>
-                        <div className="product-meta">
-                            <RoleCredit role={product.role} />
-                            {release ? (
-                                <a
-                                    href={`#${release.id}`}
-                                    className="project-date secondary-link date"
-                                    aria-label={`${[product.status?.label, product.period ?? "Now", release.org].filter(Boolean).join(", ")} in the changelog`}
-                                >
-                                    {status}{" "}
-                                    <span>{product.period ?? "Now"}</span>
-                                    <ArrowDown aria-hidden="true" />
-                                </a>
-                            ) : status}
-                        </div>
+                        <RoleCredit product={product} />
                     </div>
                     <p className={isRecord ? "product-result subhead" : "product-description"}>
                         {description}

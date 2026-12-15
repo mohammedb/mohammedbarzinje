@@ -4,8 +4,8 @@
   --carbon: #101110;
   --paper: #eeeee7;
   --lime: #ccfa50;
-  --olive-deep: #303e24;
-  --olive-mid: #4d6032;
+  --olive-deep: #1c3026;
+  --olive-mid: #36563c;
   --olive: #919f60;
   --olive-light: #bace79;
   --graphite: #1a1e24;
@@ -42,7 +42,7 @@ main:has(> .cover) {
   background-color: var(--canvas);
 }
 
-/* The role selector lives on the same olive ground in both locations. */
+/* Use one deep green behind the role selector in both locations. */
 .featured, .nav-sheet {
   --raised: var(--olive-deep);
   --canvas: var(--raised);
@@ -61,18 +61,9 @@ main:has(> .cover) {
   outline: 1px solid var(--action-ink, var(--olive));
   outline-offset: -1px;
 }
-@media (forced-colors: none) {
-  .cover-actions .btn-ghost[download] {
-    --link-ink: var(--ink);
-    color: var(--accent-ink);
-    background-color: var(--action-ink, var(--accent));
-    border-color: transparent;
-  }
-  .cover-actions .btn-ghost[download] svg { color: currentColor; }
-}
 
-/* The outer graduations catch the light in two places as the dial turns. */
-.portrait-dial::after { --accent: var(--olive-light); }
+/* The outer graduations catch the light in two places as the dial turns.
+   Leave the hand itself on the same lime as the period in “ship.” */
 .portrait-dial .dial-rim {
   background: conic-gradient(from 121deg,
     #4e543e, var(--olive) 24%, #cedd91 32%, #808b53 44%,
@@ -111,8 +102,6 @@ main:has(> .cover) {
   --match-paper: var(--cobalt);
   --match-ink: var(--ink);
 }
-.platform-print .tool-count { --accent: var(--blue); color: var(--ink); }
-.tool-count :is(b, svg) { color: var(--blue); }
 
 /* Set the result in tinted lime and release its white stripes into the
    tally. The loss stays distinct from the wins even in grayscale. */
@@ -177,6 +166,18 @@ main:has(> .cover) {
 .paper {
   --accent: var(--carbon);
   --accent-ink: var(--paper);
+}
+
+/* The selected calendar years take the ink of the featured work.
+   Keep a carbon edge against the paper, just like the reading date. */
+.career-ribbon { --ribbon-ink: var(--gold); }
+:root[data-config="lead"] .career-ribbon { --ribbon-ink: var(--lime); }
+:root:not([data-config]) [data-years~="pm"],
+:root[data-config="pm"] [data-years~="pm"],
+:root[data-config="lead"] [data-years~="lead"],
+:root[data-config="ai"] [data-years~="ai"] {
+  --year-ink: var(--ribbon-ink);
+  --key-line: 3;
 }
 
 /* Paper and lime are close in luminance. Mark the leading edge in carbon. */
@@ -281,6 +282,12 @@ main:has(> .cover) {
     --faint: GrayText;
   }
   .record-type, .tool-count b { color: CanvasText; }
+  /* A forced text backdrop around the large year hides both adjacent
+     lines. Use system ink for the whole year, including its zero. */
+  .start-year, .ribbon-print { forced-color-adjust: none; color: CanvasText; }
+  .start-year .brand-mark { color: CanvasText; }
+  .ribbon-print { --ribbon-ink: Canvas; }
+  .ribbon-credit .date { border: 1px solid; }
   .match-scale { forced-color-adjust: none; --match-paper: Canvas; --blue: CanvasText; color: CanvasText; }
   .skill-source { --evidence: LinkText; }
   .capability-drawing { forced-color-adjust: none; --canvas: CanvasText; --evidence: Canvas; }

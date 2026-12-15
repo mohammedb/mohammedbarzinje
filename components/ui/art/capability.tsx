@@ -69,10 +69,11 @@ const prints = {
 export function Capability({ group }: { group: Skill }) {
     const { Drawing, unit } = prints[group.key];
     return (
-        <span className="capability-drawing" aria-hidden="true">
+        <span className="capability-drawing" role="img" aria-label={group.evidence}>
+            {group.key === "product" && <span className="skill-within label">Within</span>}
             <span className="skill-number">{group.count}{group.key === "growth" && <span>+</span>}</span>
             <span className="skill-unit label">{unit}</span>
-            <svg viewBox="0 0 360 108" fill="currentColor">
+            <svg viewBox="0 0 360 108" fill="currentColor" aria-hidden="true">
                 <Drawing count={group.count} />
             </svg>
         </span>

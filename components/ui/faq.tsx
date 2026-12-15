@@ -169,6 +169,7 @@ export function Faq() {
                         key={topic}
                         className="answer"
                         id={`answer-${index}`}
+                        style={{ "--topics": faqs.length, "--topic": index } as CSSProperties}
                         data-selected={active === index}
                         role={indexed ? "tabpanel" : undefined}
                         aria-labelledby={indexed ? `topic-${index}` : undefined}

@@ -50,9 +50,9 @@ export function Specs() {
                                         <a
                                             className="skill-source"
                                             href={`#${release.id}`}
-                                            aria-label={`${group.evidence}. View ${release.role} in the changelog`}
+                                            aria-label={`${group.outcome}. View ${release.role} at ${release.org} in the changelog`}
                                         >
-                                            <span>{group.evidence}</span>
+                                            <span>{group.outcome}</span>
                                             <ArrowUp aria-hidden="true" />
                                         </a>
                                         <ul>

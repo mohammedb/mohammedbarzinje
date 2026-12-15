@@ -67,6 +67,22 @@ html.lenis, html.lenis body { height: auto; }
     calc(50% + 100% * tan(var(--ink-end))) -50%) fill-box;
 }
 
+/* Unfold the print into four equal marks per calendar year. The
+   destination remains written out whether the scale is open or shut. */
+.career-ribbon:has(.ribbon-link:focus-visible) { --unfold: 1; }
+@media (hover: hover) {
+  :root:not([data-pointer-still]) .career-ribbon:has(.ribbon-link:hover) { --unfold: 1; }
+}
+.ribbon-print use {
+  --fold: calc(1 - var(--unfold, 0));
+  transform:
+    translate(calc(var(--inset) * var(--fold)), calc(-21px * var(--unfold, 0)))
+    rotate(calc(var(--tilt) * var(--fold)))
+    scaleY(calc(var(--reach) * var(--fold) + .77 * var(--unfold, 0)));
+}
+.ribbon-scale { opacity: var(--unfold, 0); }
+.ribbon-credit svg { translate: 0 calc(.17em * var(--unfold, 0)); }
+
 /* Keep the brightest part of the moving reflection at the outer edge,
    away from the eyes. Leave the graduated scale and index clear. */
 .portrait-dial .dial-rotor::after {
@@ -140,7 +156,7 @@ html.lenis, html.lenis body { height: auto; }
   .book-pair[data-adjusted="false"]:not([hidden], :focus-within) {
     --photo-start: clamp(50%, 93%, 100% - 2.25rem);
     &[data-reveal="ready"] > * { --photo-share: var(--photo-start); }
-    &:is([data-reveal="in"], .feature-plate *) { animation: compare-cover .84s var(--turn) backwards; }
+    &:is([data-reveal="in"], .feature-plate *) { animation: compare-cover var(--compare-time, .84s) var(--turn) backwards; }
     & .book-divider {
       translate: calc(var(--photo-share) - 50%);
       &::before, & svg { left: 50%; }
@@ -265,6 +281,15 @@ html.lenis, html.lenis body { height: auto; }
   .answer[role="tabpanel"][data-selected="true"] { animation: measure .32s var(--out); }
 
   .changelog[data-tracking="true"] { --dial-time: .4s; --mark-time: .3s; }
+  .ribbon-print use {
+    transition: transform var(--role-motion) calc(var(--order) * 3ms), fill var(--link-time);
+  }
+  .career-ribbon[data-reveal="ready"] .ribbon-print use {
+    transform: translate(0, 0) rotate(0deg) scaleY(.72);
+    transition: none;
+  }
+  .ribbon-scale { transition: opacity .2s var(--out) calc(.46s * var(--unfold, 0)); }
+  .ribbon-credit svg { transition: translate var(--link-time) var(--out); }
   .service-page .reveal[data-reveal="in"], .rise, .case-story .reveal[data-reveal="in"] h2 {
     animation: measure .6s var(--out) var(--wait, 0s) backwards;
   }

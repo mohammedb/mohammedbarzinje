@@ -4,10 +4,13 @@ import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CareerDial } from "@/components/ui/sections/career-dial";
+import { CareerOpening } from "@/components/ui/sections/career-opening";
 import { Reveal } from "@/components/ui/reveal";
 import { capabilities, configurations, currentReleases, releases, type Release } from "@/lib/profile";
 
 const skillByEmployer = new Map<string, string>(capabilities.map(({ org, key }) => [org, key]));
+// Scrolling changes the reading dial, but the printed key follows the chosen role.
+const opening = <CareerOpening />;
 
 export function Changelog() {
     const list = useRef<HTMLOListElement>(null);
@@ -59,8 +62,10 @@ export function Changelog() {
         // Read the exact same line as the incoming links. A registered CSS
         // length resolves to pixels, including the cap on taller screens.
         let observer: IntersectionObserver;
+        let ends: IntersectionObserver;
         const watch = () => {
             observer?.disconnect();
+            ends?.disconnect();
             const height = window.innerHeight;
             const style = getComputedStyle(timeline);
             const readingLine = style.getPropertyValue("--reading-line");
@@ -70,7 +75,7 @@ export function Changelog() {
             const edge = parseFloat(style.getPropertyValue("--reading-edge")) || 0;
             const top = edge || line;
             const bottom = Math.max(line, top + 1);
-            observer = new IntersectionObserver(() => {
+            const read = () => {
                 const bounds = rows.map((row) => row.getBoundingClientRect());
                 const index = bounds.findLastIndex((row) => row.top <= line);
                 const tracking = index >= 0 && bounds[index].bottom >= line;
@@ -79,7 +84,8 @@ export function Changelog() {
                     pinned = names[index].getBoundingClientRect().bottom <= edge ? "role" : "date";
                 }
                 setReading({ index: Math.max(0, index), tracking, pinned });
-            }, {
+            };
+            observer = new IntersectionObserver(read, {
                 rootMargin: `-${top}px 0px ${bottom - height}px 0px`,
                 threshold: edge ? [0, 1] : 0,
             });
@@ -88,11 +94,18 @@ export function Changelog() {
                 dates.forEach((date) => observer.observe(date));
                 names.forEach((name) => observer.observe(name));
             }
+            // An instant jump can cross the entire list without a row ever
+            // touching the reading line. Resync as either end comes into view,
+            // allowing for the controls just above the first entry.
+            ends = new IntersectionObserver(read, { rootMargin: `0px 0px ${line}px` });
+            ends.observe(rows[0]);
+            ends.observe(rows[rows.length - 1]);
         };
         watch();
         window.addEventListener("resize", watch);
         return () => {
             observer.disconnect();
+            ends.disconnect();
             window.removeEventListener("resize", watch);
         };
     }, []);
@@ -130,13 +143,9 @@ export function Changelog() {
             data-dial-position={reading.tracking ? "docked" : reading.index === 0 ? "intro" : "end"}
             data-pinned={selected === reading.index ? reading.pinned : "none"}
         >
-            <div className="wrap columns">
+            {opening}
+            <div className="wrap columns career-reader">
                 <div className="chronology">
-                    <div>
-                        <p className="folio"><span aria-hidden="true">03</span>Changelog</p>
-                        <h2 id="experience-title" className="chapter-title">Every release since 2015.</h2>
-                        <p className="note">Roles, launches and founder seats, newest first.</p>
-                    </div>
                     <div className="career-control">
                         <CareerDial
                             entry={releases[selected]}

@@ -334,7 +334,7 @@ export const releases = [...currentReleases, ...pastReleases].map((entry, index)
 }));
 
 // Each illustration counts one unit per week, store or year. Keep the
-// qualifiers with the figures when linking back to the corresponding role.
+// qualifiers with the figures. The linked caption explains what happened.
 const riyadhWeeks = 4;
 const microsoftStores = 30;
 const riddleYears = 10;
@@ -346,6 +346,7 @@ export const capabilities = [
         org: "ESL FACEIT Group",
         count: riyadhWeeks,
         evidence: `On site in Riyadh within ${riyadhWeeks} weeks`,
+        outcome: "Managed events on site in Riyadh",
         items: [
             "Product strategy",
             "Roadmapping",
@@ -361,6 +362,7 @@ export const capabilities = [
         org: "Microsoft",
         count: microsoftStores,
         evidence: `${microsoftStores}+ retail stores at Microsoft`,
+        outcome: "Exceeded sales targets at Microsoft",
         items: ["SEM & paid search", "Analytics", "AI automation & agents"],
     },
     {
@@ -369,6 +371,7 @@ export const capabilities = [
         org: "Riddle Esports",
         count: riddleYears,
         evidence: `${riddleYears} years as founder & GM at Riddle`,
+        outcome: "Riddle won five national titles",
         items: ["Led up to 30 players and staff", "Cross-functional delivery", "Esports operations"],
     },
 ] as const;
