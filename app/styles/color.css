@@ -4,11 +4,15 @@
   --carbon: #101110;
   --paper: #eeeee7;
   --lime: #ccfa50;
+  --olive-deep: #303e24;
+  --olive-mid: #4d6032;
   --olive: #919f60;
   --olive-light: #bace79;
   --graphite: #1a1e24;
-  --gold: #ffcd79;
-  --blue: #8ebaff;
+  --gold: #ffc14c;
+  --blue: #8eadff;
+  --cobalt: #1d3fcb;
+  --tomato: #ff997d;
   --canvas: var(--carbon);
   --canvas-deep: #090a09;
   --raised: #1f241a;
@@ -38,10 +42,37 @@ main:has(> .cover) {
   background-color: var(--canvas);
 }
 
-.featured, .nav-sheet { --canvas: var(--raised); }
+/* The role selector lives on the same olive ground in both locations. */
+.featured, .nav-sheet {
+  --raised: var(--olive-deep);
+  --canvas: var(--raised);
+  --ink-soft: #e0e4d6;
+  --muted: #c6ceb5;
+}
+.career-totals > :first-child dd { color: var(--lime-tint); }
 
-/* The outer graduations catch the light in two places as the dial turns.
-   Leave the hand, signature and selected role at full strength. */
+/* Reserve the two bright areas on the cover for the signature and CV.
+   The existing link states light the ring and turn the button to paper. */
+.main-nav .brand-mark { --accent: var(--action-ink, var(--olive-light)); }
+.nav-actions .nav-contact { color: var(--action-ink, var(--ink)); }
+.nav-contact .nav-arrow {
+  color: color-mix(in srgb, var(--olive-light), var(--carbon) calc(100% * var(--engaged, 0)));
+  background-color: var(--action-ink, transparent);
+  outline: 1px solid var(--action-ink, var(--olive));
+  outline-offset: -1px;
+}
+@media (forced-colors: none) {
+  .cover-actions .btn-ghost[download] {
+    --link-ink: var(--ink);
+    color: var(--accent-ink);
+    background-color: var(--action-ink, var(--accent));
+    border-color: transparent;
+  }
+  .cover-actions .btn-ghost[download] svg { color: currentColor; }
+}
+
+/* The outer graduations catch the light in two places as the dial turns. */
+.portrait-dial::after { --accent: var(--olive-light); }
 .portrait-dial .dial-rim {
   background: conic-gradient(from 121deg,
     #4e543e, var(--olive) 24%, #cedd91 32%, #808b53 44%,
@@ -71,17 +102,17 @@ main:has(> .cover) {
   }
 }
 
-/* The secondary destination underlines in white. Keep lime on the case study. */
+/* Keep the secondary destination quieter than the case study. */
 .feature-links .secondary-link { --link-ink: var(--ink); }
 
 /* Separate the platform count from the blue demo in the wide spread. */
 .art.art-dashboard {
   background: var(--graphite);
-  --match-paper: #214bd2;
+  --match-paper: var(--cobalt);
   --match-ink: var(--ink);
 }
-.platform-print .tool-count { color: var(--ink); }
-.tool-count b { color: var(--blue); }
+.platform-print .tool-count { --accent: var(--blue); color: var(--ink); }
+.tool-count :is(b, svg) { color: var(--blue); }
 
 /* Set the result in tinted lime and release its white stripes into the
    tally. The loss stays distinct from the wins even in grayscale. */
@@ -89,12 +120,44 @@ main:has(> .cover) {
 .record-type { color: var(--lime-tint); }
 .match-tally { color: var(--faint); }
 
-/* Match the source arrow to the paper of each print. */
-.skill-product { --evidence: var(--gold); }
-.skill-growth { --evidence: var(--blue); }
-.skill-leadership { --evidence: var(--lime); }
-.skill-source svg { color: var(--evidence); }
-.skill-source { --accent: var(--evidence); --focus-ring: var(--evidence); }
+/* Follow the artwork when a role moves it between Highlights, the lineup
+   and a case study. The skills prints enlarge the same three inks. */
+.art-target, .case-masthead, .skill-leadership { --evidence: var(--lime); }
+.art-target:has(.art-world-cup, .art-books), .skill-product { --evidence: var(--gold); }
+.art-target:has(.art-dashboard), .skill-growth { --evidence: var(--blue); }
+:is(.art-target, .case-masthead):has(.art-produce) { --evidence: var(--tomato); }
+
+.feature-credit .leader, .product-role { --ink: var(--evidence); }
+.feature-credit .note { --ink-soft: var(--evidence); }
+.product-caption, .feature-credit, .feature-links .stretched,
+.case-card, .case-masthead, .skill-source {
+  --accent: var(--evidence);
+  --link-ink: var(--evidence);
+  --focus-ring: var(--evidence);
+}
+.skill-source svg, .case-byline > :first-child, .case-meta > :first-child dd,
+:is(.case-card, .case-masthead) .folio > span { color: var(--evidence); }
+.case-finding dd:has(.market-route) { color: color-mix(in srgb, var(--evidence) 75%, var(--ink)); }
+.market-route { color: var(--ink); }
+
+/* On the spread the strip ends flush with the print. Share the existing
+   half-rem of space across both edges, including after a successful copy. */
+.summary .summary-control {
+  --canvas: var(--olive-mid);
+  --ink-soft: var(--ink);
+  --line: transparent;
+  --line-strong: rgb(238 241 223 / 60%);
+  background-color: var(--canvas);
+  border-radius: var(--corner);
+  padding: .25rem 1rem;
+}
+/* A full-width strip can bleed without moving the controls off the grid. */
+@media (max-width: 37.99rem), (max-width: 63.99rem) and (min-height: 31rem) {
+  .summary .summary-control {
+    padding-inline: 0;
+    border-image: linear-gradient(var(--canvas) 0 0) 0 fill / 0 / .25rem var(--edge);
+  }
+}
 
 .paper, .highlighter {
   color-scheme: light;
@@ -177,7 +240,7 @@ main:has(> .cover) {
 }
 
 @media (prefers-contrast: more) {
-  :root, .paper, .highlighter {
+  :root, .featured, .nav-sheet, .paper, .highlighter {
     --ink-soft: var(--ink);
     --muted: color-mix(in srgb, var(--ink) 85%, var(--canvas));
     --line: var(--faint);
@@ -186,6 +249,19 @@ main:has(> .cover) {
 }
 
 @media (forced-colors: active) {
+  /* The browser's text backing extends above the oversize cover letters. */
+  .cover .cover-stage .availability { z-index: 2; }
+  .status-light { forced-color-adjust: none; --accent: CanvasText; }
+
+  /* Explicit SVG fills can retain their print colors on a white canvas. */
+  .cover-actions [download] svg, .feature-links .stretched svg, .case-route .text-link svg {
+    --accent: LinkText;
+    --accent-ink: Canvas;
+    --line-strong: LinkText;
+  }
+  a.btn svg { --disc: LinkText; --arrow: Canvas; }
+  .tool-count svg { stroke: CanvasText; }
+
   /* System colors keep the span and its leading hand visible when the
      browser removes author gradients. Leave the tips of the ticks bare. */
   .years-face .years-range {
