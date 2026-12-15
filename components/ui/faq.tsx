@@ -39,9 +39,18 @@ function hasIndex() {
 function subscribe(notify: () => void) {
     const index = document.getElementById("faq-topics");
     if (!index) return () => {};
-    const observer = new ResizeObserver(notify);
+    // Changing from tabs to disclosures resizes the document. Finish
+    // measuring it before React changes the answer layout on rotation.
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(notify);
+    });
     observer.observe(index);
-    return () => observer.disconnect();
+    return () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+    };
 }
 
 function TopicIndex({ active, select }: { active: number; select: (index: number) => void }) {
@@ -149,9 +158,9 @@ export function Faq() {
     return (
         <section id="faq" aria-labelledby="faq-title" className="questions wrap columns">
             <Reveal className="spec-head question-intro columns">
+                <p className="folio"><span aria-hidden="true">05</span>FAQ</p>
                 <h2 id="faq-title" className="chapter-title">Questions <span>recruiters ask.</span></h2>
                 <p>Straight answers, so the first call can skip the basics.</p>
-                <p className="folio"><span aria-hidden="true">05</span>FAQ</p>
             </Reveal>
             <TopicIndex active={active} select={select} />
             <Reveal className="answers">

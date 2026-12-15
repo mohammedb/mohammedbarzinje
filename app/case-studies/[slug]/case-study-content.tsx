@@ -77,7 +77,7 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
               <Reveal>
                 <section className="case-challenge columns">
                   <ChapterHeading index="01" title="The challenge" />
-                  <p className="intro">{caseStudy.challenge}</p>
+                  <CaseParagraph text={caseStudy.challenge} />
                 </section>
               </Reveal>
               <div className="columns case-evidence">
@@ -101,7 +101,7 @@ export function CaseStudyContent({ caseStudy, currentSlug }: CaseStudyContentPro
                 <Reveal className="case-solution">
                   <section>
                     <ChapterHeading index="02" title="The solution" />
-                    <p>{solution}</p>
+                    <CaseParagraph text={solution} />
                   </section>
                 </Reveal>
               </div>
@@ -151,5 +151,16 @@ function ChapterHeading({ index, title }: { index: string; title: string }) {
       <span className="label" aria-hidden="true">{index}</span>
       {title}
     </h2>
+  );
+}
+
+// Set the opening sentence as a lead without maintaining a second summary.
+function CaseParagraph({ text }: { text: string }) {
+  const end = text.indexOf(". ") + 1;
+  return (
+    <p>
+      {end > 0 && <span className="intro">{text.slice(0, end)}</span>}
+      {text.slice(end)}
+    </p>
   );
 }

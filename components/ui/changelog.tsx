@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CareerDial } from "@/components/ui/sections/career-dial";
 import { Reveal } from "@/components/ui/reveal";
-import { configurations, currentReleases, releases, type Release } from "@/lib/profile";
+import { capabilities, configurations, currentReleases, releases, type Release } from "@/lib/profile";
+
+const skillByEmployer = new Map<string, string>(capabilities.map(({ org, key }) => [org, key]));
 
 export function Changelog() {
     const list = useRef<HTMLOListElement>(null);
@@ -171,6 +173,7 @@ export function Changelog() {
                             aria-current={i === selected ? "step" : undefined}
                             data-reading={i === selected}
                             data-role={release.featuredFor}
+                            data-evidence={skillByEmployer.get(release.org)}
                             onPointerLeave={(event) => {
                                 if (event.pointerType === "mouse" && preview === i && !event.currentTarget.matches(":focus-within")) {
                                     setPreview(null);

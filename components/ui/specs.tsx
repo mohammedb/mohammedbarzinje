@@ -32,9 +32,9 @@ export function Specs() {
             </div>
             <section id="specs" aria-labelledby="specs-title" className="specs wrap">
                 <Reveal className="spec-head columns">
-                    <h2 id="specs-title" className="chapter-title">Tech specs.</h2>
-                    <p>The details hiring teams ask about, on one sheet.</p>
                     <p className="folio"><span aria-hidden="true">04</span>Skills</p>
+                    <h2 id="specs-title" className="chapter-title">Tech <span>specs.</span></h2>
+                    <p>The details hiring teams ask about, on one sheet.</p>
                 </Reveal>
                 <Reveal>
                     <dl className="skills">

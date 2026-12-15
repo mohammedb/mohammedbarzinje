@@ -4,6 +4,7 @@ import { useId } from "react";
 import { ProjectArt } from "@/components/ui/art/project-art";
 import { Reveal } from "@/components/ui/reveal";
 import { BookComparison } from "@/components/ui/sections/book-comparison";
+import { MarketRoute } from "@/components/ui/sections/market-route";
 import { RecordFigures } from "@/components/ui/sections/record-figures";
 import { CONFIGS } from "@/lib/config";
 import { alsoBuilt, orgsideTools, highlights, products, releases, riddleRecord, type Product } from "@/lib/profile";
@@ -58,29 +59,31 @@ function RecordPrint() {
     );
 }
 
-// The ten tools flow into one platform alongside the dashboard in the
-// wide story and beside the title in a pair. Keep the sample data separate.
+// One line per tool. The bundle ends at the same punched hand as the
+// selector. Keep the real count separate from the team's demo reading.
 function PlatformPrint() {
     const lines = useId();
     return (
         <div className="platform-print">
-            <ProjectArt art="dashboard" inspect />
             <div className="tool-count" role="img" aria-label={`${orgsideTools} tools in one platform`}>
                 <span><b>{orgsideTools}</b><span className="label">Tools</span></span>
-                <svg viewBox="0 0 130 114" preserveAspectRatio="none" stroke="currentColor" strokeWidth="3" fill="none" aria-hidden="true">
-                    <defs>
-                        <g id={lines}>
-                            {Array.from({ length: orgsideTools }, (_, index) => {
-                                const y = 3 + index * 12;
-                                return <path key={index} d={`M0 ${y}H14C60 ${y} 61 57 108 57H130`} />;
-                            })}
-                        </g>
-                    </defs>
-                    <use href={`#${lines}`} opacity=".56" />
-                    <use href={`#${lines}`} className="tool-flow" />
-                </svg>
+                <span className="tool-path" aria-hidden="true">
+                    <svg viewBox="0 0 160 120" preserveAspectRatio="none" stroke="currentColor" strokeWidth="5.5" fill="none">
+                        <defs>
+                            <g id={lines}>
+                                {Array.from({ length: orgsideTools }, (_, index) => {
+                                    const y = (index + .5) * 120 / orgsideTools;
+                                    return <path key={index} d={`M0 ${y}H12C72 ${y} 74 60 135 60H142`} />;
+                                })}
+                            </g>
+                        </defs>
+                        <use href={`#${lines}`} opacity=".5" />
+                        <use href={`#${lines}`} className="tool-flow" />
+                    </svg>
+                </span>
                 <span><b>1</b><span className="label">Platform</span></span>
             </div>
+            <ProjectArt art="dashboard" inspect />
         </div>
     );
 }
@@ -96,6 +99,14 @@ function LineupArt({ art }: Pick<Product, "art">) {
     }
     if (art === "riddle") return <RecordPrint />;
     if (art === "dashboard") return <PlatformPrint />;
+    if (art === "produce") {
+        return (
+            <figure className="market-print">
+                <ProjectArt art={art} />
+                <figcaption className="paper"><MarketRoute /></figcaption>
+            </figure>
+        );
+    }
     return <ProjectArt art={art} inspect />;
 }
 

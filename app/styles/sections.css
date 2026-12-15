@@ -625,7 +625,7 @@
   .product-heading .project-date { gap: .32em; font-size: var(--label-size); }
   .project-date .label::after { margin-inline: .65em .33em; }
 }
-@container (width < 17rem) {
+@container (width < 13.5rem) {
   .product-role span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .product-role abbr { display: inline; }
 }
@@ -642,7 +642,6 @@
   .gallery-item { --product-size: clamp(1.9rem, 8.8vw, 2.65rem); }
   .gallery .art { aspect-ratio: var(--plate-ratio, 1.59); }
   .project-books, .project-world-cup { --plate-ratio: 1.36; }
-  .project-produce .art img { object-position: 42% 52%; }
   .project-world-cup .product-heading h3 { font-size: min(8.55vw, 2.65rem); }
   .lineup-index { flex-direction: column; align-items: flex-start; gap: .5rem; padding-top: .875rem; }
 }
@@ -679,6 +678,12 @@
     width: calc(100% + 2 * var(--edge));
     border-radius: 0;
   }
+  /* Register both teams with the label and button. The two colored
+     marks occupy x36.6 through x356.6 of the 380-unit score strip. */
+  .project-broadcast .broadcast-score {
+    width: calc((100% - 2 * var(--edge)) * 380 / 320);
+    margin-left: calc(var(--edge) - (100% - 2 * var(--edge)) * 36.6 / 320);
+  }
 }
 @media (max-width: 21.99rem) {
   .product-heading .label { font-size: .8125rem; letter-spacing: .035em; }
@@ -696,99 +701,262 @@
   .product-heading h3 { font-size: var(--title-size); }
 }
 
-/* The two center spreads share a frame and a caption grid. On the software
-   plate ten lines converge into one, separate from the numbers in the demo. */
-.platform-print { position: relative; container: platform / inline-size; }
-.tool-count {
+/* Orgside. The ten-to-one diagram and the team reading occupy separate
+   fields. The same two fields hold the actual schedule and team sheets
+   on inspection. On a short line 1/2.4 + 1/1.44 gives a 9:10 print. */
+.platform-print {
+  --diagram-ratio: 2.4;
+  --diagram-height: calc(var(--schedule-width) / var(--diagram-ratio));
+  --upper-field: 0px;
+  --schedule-width: 100cqw;
+  --schedule-x: 0px;
+  --schedule-y: calc(var(--diagram-height) / -2);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--corner);
+  overflow: clip;
+}
+.platform-print .art {
+  aspect-ratio: 1.44;
+  min-height: 190px;
+  border-radius: 0;
+}
+.platform-print .tool-count {
+  --flow: var(--cobalt, #214bd2);
+  --tool-size: 32cqw;
+  container-type: inline-size;
+  display: grid;
+  width: 100%;
+  aspect-ratio: var(--diagram-ratio);
   grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
   align-items: center;
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-}
-:root[data-config="lead"] .platform-print {
-  /* End the graphite field on column six. One gutter into the demo,
-     its labels line up with the right-hand copy below the print. */
-  --demo-start: calc((100% - var(--gutter)) / 2);
-  aspect-ratio: 2.55;
+  padding-inline: 5%;
+  gap: min(.9rem, 3.8vw) 5%;
+  background: var(--blue);
   color: var(--carbon);
+  overflow: clip;
 }
-:root[data-config="lead"] .platform-print .art { height: 100%; aspect-ratio: auto; }
-:root[data-config="lead"] .platform-print .art-motion { left: var(--demo-start); container-type: size; }
-:root[data-config="lead"] .tool-count {
-  gap: 2cqw;
-  width: calc(var(--demo-start) - 2 * var(--gutter));
-  left: var(--gutter);
-  top: 50%;
-  translate: 0 -50%;
-}
-@media (min-width: 47rem) {
-  :root[data-config="lead"] .dashboard-scene { --demo-inset: var(--gutter); }
-}
-.tool-count > span { display: contents; }
+.tool-count > span:not(.tool-path) { display: contents; }
 .tool-count > span:last-child .label { grid-area: 2 / 2 / 3 / -1; text-align: right; }
 .tool-count > span:first-child .label { grid-area: 2 / 1; }
 .tool-count > span:last-child b { grid-area: 1 / 3; }
+.platform-print .tool-count :is(b, svg) { color: inherit; }
 .tool-count b {
-  font-size: 16cqw;
-  line-height: .82;
-  font-weight: 550;
-  letter-spacing: var(--display-track);
-  margin-inline: -.055em 0;
+  font-size: var(--tool-size);
+  line-height: .8;
+  margin-inline: -.04em 0;
 }
-.tool-count .label { font-size: clamp(.8125rem, 1.23cqw, 1.2rem); }
-.tool-count svg { width: 100%; height: 12cqw; }
-/* In the pair the diagram belongs to the caption. Keep it above the date
-   until there's room to run it alongside the whole credit. */
-:root:not([data-config="lead"]) .tool-count {
-  top: calc(100% + var(--caption-gap));
+.tool-count .label { font-size: min(5.4cqw, clamp(.8125rem, 4.2cqw, 1.175rem)); line-height: 1.12; }
+.tool-path { position: relative; color: var(--flow); }
+.tool-path svg { width: 100%; height: calc(.77 * var(--tool-size)); }
+.tool-path::after, .market-route > span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
   right: 0;
-  width: clamp(8rem, 38cqw, 10.5rem);
-  gap: .125rem .4rem;
-  & b { font-size: clamp(1.625rem, 7cqw, 1.875rem); }
-  & svg { height: min(5.6cqw, 1.625rem); color: var(--accent); stroke-width: 5; }
-  & .label { font-size: .75rem; line-height: 1.15; letter-spacing: var(--status-track); }
-  @container platform (width < 17.75rem) { display: none; }
-  @container platform (width >= 37rem) {
-    top: calc(100% + var(--caption-gap) + .25rem);
-    width: min(30%, 100% - 27rem);
-    gap: .5rem;
-    & b { font-size: 8.3cqw; }
-    & svg { height: 6cqw; stroke-width: 3; }
-    & .label { font-size: var(--label-size); letter-spacing: var(--label-track); }
+  translate: 0 -50%;
+  width: var(--tip-width, 18%);
+  aspect-ratio: 2.8;
+  background: radial-gradient(circle at 25% 50%, var(--hole, var(--blue)) 7%, transparent 8%), currentColor;
+  clip-path: polygon(0 0, 77% 0, 100% 50%, 77% 100%, 0 100%);
+}
+
+@media (min-width: 47rem) {
+  @container gallery (38rem <= width < 67rem) {
+    :root:not([data-config="lead"]) :is(.project-books, .project-world-cup) { --plate-ratio: .9; }
+  }
+  @container gallery (width >= 38rem) {
+    /* In a pair the preview covers the full print. Its top edge also
+       lets Reveal finish the book comparison before moving the lens.
+       On phones the team enters independently, below the count. */
+    :root:not([data-config="lead"]) .platform-print {
+      --upper-field: calc(var(--diagram-height) + var(--sheet-gap, 0px));
+      --schedule-y: calc(var(--diagram-height) / 2);
+    }
+    /* Product Lead gives the platform the wide slot. */
+    :root[data-config="lead"] .platform-print {
+      --schedule-x: 100cqw;
+      --schedule-y: 50%;
+      aspect-ratio: 2.55;
+      grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+      & .tool-count { --tool-size: 40cqw; }
+      & .art, & .tool-count { aspect-ratio: auto; }
+    }
+  }
+  @container gallery (width >= 67rem) {
+    /* In a pair the diagram spans six tracks. Split the same six between
+       the team and the caption, following document order. */
+    :root:not([data-config="lead"]) .project-dashboard {
+      & .product {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--caption-gap) var(--gutter);
+      }
+      & .platform-print {
+        display: contents;
+        --diagram-ratio: 2.15;
+        --sheet-gap: var(--caption-gap);
+        --schedule-width: calc(200cqw + var(--gutter));
+      }
+      & .tool-count {
+        --tool-size: 38cqw;
+        grid-column: 1 / -1;
+        row-gap: 1.1rem;
+        border-radius: var(--corner);
+      }
+      & .art {
+        aspect-ratio: auto;
+        min-height: 17cqw;
+        border-radius: var(--corner);
+      }
+      & .product-heading { margin: 0; }
+      & .product-meta { display: grid; justify-items: start; gap: 0; margin-top: .4rem; }
+      & .project-date { margin-block: 0; }
+      & .product-description { margin-top: .25rem; text-wrap: pretty; }
+    }
   }
 }
-/* Give the real tool count its own strip below the blue demo. In a
-   tablet pair the book or event print and the two-part plate end together. */
-@media (width < 64rem), (pointer: coarse) and (max-width: 75rem) {
-  :root:not([data-config="lead"]) .platform-print {
-    display: grid;
-    grid-template-rows: 70% 30%;
-    aspect-ratio: 1.08;
-    background: var(--graphite);
-    overflow: clip;
-    border-radius: var(--corner);
-  }
-  :root:not([data-config="lead"]) .platform-print .art { height: 100%; aspect-ratio: auto; border-radius: 0; }
-  :root:not([data-config="lead"]) .tool-count {
-    position: static;
-    display: grid;
-    width: auto;
-    padding-inline: 5cqw;
-    align-content: center;
-    gap: 1.75cqw 5cqw;
-    & b { font-size: 15cqw; }
-    & svg { height: 12cqw; stroke-width: 3; }
-    & .label { font-size: clamp(.75rem, 3.65cqw, 1rem); letter-spacing: var(--label-track); }
-  }
-  @media (width >= 47rem) {
-    :root:not([data-config="lead"]) :is(.project-books, .project-world-cup) { --plate-ratio: 1.08; }
-  }
+
+/* Project the fixture onto the entire diagram, even when the team
+   occupies half its width. The gauge folds into the original 68% ring
+   at (11.5%, 35.2%) of the team sheet. No extra copy of either image. */
+@media (hover: hover) {
+  :root:not([data-pointer-still]) .project-dashboard .product:hover { --schedule: 1; }
 }
+.project-dashboard .product:has(:focus-visible:not(.art-toggle), .art-toggle[aria-pressed="true"]) { --schedule: 1; }
+.tool-count :is(b, .label, .tool-path) {
+  opacity: calc(1 - var(--schedule, 0));
+  transform: translateY(calc(-30% * var(--schedule, 0)));
+  transition: opacity .22s var(--turn) calc(.2s * (1 - var(--schedule, 0))),
+    transform .44s var(--turn) calc(.18s * (1 - var(--schedule, 0)));
+}
+.platform-print .art-dashboard { overflow: visible; background: var(--match-paper); }
+.platform-print .dashboard-sheets { overflow: visible; }
+.platform-print .dashboard-scene {
+  top: calc(-1 * var(--upper-field));
+  --inlay: calc(100cqw - 2 * var(--demo-inset));
+  --key-height: clamp(40px, 10cqw, 54px);
+  --lens: min(50cqw, 100cqh - var(--upper-field) - var(--key-height) - 4cqw);
+  --center: calc(50cqh + (var(--upper-field) + var(--key-height)) / 2);
+  --ring-x: calc(var(--demo-inset) + .115 * var(--inlay));
+  --ring-y: calc(var(--center) - .084 * var(--inlay));
+  background: none;
+}
+.platform-print .match-key {
+  font-size: clamp(.8125rem, 3.65cqw, 1rem);
+  top: calc(var(--upper-field) + var(--key-height) / 2);
+  bottom: auto;
+  translate: 0 -50%;
+}
+.platform-print .match-screen {
+  --offset: max(var(--demo-inset), .05 * var(--schedule-width));
+  top: var(--schedule-y);
+  left: calc(var(--offset) - var(--schedule-x));
+  width: calc(var(--schedule-width) - 2 * var(--offset));
+  max-width: none;
+  opacity: var(--schedule, 0);
+  transform: translateY(calc(-50% + 10% * (1 - var(--schedule, 0))));
+  transition: transform .55s var(--out) calc(.17s * var(--schedule, 0)),
+    opacity .26s var(--turn) calc(.17s * var(--schedule, 0));
+}
+.platform-print .team-screen {
+  top: var(--center);
+  width: var(--inlay);
+  transform: translate(calc(-1 * var(--demo-inset) * var(--closeup)), calc(-50% + 12.5% * var(--closeup)))
+    scale(calc(1 + .26 * var(--closeup)));
+}
+.platform-print .result-lens {
+  /* Keep all 100 divisions visible and clear of the inspection button. */
+  --home: calc(100cqw - var(--demo-inset) - .5 * var(--lens));
+  top: var(--center);
+  left: var(--home);
+  width: var(--lens);
+  opacity: var(--closeup);
+  transform: translate(calc((var(--ring-x) - var(--home)) * (1 - var(--closeup))),
+    calc((var(--ring-y) - var(--center)) * (1 - var(--closeup)))) scale(calc(.2 + .8 * var(--closeup)));
+  transition: transform var(--inspect), opacity .17s linear calc(.47s * (1 - var(--closeup)));
+}
+.platform-print .result-lens b { font-size: calc(.34 * var(--lens)); }
+@media (hover: none) {
+  .platform-print .dashboard-scene { --key-height: 52px; }
+  .platform-print .art-toggle { top: 4px; }
+}
+@media (forced-colors: active) {
+  .platform-print .tool-count { --flow: CanvasText; color: CanvasText; }
+  .tool-path::after { forced-color-adjust: none; --blue: Canvas; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Light the ten lines in one pass over the complete diagram. */
   .reveal[data-reveal="in"] .tool-flow { animation: tally var(--art-time) var(--fluid) backwards; }
+}
+
+/* The direct route on the produce label continues into the case study. */
+.market-print {
+  --strip: clamp(2.75rem, 14%, 4.5rem);
+  position: relative;
+  overflow: clip;
+  border-radius: var(--corner);
+}
+.market-print .art, .market-print figcaption { transition: background-color var(--link-time); }
+.market-print .art { background: var(--paper); }
+.project-produce:has(.stretched:is(:hover, :focus-visible)) .market-print { --paper: var(--evidence, var(--lime)); }
+.market-print .art-motion { bottom: var(--strip); overflow: clip; }
+.market-print figcaption {
+  container-type: inline-size;
+  position: absolute;
+  inset: auto 5% 0;
+  display: grid;
+  align-items: center;
+  height: var(--strip);
+}
+.market-route {
+  --tip-width: 1.65em;
+  --hole: var(--canvas);
+  display: flex;
+  align-items: center;
+  gap: .9em;
+  letter-spacing: var(--status-track);
+}
+.market-print .market-route {
+  font-size: min(5.2cqw, clamp(.8125rem, 4cqw, 1.25rem));
+}
+.market-route > span {
+  flex: 1;
+  position: relative;
+  height: 2px;
+  background: currentColor;
+  color: var(--accent);
+}
+.market-route > span::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: .68em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (forced-colors: active) {
+  /* Keep the direction and the final match distinct on either canvas. */
+  .market-route > span { forced-color-adjust: none; color: CanvasText; --hole: Canvas; }
+  .match-tally { forced-color-adjust: none; --accent: CanvasText; color: GrayText; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal[data-reveal="in"] .market-print .market-route > span {
+    transform-origin: left;
+    animation: mark .58s var(--turn) .16s backwards;
+  }
+}
+@media (width < 47rem) {
+  .market-print { --plate-ratio: 1.1; }
+}
+@media (width <= 31rem) {
+  .market-print { margin-inline: calc(-1 * var(--edge)); border-radius: 0; }
+  .market-print .art { border-radius: 0; }
+  .market-print figcaption { inset-inline: var(--edge); }
 }
 
 .record-print {
@@ -865,17 +1033,6 @@
   .match-record .label { font-size: clamp(.6875rem, 2.1cqw, .75rem); letter-spacing: .03em; }
 }
 @media (max-width: 46.99rem) and (min-height: 31rem), (max-width: 34.99rem) {
-  :root[data-config="lead"] .platform-print { aspect-ratio: .78; }
-  :root[data-config="lead"] .platform-print .art-motion { inset: 0 0 42%; overflow: hidden; }
-  :root[data-config="lead"] .platform-print .tool-count {
-    inset: auto 7% 6%;
-    width: auto;
-    translate: none;
-    gap: 5cqw;
-  }
-  .tool-count b { font-size: 35cqw; }
-  .tool-count svg { height: 26cqw; }
-  .tool-count .label { font-size: clamp(.8125rem, 3.65cqw, 1.2rem); }
   .record-print { aspect-ratio: .78; }
   .record-print .art {
     width: 100%;
@@ -897,24 +1054,14 @@
   /* The two numeric results go to the edges. Set the figures, their units
      and the controls on the same guides as the captions below. */
   .record-print, .platform-print { margin-inline: calc(-1 * var(--edge)); }
-  .record-print, .platform-print .art { border-radius: 0; }
-  :root:not([data-config="lead"]) .platform-print {
-    grid-template-rows: 64% 36%;
-    aspect-ratio: 1;
-    border-radius: 0;
-  }
-  :root:not([data-config="lead"]) .tool-count {
-    padding-inline: var(--edge);
-    & b { font-size: 21cqw; }
-    & svg { height: 16cqw; }
-  }
-  .match-record, :root[data-config="lead"] .platform-print .tool-count { inset-inline: var(--edge); }
-  .match-record { bottom: var(--edge); }
+  .record-print, .platform-print { border-radius: 0; }
+  .platform-print .tool-count { padding-inline: var(--edge); }
+  .match-record { inset-inline: var(--edge); bottom: var(--edge); }
   .match-record .label:last-child { margin-inline-end: 0; }
 }
 @media (min-width: 38rem) and (max-width: 46.99rem) and (max-height: 30.99rem) {
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product { display: block; }
-  :is(.project-riddle, :root[data-config="lead"] .project-dashboard) .product-heading { margin-top: var(--caption-gap); }
+  .project-riddle .product { display: block; }
+  .project-riddle .product-heading { margin-top: var(--caption-gap); }
 }
 
 .feature-body, .lineup, .specs, .entry { overflow-wrap: anywhere; }
@@ -1048,6 +1195,16 @@
 .entry h3 a:is(:hover, :focus-visible) .lucide-arrow-up-right { transform: translate(.1em, -.1em); }
 .entry h3 a:is(:hover, :focus-visible) .lucide-arrow-right { transform: translateX(.1em); }
 .entry-role { font-weight: 555; margin-top: .5rem; line-height: 1.35; }
+/* Carry a skill's ink back to its source while the linked row is active.
+   The date marker keeps its usual lime during ordinary scrolling. */
+.history [data-evidence="product"] { --evidence: var(--gold); }
+.history [data-evidence="growth"] { --evidence: var(--blue); }
+.history [data-evidence="leadership"] { --evidence: var(--lime); }
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  .history [data-evidence][data-reading="true"]:has(.release-target:target) .entry-role {
+    color: color-mix(in srgb, var(--evidence) 34%, var(--ink));
+  }
+}
 .entry-role span { color: var(--muted); font-weight: 450; }
 .entry-role span::before { content: "/"; margin-inline: .6rem; }
 .entry-summary { color: var(--ink-soft); max-width: 56ch; margin-top: .75rem; }
@@ -1353,7 +1510,8 @@
 .spec-head { align-items: center; row-gap: .8rem; }
 .spec-head .chapter-title { grid-column: span 4; font-size: clamp(2rem, 4.6vw, 4.65rem); }
 .spec-head p:not(.folio) { grid-column: span 5; color: var(--ink-soft); }
-.spec-head .folio { grid-column: span 3; justify-self: end; }
+.spec-head .folio { grid-column: span 3; justify-self: end; order: 1; }
+.spec-head .chapter-title span { font-weight: var(--chapter-weight); }
 .skills {
   padding-block: var(--group-space);
   display: grid;
@@ -1363,17 +1521,47 @@
 .skills > div {
   position: relative;
   display: grid;
-  grid-row: span 4;
+  grid-row: span 3;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: subgrid;
 }
 .skills dt, .skills dd { display: contents; }
-.skills .subhead { display: block; margin-top: var(--caption-gap); font-size: clamp(1.78rem, 3.1vw, 3.125rem); }
+.skills .subhead { display: block; margin: var(--caption-gap) 0 0; font-size: clamp(1.78rem, 3.1vw, 3.125rem); }
+/* Print the category and its measured result on a shared baseline.
+   Keep the source link, then the three lines of skills, in the subgrid. */
+@container specs (width >= 67rem) {
+  .spec-head .chapter-title { font-size: calc((100cqw - 2 * var(--gutter)) * .066); }
+  .skills dt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
+  }
+  .skills dt > span { grid-area: 1 / 1; }
+  .skills .capability-drawing {
+    aspect-ratio: 1.8;
+    padding: 4.5%;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: end;
+  }
+  .skills .capability-drawing svg { grid-row: 1; }
+  .skills .skill-number { grid-area: 2 / 2; font-size: 18cqw; }
+  .skills .skill-unit { grid-area: 2 / 3; margin-inline-start: 2cqw; font-size: 4.45cqw; }
+  .skills .subhead {
+    position: relative;
+    align-self: end;
+    justify-self: start;
+    padding: 0 0 4.5% 4.25%;
+    margin: 0;
+    color: var(--canvas);
+    font-size: 8.85cqw;
+  }
+}
 .skill-source {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: .75rem;
-  padding-block: .52rem 1rem;
+  padding-block: .85rem;
   min-height: 44px;
   line-height: 1.38;
   color: var(--ink-soft);
@@ -1382,7 +1570,7 @@
 }
 .skill-source::after { position: absolute; content: ""; inset: 0; }
 .skill-source svg { flex: none; width: 1.1em; height: 1.1em; stroke-width: 1.75; transition: transform var(--link-time) var(--out); }
-.skill-source:is(:hover, :focus-visible) { color: var(--accent); }
+.skill-source:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
 .skill-source:is(:hover, :focus-visible) svg { transform: translateY(-16%); }
 .skills ul {
   position: relative;
@@ -1394,8 +1582,8 @@
   font-size: clamp(1rem, 1.18vw, 1.1rem);
   color: var(--ink-soft);
 }
-.full-specs { border-block: 1px solid var(--line-strong); }
-.full-specs .disclosure { font-size: clamp(1.25rem, 1.95vw, 2rem); }
+.full-specs { position: relative; border-block: 1px solid var(--line-strong); }
+.full-specs .disclosure { font-size: clamp(1.3125rem, 1.95vw, 2rem); }
 .full-specs .note { color: var(--muted); font-weight: 440; letter-spacing: -.012em; }
 /* Pair the two hiring questions and the two inventories. Let the longer
    qualifications and results run across the sheet below them. */
@@ -1460,7 +1648,7 @@
   position: relative;
   border-top: 1px solid var(--line);
 }
-.answer::before {
+:is(.full-specs, .answer)::before {
   content: "";
   position: absolute;
   inset: -1px 0 auto;
@@ -1469,16 +1657,18 @@
   transform: scaleX(0);
   transform-origin: left;
 }
-.answer:has([aria-expanded="true"])::before {
+:is(.full-specs, .answer):has([aria-expanded="true"])::before {
   transform: scaleX(1);
   transition: transform .52s var(--fluid);
 }
 .answer h3 { text-wrap: pretty; }
-.answers .disclosure {
+:is(.answers, .full-specs) .disclosure {
   --action-ink: var(--ink-soft);
+  gap: var(--gutter);
+}
+.answers .disclosure {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--gutter);
   align-items: center;
   font-size: clamp(1.3125rem, 2.25vw, var(--title-size));
   line-height: 1.15;
@@ -1486,19 +1676,28 @@
   padding-block: var(--row-space);
 }
 .answers .disclosure > span { padding-block: .15em; }
-.answers .disclosure svg {
+:is(.answers, .full-specs) .disclosure svg {
   grid-area: 1 / 2;
-  width: min(12cqw, clamp(2.125rem, 3.7vw, 3.75rem));
-  height: auto;
-  aspect-ratio: 1;
-  padding: min(2.6cqw, clamp(.47rem, .73vw, .8rem));
+  width: 44px;
+  height: 44px;
+  padding: 10px;
 }
-.answers .disclosure[aria-expanded="false"] svg { border-color: var(--control-line); }
-.answers .disclosure[aria-expanded="true"] { --action-ink: var(--ink); }
-.answers .disclosure[aria-expanded="false"]:is(:focus-visible, :active) { --action-ink: var(--accent); }
+:is(.answers, .full-specs) .disclosure[aria-expanded="false"] svg { border-color: var(--control-line); }
+:is(.answers, .full-specs) .disclosure[aria-expanded="true"] { --action-ink: var(--ink); }
+:is(.answers, .full-specs) .disclosure[aria-expanded="false"]:is(:focus-visible, :active) { --action-ink: var(--accent); }
 @media (hover: hover) {
-  .answers .disclosure[aria-expanded="false"]:hover { --action-ink: var(--accent); }
-  .answers .disclosure[aria-expanded="false"]:hover svg { border-color: currentColor; background: var(--surface); }
+  :is(.answers, .full-specs) .disclosure[aria-expanded="false"]:hover { --action-ink: var(--accent); }
+  :is(.answers, .full-specs) .disclosure[aria-expanded="false"]:hover svg { border-color: currentColor; background: var(--surface); }
+}
+@media (forced-colors: active) {
+  :is(.answers, .full-specs) .disclosure {
+    --control-line: ButtonText;
+    --surface: ButtonFace;
+    --accent: Highlight;
+    --accent-ink: HighlightText;
+  }
+  :is(.answers, .full-specs) .disclosure svg { forced-color-adjust: none; }
+  :is(.answers, .full-specs) .disclosure[aria-expanded="false"] svg { color: ButtonText; }
 }
 .answers .panel:focus-within > div { overflow: visible; }
 .answers .panel p {
@@ -1672,15 +1871,7 @@
   .clients { padding-block: var(--group-space) var(--chapter-space); }
   .clients .wrap { flex-direction: column; align-items: flex-start; gap: 1.7rem; }
   .clients ul { width: 100%; }
-  .skills .subhead { margin-left: 0; }
   .full-specs .note { display: block; margin: .35rem 0 0; }
-  /* Match the diameter of the timeline buttons. Center the circle on
-     the question, including the ones that wrap to two or three lines. */
-  .answers .disclosure svg, .full-specs .disclosure svg {
-    width: 44px;
-    height: 44px;
-    padding: 10px;
-  }
 }
 @media (max-width: 46.99rem) {
   .clients ul { flex-wrap: wrap; justify-content: center; gap: 1.75rem 8%; }
@@ -1689,12 +1880,12 @@
   .clients li:nth-child(2) img, .clients li:nth-child(n+4) img { margin-inline: auto; }
 }
 @container (width < 41.25rem) {
-  .spec-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem .5rem; }
-  .spec-head .chapter-title { font-size: min(9.5vw, 3.25rem); }
-  .spec-head p:not(.folio) { order: 1; flex-basis: 100%; }
-  .spec-head .folio { font-size: .8125rem; letter-spacing: .04em; --folio-gap: .45rem; }
-  .question-intro { align-items: baseline; }
-  .question-intro .chapter-title { flex: 1; min-width: min(100%, 6em); }
+  .spec-head { row-gap: 1rem; }
+  .spec-head .chapter-title, .spec-head p:not(.folio), .spec-head .folio { grid-column: 1 / -1; }
+  .spec-head .folio { order: 0; justify-self: start; }
+  .spec-head .chapter-title { font-size: min(18cqw, 5.25rem); }
+  .question-intro .chapter-title { font-size: min(14.7cqw, 4.5rem); }
+  .spec-head p:not(.folio) { max-width: 24em; font-size: var(--intro-size); line-height: 1.36; }
   .answers .disclosure { column-gap: 1rem; line-height: 1.22; }
   .answers .panel p { inline-size: 100%; text-wrap: pretty; }
 }
@@ -1706,13 +1897,16 @@
   .skills { grid-template-columns: minmax(0, 1fr); row-gap: var(--project-space); }
   .skills > div { grid-row: auto; grid-template: auto / minmax(0, 1fr); }
   .skills ul { row-gap: .375rem; }
+  .skill-source { padding-top: .45rem; }
 }
 /* In portrait tablet rows the picture gets five tracks. The skill list,
    source and title share the starting line of the career history. */
-@container specs (34rem <= width < 67rem) {
-  .spec-head .chapter-title { grid-column: span 5; }
+@container specs (41.25rem <= width < 67rem) {
+  .spec-head .chapter-title { grid-column: span 5; font-size: 7.45cqw; }
   .spec-head p:not(.folio) { grid-column: span 4; }
   .full-specs .disclosure > span { grid-template-columns: calc((100cqw + var(--gutter)) * 5 / 12) minmax(0, 1fr); }
+}
+@container specs (34rem <= width < 67rem) {
   .skills { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: var(--group-space); }
   .skills > div {
     grid-column: 1 / -1;
@@ -1723,7 +1917,7 @@
   }
   .skills .capability-drawing { grid-area: 1 / 1 / 4 / 6; align-self: center; }
   .skills .subhead { grid-area: 1 / 6 / 2 / -1; align-self: end; margin: 0; }
-  .skill-source { grid-area: 2 / 6 / 3 / -1; padding-bottom: .7rem; }
+  .skill-source { grid-area: 2 / 6 / 3 / -1; padding-block: .45rem .7rem; }
   .skills ul { grid-area: 3 / 6 / 4 / -1; padding-top: .7rem; row-gap: .375rem; }
 }
 @container specs (width >= 20.5rem) {

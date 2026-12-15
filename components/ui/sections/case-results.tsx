@@ -1,4 +1,5 @@
-import { RecordFigures } from "@/components/ui/sections/record-figures";
+import { MarketRoute } from "@/components/ui/sections/market-route";
+import { matchCount, RecordFigures } from "@/components/ui/sections/record-figures";
 import type { CaseStudy } from "@/lib/case-studies";
 import { matchRecord, riddleRecord } from "@/lib/profile";
 
@@ -18,16 +19,12 @@ export function CaseResults({ results, art }: Pick<CaseStudy, "results"> & { art
                             <>
                                 <RecordFigures />
                                 <span className="record-note label">
-                                    {riddleRecord.wins + riddleRecord.losses} matches<br />
+                                    {matchCount} matches<br />
                                     {riddleRecord.span}
                                 </span>
                             </>
                         ) : lead.value}
-                        {art === "produce" && (
-                            <span className="market-route label" role="img" aria-label="Concept for farmers to sell directly to consumers">
-                                Farmers <span /> Consumers
-                            </span>
-                        )}
+                        {art === "produce" && <MarketRoute />}
                     </dd>
                 </div>
             )}

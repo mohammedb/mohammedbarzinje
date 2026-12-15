@@ -3,7 +3,10 @@ import Link from "next/link";
 import { ProjectArt } from "@/components/ui/art/project-art";
 import { Reveal } from "@/components/ui/reveal";
 import { CaseResults } from "@/components/ui/sections/case-results";
+import { MarketRoute } from "@/components/ui/sections/market-route";
+import { matchCount, MatchTally } from "@/components/ui/sections/record-figures";
 import type { CaseStudy } from "@/lib/case-studies";
+import { riddleRecord } from "@/lib/profile";
 
 export function CaseStudyCard({ caseStudy, index }: { caseStudy: CaseStudy; index: number }) {
     return (
@@ -13,7 +16,16 @@ export function CaseStudyCard({ caseStudy, index }: { caseStudy: CaseStudy; inde
                     <span className="folio"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{caseStudy.category}</span>
                     <span className="text-link" aria-hidden="true"><span>Case study</span> <ArrowRight /></span>
                 </div>
-                <ProjectArt art={caseStudy.art} />
+                <figure className="case-print">
+                    <ProjectArt art={caseStudy.art} />
+                    <figcaption className="paper">
+                        {caseStudy.art === "produce" ? <MarketRoute /> : (
+                            <span className="case-matches label">
+                                {matchCount} matches <MatchTally /> {riddleRecord.span}
+                            </span>
+                        )}
+                    </figcaption>
+                </figure>
                 <h2 className="subhead">
                     <Link href={`/case-studies/${caseStudy.slug}`} className="stretched" aria-label={`Read the ${caseStudy.title} case study`}>
                         {caseStudy.title}

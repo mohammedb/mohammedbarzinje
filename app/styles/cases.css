@@ -12,7 +12,7 @@
 }
 .case-index-title {
   container-type: inline-size;
-  margin-block: clamp(1.5rem, 2.25vw, 2.5rem) var(--group-space);
+  margin-block: clamp(1.25rem, 1.65vw, 2rem) max(1.5rem, var(--group-space) * .65);
   align-items: end;
   row-gap: 1.5rem;
 }
@@ -34,10 +34,30 @@
 .case-locator { margin-bottom: .85rem; column-gap: .625rem; }
 .case-byline { flex-wrap: wrap; justify-content: flex-start; gap: .45rem 1.2rem; margin-top: .65rem; color: var(--ink-soft); }
 .case-byline .date { font-size: max(.875rem, var(--label-size)); }
-.case-pair .art { aspect-ratio: 1.62; }
+/* Bind the route and the match count into the prints. Both captions
+   occupy one baseline, with the project facts below on the same grid. */
+.case-print { overflow: clip; border-radius: var(--corner); }
+.case-print .art { aspect-ratio: 1.55; border-radius: 0; }
+.case-print figcaption {
+  display: grid;
+  align-items: center;
+  padding-inline: 4.5%;
+  min-height: clamp(2.875rem, 9cqw, 4rem);
+  transition: background-color var(--link-time);
+}
+.case-print .label {
+  font-size: min(4.4cqw, clamp(.8125rem, 3.85cqw, 1.125rem));
+  letter-spacing: var(--status-track);
+}
+.case-matches { display: flex; align-items: center; gap: .85em; white-space: nowrap; }
+.case-matches .match-tally { width: 0; flex: 1; height: .9em; margin: 0; }
+.case-card:has(.stretched:is(:hover, :focus-visible)) .case-print figcaption {
+  --canvas: var(--evidence, var(--lime));
+  background-color: var(--canvas);
+}
 .case-card .date, .case-card > p { color: var(--ink-soft); }
 .case-card .subhead {
-  font-size: var(--feature-size);
+  font-size: min(11.25cqw, 4.875rem);
   margin: var(--caption-gap) 0 0 -.04em;
   letter-spacing: -.052em;
 }
@@ -129,42 +149,15 @@
   .case-finding .record-type { width: 60%; }
   .record-note { justify-self: start; white-space: normal; }
 }
-.market-route {
-  display: flex;
-  align-items: center;
-  gap: .8em;
-  letter-spacing: var(--status-track);
-  margin: .95rem 0 0 .34rem;
-}
-.market-route > span {
-  flex: 1;
-  position: relative;
-  height: 2px;
-  background: var(--accent);
-}
-.market-route > span::before, .market-route > span::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: .7em;
-  height: .7em;
-  color: var(--accent);
-}
-.market-route > span::before { left: 0; border-radius: 50%; background: currentColor; translate: 0 -50%; }
-.market-route > span::after {
-  right: 0;
-  border-block-start: 2px solid;
-  border-inline-end: 2px solid;
-  transform: translateY(-50%) rotate(45deg);
-}
+.case-finding .market-route { margin: .95rem 0 0; }
 @container (width < 15rem) {
-  .market-route { flex-direction: column; gap: 1.65em; align-items: start; }
-  .market-route > span { flex: none; width: 2em; transform: rotate(90deg); }
+  .case-finding .market-route { flex-direction: column; gap: 1.65em; align-items: start; }
+  .case-finding .market-route > span { flex: none; width: 2em; transform: rotate(90deg); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .case-finding .match-tally { animation: tally .56s steps(var(--matches)) .3s backwards; }
   @container (width >= 15rem) {
-    .market-route > span { transform-origin: left; animation: mark .54s var(--fluid) .3s backwards; }
+    .case-finding .market-route > span { transform-origin: left; animation: mark .54s var(--fluid) .3s backwards; }
   }
 }
 @container report (width < 54rem) {
@@ -215,7 +208,23 @@
 .case-story .subhead .label { color: var(--muted); transform: translateY(-.6em); }
 :is(.case-challenge, .case-tools, .case-outcome) h2 { grid-column: span 5; }
 .case-challenge p, .case-tools ul, .case-outcome p { grid-column: span 7; }
-.case-challenge p { max-width: 56ch; line-height: 1.45; letter-spacing: -.023em; }
+.case-challenge p, .case-solution p {
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.25vw, 1.22rem);
+  line-height: 1.56;
+}
+.case-challenge p { inline-size: 100%; max-width: 62ch; }
+.case-story .intro {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--ink);
+  font-weight: 515;
+}
+.case-challenge .intro {
+  font-size: clamp(1.375rem, 2.35vw, 2.375rem);
+  line-height: 1.22;
+  letter-spacing: var(--title-track);
+}
 .case-evidence { align-items: center; margin-block: var(--project-space); }
 .case-screen { position: relative; grid-column: span 7; min-width: 0; margin-inline-end: var(--gutter); }
 .case-screen a { display: block; }
@@ -227,7 +236,7 @@
 .case-screen:is(:hover, :focus-within) svg { transform: translate(15%, -15%); }
 .case-screen:is(:hover, :focus-within) figcaption span { text-decoration: underline; text-underline-offset: .23em; }
 .case-solution { grid-column: span 5; }
-.case-solution p { margin-top: 1.5rem; color: var(--ink-soft); font-size: clamp(1rem, 1.25vw, 1.22rem); line-height: 1.58; max-width: 62ch; }
+.case-solution p { margin-top: 1.5rem; }
 .case-tools, .case-outcome { border-top: 1px solid var(--line-strong); padding-top: var(--group-space); }
 .case-outcome { margin-bottom: var(--project-space); align-items: baseline; }
 .case-outcome p {
@@ -255,7 +264,8 @@
 .case-next a:is(:hover, :focus-visible) svg { transform: translateX(.17em); }
 
 @media (max-width: 67.99rem) {
-  .case-card .subhead { font-size: clamp(2rem, 4.45vw, 3rem); }
+  .case-card .subhead { font-size: 12cqw; }
+  .case-print .art { aspect-ratio: 1.35; }
   .case-route .text-link { gap: .5rem; }
   .case-route .text-link svg { width: 2.1rem; height: 2.1rem; padding: .375rem; }
   .case-cover .art { aspect-ratio: 1.25; }
@@ -290,7 +300,7 @@
   .case-index-title h1 { font-size: min(17vw, 6.75rem); }
   .case-pair { grid-template-columns: minmax(0, 1fr); gap: var(--project-space); }
   .case-card .case-stats { margin-top: 1.5rem; }
-  .case-card .subhead { font-size: clamp(2.1rem, 9.3vw, 3.75rem); }
+  .case-card .subhead { font-size: min(13.75cqw, 4.125rem); }
   .case-locator { gap: .6rem; }
   .case-locator .folio span::after { width: 1.5rem; }
   .case-cover { row-gap: 1.75rem; }
@@ -307,6 +317,11 @@
   .case-outcome p { font-size: clamp(1.8rem, 8.75vw, 2.5rem); }
   /* Keep the longer project name and its arrow on the same line. */
   .case-next .chapter-title { margin-inline-start: 0; font-size: min(var(--chapter-size), 11vw); }
+}
+@media (width <= 31rem) {
+  .case-print { margin-inline: calc(-1 * var(--edge)); border-radius: 0; }
+  .case-print figcaption { padding-inline: var(--edge); }
+  .case-card .stretched::after { inset-inline: calc(-1 * var(--edge)); }
 }
 @media (max-width: 22.5rem) {
   .case-title .folio { gap: .42rem; letter-spacing: .04em; }
