@@ -112,8 +112,8 @@ main:has(> .cover) {
 /* Follow the artwork when a role moves it between Highlights, the lineup
    and a case study. The skills prints enlarge the same three inks. */
 .art-target, .case-masthead, .skill-leadership { --evidence: var(--lime); }
-.art-target:has(.art-world-cup, .art-books), .skill-product { --evidence: var(--gold); }
-.art-target:has(.art-dashboard), .skill-growth { --evidence: var(--blue); }
+.art-target:has(.art-world-cup, .art-books, .art-closet), .skill-product { --evidence: var(--gold); }
+.art-target:has(.art-dashboard, .art-body), .skill-growth { --evidence: var(--blue); }
 :is(.art-target, .case-masthead):has(.art-produce) { --evidence: var(--tomato); }
 
 .feature-credit .leader, .product-role { --ink: var(--evidence); }

@@ -111,7 +111,7 @@ function LineupArt({ art }: Pick<Product, "art">) {
 }
 
 // The title visits the project. The credit goes straight to its dates
-// and responsibilities in the changelog. GGWP has no separate entry.
+// and responsibilities in the changelog. Foldsie, EzGym and GGWP have no separate entry.
 function RoleCredit({ product }: { product: Product }) {
     const release = releases.find((item) => item.project === product.art);
     const { role, status } = product;
@@ -147,9 +147,11 @@ function ProductCard({ product }: { product: Product }) {
                 <div className="product-caption">
                     <div className="product-heading">
                         <h3 className="subhead">
-                            <a href={product.href} target="_blank" rel="noopener noreferrer" className="stretched">
-                                <span>{product.name}</span><ArrowUpRight aria-hidden="true" />
-                            </a>
+                            {product.href ? (
+                                <a href={product.href} target="_blank" rel="noopener noreferrer" className="stretched">
+                                    <span>{product.name}</span><ArrowUpRight aria-hidden="true" />
+                                </a>
+                            ) : <span className="product-name">{product.name}</span>}
                         </h3>
                         <RoleCredit product={product} />
                     </div>

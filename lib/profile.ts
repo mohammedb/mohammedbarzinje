@@ -8,7 +8,7 @@ import { DEFAULT_CONFIG, type ConfigId } from "@/lib/config";
 export const SITE_URL = "https://www.barzinje.com";
 
 // Last real change to the landing-page copy. The sitemap's lastmod for the homepage reads it, so bump it with the copy.
-export const PROFILE_UPDATED = "2026-12-15";
+export const PROFILE_UPDATED = "2026-12-31";
 
 export const profile = {
     name: "Mohammed Barzinje",
@@ -162,7 +162,7 @@ export const highlights: Record<ConfigId, Highlight> = {
     },
 };
 
-export type ProductArt = "world-cup" | "riddle" | "books" | "dashboard" | "produce" | "broadcast";
+export type ProductArt = "world-cup" | "riddle" | "books" | "dashboard" | "closet" | "body" | "produce" | "broadcast";
 
 export interface Product {
     art: ProductArt;
@@ -172,7 +172,8 @@ export interface Product {
     period?: string;
     status?: { label: string; live?: boolean };
     description: string;
-    href: string;
+    /** Leave out for a private build without a public page */
+    href?: string;
     detail?: string;
     caseStudy?: string;
 }
@@ -219,6 +220,25 @@ export const products: Product[] = [
         caseStudy: "/case-studies/riddle-esports",
     },
     {
+        name: "Foldsie",
+        art: "closet",
+        role: "Designed & built",
+        status: { label: "Public beta" },
+        description:
+            "Photograph your clothes and Foldsie cuts them out on the device, then puts together a fresh look every morning.",
+        href: "https://foldsie.com",
+        detail: "An iPhone and iPad app with its own backend and website.",
+    },
+    {
+        name: "EzGym",
+        art: "body",
+        role: "Designed & built",
+        status: { label: "TestFlight" },
+        description:
+            "A workout planner and logger for iPhone. The body heats up where you have trained, and the app suggests your next weight.",
+        detail: "Native SwiftUI, with no account and no tracking.",
+    },
+    {
         name: "ReddMaten",
         art: "produce",
         role: "Founder",
@@ -241,7 +261,7 @@ export const products: Product[] = [
 
 // The selected product occupies the feature spread. Its slot in the gallery folds away.
 export function featuredProduct(id: ConfigId) {
-    return products.find((product) => product.featuredFor === id)!;
+    return products.find((product): product is Product & { href: string } => product.featuredFor === id && !!product.href)!;
 }
 
 export const alsoBuilt = { name: "Samtak", href: "https://samtakhelse.no", note: "client website and IT support" };
@@ -384,6 +404,8 @@ export const specGroups = [
         items: [
             "Next.js",
             "React",
+            "Swift",
+            "SwiftUI",
             "TypeScript",
             "Tailwind CSS",
             "Framer Motion",
@@ -459,7 +481,7 @@ export const faqs: { topic: string; question: string; answer: string }[] = [
     {
         topic: "AI products",
         question: "What AI products has Mohammed built?",
-        answer: "As technical co-founder of Ditt Eventyr, Mohammed built and runs the AI illustration pipeline that puts a child's face into a personalized book. Mohammed also built Orgside and GGWP Studio with Claude Code, and at ThePitch AS put AI agents into daily operations and built internal tools, including a contract builder.",
+        answer: "As technical co-founder of Ditt Eventyr, Mohammed built and runs the AI illustration pipeline that puts a child's face into a personalized book. Mohammed also built Orgside and GGWP Studio with Claude Code, and Foldsie, a closet app in public beta with AI outfit ideas and virtual try-on. At ThePitch AS, Mohammed put AI agents into daily operations and built internal tools, including a contract builder.",
     },
     {
         topic: "Languages",

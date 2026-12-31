@@ -31,7 +31,7 @@ export function GET() {
         "",
         ...products.map(({ name, role, period, status, description, href }) => {
             const meta = [role, period, status?.label.toLowerCase()].filter(Boolean).join(", ");
-            return `- [${name}](${href}): ${meta}. ${description}`;
+            return `- ${href ? `[${name}](${href})` : name}: ${meta}. ${description}`;
         }),
         "",
     ].join("\n");

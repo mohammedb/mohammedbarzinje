@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { ArtToggle } from "@/components/ui/art/art-toggle";
 import { Broadcast } from "@/components/ui/art/broadcast";
+import { DailyLook } from "@/components/ui/art/daily-look";
 import { MatchPreview } from "@/components/ui/art/match-preview";
+import { TrainedBody } from "@/components/ui/art/trained-body";
 import { LogoStage } from "@/components/ui/logo-stage";
 import type { ProductArt } from "@/lib/profile";
 import hardcover from "@/public/art/papriko-hardcover.webp";
@@ -16,6 +18,7 @@ interface ArtProps {
 const alternateViews: Partial<Record<ProductArt, string>> = {
     "world-cup": "Show the Gamers8 stage in Riyadh",
     dashboard: "Show the Orgside demo dashboard",
+    closet: "Show the original photo of the trench coat",
     broadcast: "Show the GGWP Studio controls",
 };
 
@@ -52,6 +55,8 @@ export function ProjectArt({ art, feature = false, inspect = false }: ArtProps) 
                     </div>
                 )}
                 {art === "dashboard" && <MatchPreview />}
+                {art === "closet" && <DailyLook sizes={sizes} />}
+                {art === "body" && <TrainedBody />}
                 {art === "produce" && (
                     <div className="produce-scene">
                         <Image

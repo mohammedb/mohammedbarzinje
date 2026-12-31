@@ -223,6 +223,20 @@ html.lenis, html.lenis body { height: auto; }
     transition: none;
   }
   .broadcast-scene[data-reveal="ready"] .meter-signal { stroke-dashoffset: 62; transition: none; }
+  /* Open on the original photo, then lift the trench into the look. */
+  .closet-scene[data-reveal="ready"] .closet-look { clip-path: inset(0 100% 0 0); transition: none; }
+  /* The body starts cold and warms up one color at a time, the hottest
+     muscles first. A pointer plays it again without replaying the entrance. */
+  .body-scene {
+    --warm-up: warm-up 1.15s steps(1) .12s backwards;
+    &[data-reveal="ready"] .body-warmup { opacity: 1; }
+    &[data-reveal="in"] .body-warmup { animation: var(--warm-up); }
+  }
+  @media (hover: hover) {
+    :root:not([data-pointer-still]) .art-target:hover .body-scene[data-reveal="in"] .body-warmup {
+      animation: var(--warm-up), warm-again 1s steps(1);
+    }
+  }
   .broadcast-scene[data-reveal="in"] .broadcast-score {
     animation: score-in .44s var(--out) .42s backwards;
   }
@@ -352,6 +366,18 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes measure { from { translate: 0 .28em; } }
 @keyframes mark { from { transform: scaleX(.1); } }
 @keyframes date-in { from { translate: -.5rem 0; } }
+@keyframes warm-up {
+  0% { opacity: 1; background-position-y: 0; }
+  32% { opacity: 1; background-position-y: var(--second); }
+  58% { opacity: 1; background-position-y: var(--third); }
+  82%, 100% { opacity: 0; background-position-y: var(--third); }
+}
+@keyframes warm-again {
+  0% { opacity: 1; background-position-y: 0; }
+  32% { opacity: 1; background-position-y: var(--second); }
+  58% { opacity: 1; background-position-y: var(--third); }
+  82%, 100% { opacity: 0; background-position-y: var(--third); }
+}
 @keyframes register { from { transform: scale(1.17) rotate(3deg); } }
 @keyframes compare-cover { from { --photo-share: var(--photo-start); } }
 @keyframes separate-photo { from { translate: 88% -5%; rotate: 18deg; } }

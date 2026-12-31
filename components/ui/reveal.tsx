@@ -80,7 +80,7 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
         // A card can be a full swipe taller than its picture. Wait for the
         // actual subject to enter before turning the page or running the tally.
         const targets = [...el.querySelectorAll<HTMLElement | SVGElement>(
-            ".capability-drawing, .match-record .record-figures, .book-study .book-pair, .dashboard-scene, .broadcast-scene"
+            ".capability-drawing, .match-record .record-figures, .book-study .book-pair, .dashboard-scene, .broadcast-scene, .closet-scene, .body-scene"
         )];
         const dial = el.closest(".contact")?.querySelector<SVGElement>(".contact-dial");
         if (dial) targets.push(dial);

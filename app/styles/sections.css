@@ -555,7 +555,7 @@
 }
 .product-heading h3 { display: flex; min-width: 0; font-size: var(--product-size, var(--title-size)); margin-left: -.045em; }
 .product-meta > .label { flex: none; max-width: 100%; }
-.product-heading .stretched, .case-card .stretched, .answer-links a {
+.product-heading .stretched, .product-name, .case-card .stretched, .answer-links a {
   display: inline-flex;
   align-items: center;
   min-height: max(44px, 2.75rem);
@@ -563,7 +563,7 @@
 }
 /* At high text zoom allow whole words to wrap, keeping enough room
    for the longest unbroken name and the external link arrow. */
-.product-heading .stretched { gap: .32em; font-size: min(1em, 15.9cqw); }
+.product-heading .stretched, .product-name { gap: .32em; font-size: min(1em, 15.9cqw); }
 .product-heading .stretched svg { width: .68em; height: .68em; stroke-width: 1.6; }
 /* Keep the career link distinct from the stretched title. The underline
    also marks the destination on touch screens without adding an arrow. */
